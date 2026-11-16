@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site and Nearwell; not published._
+_Last updated: 2026-11-16. Steps 1 to 3 built and tested on silentpixel-site and Nearwell; not published._
 
 ---
 
@@ -22,8 +22,7 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
 
 ## 🔨 In Progress
 
-- **Step 3: a Dutch LiNT score through alletaal-lint**: helper in `python/`, pinned and installed in
-  `.venv`; **waiting on the owners**, because alletaal-lint 1.1.0 scores backwards (decision below).
+_Nothing yet._
 
 ## 📌 Standing facts
 
@@ -34,6 +33,7 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
 - Types checked with `tsc` over the JavaScript (2026-11-16).
 - Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
+- Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
 
 ## 📝 Notes & Decisions
 
@@ -48,6 +48,8 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
   and an RBN-based noun list, neither usable commercially. The owners choose a way on.
 - 2026-11-16 · Owners chose alletaal-lint. Its 1.1.0 inverts the LiNT formula, so plain sentences
   score as hardest; unreversed, it ranks them right. Owners decide whether leesbaar unreverses it.
+- 2026-11-16 · Unreversed, by the owners. LiNT scores only sentences of 3+ words, per sentence in
+  JSON only (too rough for findings). 3,435 sentences in 6.5 s; the image is 1.22 GB.
 
 _None yet._
 

@@ -73,10 +73,14 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   **Done when:** `test/cli.test.js` runs from a config alone, `fail` exits 1, and an unknown or
   malformed field exits 2 naming it.
 
-### Step 3: LiNT-II for Dutch
+### Step 3: a LiNT score for Dutch
 
-* ⬜ An optional Python helper (LiNT-II, `nl_core_news_lg`) scoring Dutch per sentence and per
-  document, with Flesch-Douma as the fallback; a Docker image for CI.
+* ✅ An optional Python helper scoring Dutch per sentence and per document, with Flesch-Douma as
+  the fallback; a Docker image for CI. Through alletaal-lint with its score unreversed, not
+  LiNT-II, whose word data is non-commercial (decisions of 2026-11-16). **Done when:** plain
+  Dutch scores as easy and ambtelijk Dutch as hard (`test/lint.test.js`), a missing helper is a
+  warning and not a failure, the image gives the same scores as the local helper with no network,
+  and the speed on a whole site is measured.
 
 ### Step 4: CI
 
@@ -108,5 +112,6 @@ outside it.
   `leesbaar.config.json`.
 - `src/index.js`: files in, one result per document out. `bin/leesbaar.js`: the command line.
 
-The Dutch engine of step 3 is Python (spaCy). It joins as a separate process speaking JSON, so the
-core stays one runtime for everyone who does not need it.
+The Dutch engine of step 3 is Python (spaCy, alletaal-lint), in `python/leesbaar_lint.py`. It
+joins as a separate process speaking JSON (`src/lint.js`), so the core stays one runtime for
+everyone who does not need it; `Dockerfile` builds an image with both.

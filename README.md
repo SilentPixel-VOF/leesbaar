@@ -26,6 +26,7 @@ node bin/leesbaar.js ../silentpixel-site/dictionaries/nl.ts
 | `--lang nl` | The language for files that do not say (default `en`). A page says it with `<html lang>`, a strings file with its name (`nl.json`, `messages.nl.json`). |
 | `--max-words 20` | The sentence limit (default 18, the one Dutch B1 guidance uses). |
 | `--config file` | Another config file (default: `leesbaar.config.json` in the current folder, if there is one). |
+| `--lint` | Also a LiNT score for Dutch, from the optional Python helper (below). |
 | `--json` | The results as JSON. |
 | `--strict` | Exit 1 on any finding. Without it, leesbaar only warns. |
 
@@ -48,6 +49,7 @@ Every field is optional, and an unknown one is an error, so a typo never turns a
   "starterWords": true,
   "glossary": { "nl": { "accu": ["batterij*"] } },
   "errorMessages": true,
+  "lint": false,
   "ignore": ["out/nl/privacy/**"],
   "ignoreKeys": ["legal.**"]
 }
@@ -68,6 +70,46 @@ Every field is optional, and an unknown one is an error, so a typo never turns a
 
 In every list a final `*` matches any ending (`verstrek*` finds "verstrekt" and "verstrekken"),
 and several words match as a phrase. Words are matched whole: "doch" is not found in "dochter".
+
+## A LiNT score for Dutch (optional)
+
+Flesch-Douma counts syllables; LiNT, the Dutch readability measure validated on readers, also
+weighs how common the words are and how far apart the words that belong together stand. With
+`--lint` (or `"lint": true`), each Dutch document also gets a LiNT score from 0 to 100 (higher is
+easier) and a level from 1 (easiest) to 4; `--json` adds a score per sentence.
+
+It runs [alletaal-lint](https://github.com/Amsterdam/alletaal-lint) (City of Amsterdam, EUPL-1.2)
+in a Python helper, `python/leesbaar_lint.py`, with two things to know:
+
+- **It approximates LiNT.** Word frequencies come from `wordfreq`, the concrete-noun part of the
+  formula is left out, and spaCy's small Dutch model does the parsing, so its scores are not
+  comparable to T-Scan's or LiNT-II's. Read them as a trend, like Flesch-Douma.
+- **The score is unreversed.** alletaal-lint 1.1.0 returns 100 minus the LiNT formula, which made
+  "Ik ga naar huis." very difficult; the helper undoes that and keeps the rest of its arithmetic.
+
+Only running text is scored: a sentence of three words or more that ends in `.`, `!` or `?`. A
+label such as "Opslaan" is no sentence, and the parser reads a lone capitalised word as a name.
+When the helper cannot run, leesbaar says so and reports Flesch-Douma only.
+
+Setting it up, with Python 3.11 to 3.13 (about 330 MB):
+
+```bash
+python3.13 -m venv .venv            # in leesbaar's folder, where it is found by itself
+.venv/bin/pip install -r python/requirements.txt
+.venv/bin/pip install --no-deps "git+https://github.com/Amsterdam/alletaal-lint@1d934f37a949eff2bebf10d5fd4cb9e0b3da3445"
+```
+
+Elsewhere, point `LEESBAAR_PYTHON` at the Python that has it. Or use the Docker image, which has
+it all and makes no network call when it runs:
+
+```bash
+docker build -t leesbaar .
+docker run --rm -v "$PWD:/work" leesbaar out --lint
+```
+
+Word frequencies by `wordfreq` (Robyn Speer, CC BY-SA 4.0 data), which include SUBTLEX-NL by
+Keuleers, Brysbaert and New (2010), used with their permission as wordfreq records. The Dutch model
+`nl_core_news_sm` is by Explosion, CC BY-SA 4.0.
 
 ## What it reads
 

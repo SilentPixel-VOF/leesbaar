@@ -6,6 +6,33 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-16 · Step 3 built: alletaal-lint, unreversed.** The owners chose to unreverse it. The
+  helper returns 100 minus alletaal-lint's clamped score, which is the LiNT formula itself clamped
+  to 0..100, so its coefficients and feature code stay untouched; its engine name says
+  "unreversed". Levels use alletaal-lint's thresholds (above 61.5 is level 1).
+  - Windows Python read the JSON on stdin in the console's code page and broke on "ë"; the helper
+    now reads and writes UTF-8 bytes.
+  - On Nearwell's `nl.json`, single labels ("Naam", "Opslaan", "Bewerken") scored 0: the small
+    model tags a lone capitalised word as a proper noun, which alletaal-lint leaves out of the
+    word frequency. LiNT is a formula for running text, so only sentences of three words or more
+    ending in `.`, `!` or `?` are sent. Then Nearwell scores 61.84 (level 1) and the site's
+    `dictionaries/nl.ts` 50.93 (level 3).
+  - Per-sentence level-4 findings were tried and dropped: 73 on those two files, many fair (long
+    lists, dense sentences), but also "Scheid labels met komma's" (tagged a noun) and every
+    enumeration (alletaal-lint counts a sentence as one clause). The sentence scores are in
+    `--json` only; long sentences already flag the worst.
+  - Speed: the helper scored all 3,435 sentences of `../silentpixel-site/out` (33 pages) in 6.5 s,
+    about 2 s of it loading the model; the site's 12 Dutch pages take 3 s end to end.
+  - Docker: `node:24-trixie-slim` pinned by digest (Debian 13's Python 3.13), the helper's venv,
+    production Node dependencies; 1.22 GB. Run with `--network none` it gave the same scores as
+    the local helper on the site's Dutch pages and Nearwell. Docker's data lives on G:, so the
+    build put nothing on C:. CI does not build it, to save minutes.
+  - Tests: a stand-in helper under Node tests the bridge without Python (CI has none); the real
+    helper's test runs where it is installed and is skipped, saying so, elsewhere. `node --test`
+    now runs `test/*.test.js` only, because it took the stand-in under `test/` for a test and
+    hung on its stdin. Putting the reversal back, sending labels to LiNT and letting a helper
+    failure through each turned a test red.
+
 - **2026-11-16 · alletaal-lint chosen, and found to score backwards.** The owners chose
   alletaal-lint over asking for LiNT-II permission. Pinned at commit `1d934f37a949` (v1.1.0,
   2026-03-24), installed with `--no-deps` next to spaCy 3.8.18 (2026-10-26), wordfreq 3.1.1 and

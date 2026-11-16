@@ -1,0 +1,7 @@
+# Only what the image copies matters; the rest stays out of the build context.
+.git
+.venv
+node_modules
+test
+docs
+**/__pycache__

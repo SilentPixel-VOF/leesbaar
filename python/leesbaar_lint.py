@@ -6,13 +6,20 @@ leesbaar (Node) starts this once per run and writes JSON to stdin:
 
 and reads JSON from stdout:
 
-    {"engine": "alletaal-lint 1.1.0", "documents": [{"id": "...", "score": 61.2, "level": 2,
+    {"engine": "alletaal-lint 1.1.0, unreversed", "documents": [{"id": "...", "score": 61.2, "level": 2,
       "sentences": [{"score": 70.1, "level": 1}, ...]}]}
 
-The score is alletaal-lint's (City of Amsterdam, EUPL-1.2): the LiNT formula with word frequency
-from wordfreq and the concrete-noun term left out, so it approximates LiNT and is not comparable to
-T-Scan's or LiNT-II's scores. 0 to 100, higher is easier; level 1 (easiest) to 4. A document's
-score is the mean of its sentences', as alletaal-lint's own Document does.
+The features are alletaal-lint's (City of Amsterdam, EUPL-1.2): word frequency from wordfreq,
+the longest dependency and the content words per sentence, with the concrete-noun term left out,
+so the score approximates LiNT and is not comparable to T-Scan's or LiNT-II's. 0 to 100, higher is
+easier; level 1 (easiest) to 4, by alletaal-lint's thresholds. A document's score is the mean of
+its sentences', as alletaal-lint's own Document does.
+
+**The score is unreversed.** The LiNT formula already rises as text gets easier, but
+alletaal-lint 1.1.0 returns 100 minus it (commit 5eea40d2d16c), so "Ik ga naar huis." scored as
+very difficult. 100 minus alletaal-lint's clamped score is the formula itself, clamped to 0..100,
+so this keeps its coefficients and arithmetic and only undoes the flip. Decided by the owners on
+2026-11-16 (PROGRESS-archive.md).
 
 leesbaar splits the sentences itself, so the parser never has to guess sentence ends in text taken
 from HTML. Sentences are parsed in one batch (nlp.pipe), and scored with alletaal-lint's own
@@ -29,7 +36,12 @@ import spacy
 from alletaal_lint.core import LintScorer, Sentence, WordStats
 
 MODEL = "nl_core_news_sm"  # the model alletaal-lint itself loads
-ENGINE = f"alletaal-lint {version('alletaal-lint')}"
+ENGINE = f"alletaal-lint {version('alletaal-lint')}, unreversed"
+
+
+def unreversed(score):
+    """The LiNT formula's own direction: higher is easier."""
+    return round(100 - score, 2)
 
 
 def scored(nlp, texts):
@@ -43,7 +55,7 @@ def scored(nlp, texts):
         sentence.doc = doc
         sentence.tokens = list(doc)
         sentence.words = [WordStats(token) for token in sentence.tokens]
-        score = sentence.calculate_lint_score()
+        score = unreversed(sentence.calculate_lint_score())
         out.append((score, LintScorer.get_difficulty_level(score)))
     return out
 
@@ -53,7 +65,8 @@ def main():
     if "--check" in sys.argv:
         print(ENGINE)
         return
-    request = json.load(sys.stdin)
+    # UTF-8 both ways, whatever the console's code page (cp1252 on Windows broke on "ë").
+    request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     documents = request["documents"]
     texts = [s for d in documents for s in d["sentences"]]
     scores = iter(scored(nlp, texts))
@@ -69,7 +82,8 @@ def main():
                 "sentences": [{"score": s, "level": lv} for s, lv in own],
             }
         )
-    json.dump({"engine": ENGINE, "documents": result}, sys.stdout, ensure_ascii=False)
+    reply = json.dumps({"engine": ENGINE, "documents": result}, ensure_ascii=False)
+    sys.stdout.buffer.write(reply.encode("utf-8"))
 
 
 if __name__ == "__main__":

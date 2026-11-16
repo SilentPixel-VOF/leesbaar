@@ -71,7 +71,9 @@ For this project:
 
 - `pnpm check` (Prettier, `tsc` over the JavaScript, and `node --test`), and the three template checks above.
 - Run the real thing on real text: `node bin/leesbaar.js ../silentpixel-site/out` after that site's
-  `pnpm build`, and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. On the site's build it
+  `pnpm build`, and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. A change to the Dutch
+  helper also runs with `--lint` (the `.venv` set up as the README says), and in the image when the
+  `Dockerfile` or `python/requirements.txt` changed. On the site's build it
   must agree with `pnpm check:reading` there (the same long sentences; scores can differ by a point
   where that script, in a browser, counts aria-hidden separators).
 - A reading change is checked against the text it was made for, and the case goes into a test.

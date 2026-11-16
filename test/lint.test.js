@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { check, isProse } from '../src/index.js';
+import { HELPER, lintScores, python } from '../src/lint.js';
+
+const FAKE = fileURLToPath(new URL('./fixtures/fake-lint.mjs', import.meta.url));
+const node = { command: process.execPath, helper: FAKE };
+
+const dir = mkdtempSync(join(tmpdir(), 'leesbaar-lint-'));
+const nl = join(dir, 'nl.json');
+writeFileSync(
+  nl,
+  JSON.stringify({ save: 'Opslaan', intro: 'Wij bewaren je gegevens.', more: 'Kies een kleur.' }),
+);
+const en = join(dir, 'en.json');
+writeFileSync(en, JSON.stringify({ intro: 'We keep your data safe.' }));
+
+test('only running text goes to LiNT: three words or more, ending a sentence', () => {
+  assert.ok(isProse('Wij bewaren je gegevens.'));
+  assert.ok(isProse('Is dit goed?'));
+  assert.ok(isProse('Hij zei: “Kom morgen.”'));
+  assert.ok(!isProse('Opslaan'));
+  assert.ok(!isProse('Naam en adres'));
+  assert.ok(!isProse('Ga door.'));
+});
+
+test('Dutch documents get a LiNT score and one per sentence, with where it came from', async () => {
+  const results = await check([nl, en], { lint: true, lintWith: node });
+  const dutch = results.find((r) => r.lang === 'nl');
+  assert.equal(dutch?.lint.engine, 'fake');
+  assert.deepEqual(
+    dutch?.lint.sentences.map((/** @type {any} */ s) => [s.key, s.score]),
+    [
+      ['intro', 80],
+      ['more', 85],
+    ],
+  );
+  assert.equal(results.find((r) => r.lang === 'en')?.lint, undefined);
+});
+
+test('a helper that cannot run is a warning, and Flesch-Douma stays', async () => {
+  /** @type {string[]} */
+  const warnings = [];
+  const warn = (/** @type {string} */ m) => warnings.push(m);
+  const missing = await check([nl], { lint: true, lintWith: { command: 'no-such-python' }, warn });
+  assert.equal(missing[0].lint, undefined);
+  assert.equal(typeof missing[0].score, 'number');
+  assert.match(warnings[0], /did not run \(no-such-python.*python\/requirements\.txt/);
+  await assert.rejects(
+    lintScores([{ id: 'a', sentences: ['Wij gaan.'] }], {
+      command: process.execPath,
+      helper: join(dir, 'missing.mjs'),
+    }),
+    /did not run/,
+  );
+});
+
+// The real helper, wherever it is installed (the .venv here, the Docker image). CI has no Python
+// set up for it, so there it is skipped, and says so.
+const ready = spawnSync(python(), [HELPER, '--check'], { encoding: 'utf8' }).status === 0;
+
+test(
+  'the real helper scores plain Dutch as easy and ambtelijk Dutch as hard',
+  { skip: !ready && 'helper not installed' },
+  async () => {
+    const reply = await lintScores([
+      { id: 'plain', sentences: ['Ik ga naar huis.', 'Het is koud buiten.'] },
+      {
+        id: 'hard',
+        sentences: [
+          'Teneinde de vigerende beleidsregels inzake subsidieverstrekking te optimaliseren, dient de aanvrager onverwijld de desbetreffende bescheiden te overleggen.',
+        ],
+      },
+    ]);
+    assert.match(reply.engine, /^alletaal-lint 1\.1\.0, unreversed$/);
+    const [plain, hard] = reply.documents;
+    // alletaal-lint 1.1.0 itself gives these 14.74 and 8.85, and the hard one 95.5 (2026-11-16).
+    assert.deepEqual(plain.sentences, [
+      { score: 85.26, level: 1 },
+      { score: 91.15, level: 1 },
+    ]);
+    assert.deepEqual(hard.sentences, [{ score: 4.5, level: 4 }]);
+    assert.equal(plain.score, 88.21);
+  },
+);

@@ -11,6 +11,7 @@
 //   leesbaar out/ --lang nl                the language for files that do not say (default en)
 //   leesbaar out/ --json                   the results as JSON, for scripts
 //   leesbaar out/ --strict                 exit 1 on any finding
+//   leesbaar out/ --lint                   also a LiNT score for Dutch (the Python helper)
 //
 // It warns by default: an existing site has long sentences an owner may choose to keep. The
 // config's "fail": true does what --strict does. Options on the command line win over the config.
@@ -18,11 +19,11 @@
 import { check, findConfig, loadConfig, MAX_WORDS } from '../src/index.js';
 
 const USAGE = `usage: leesbaar [file or folder]... [--only nl|en] [--lang nl|en] [--max-words n]
-                [--config file] [--json] [--strict]`;
+                [--config file] [--lint] [--json] [--strict]`;
 
 /** @param {string[]} argv */
 function parseArgs(argv) {
-  /** @type {{ paths: string[], maxWords?: number, json: boolean, strict: boolean, only?: string, lang?: string, config?: string }} */
+  /** @type {{ paths: string[], maxWords?: number, json: boolean, strict: boolean, lint?: boolean, only?: string, lang?: string, config?: string }} */
   const options = { paths: [], json: false, strict: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -33,6 +34,7 @@ function parseArgs(argv) {
     };
     if (arg === '--json') options.json = true;
     else if (arg === '--strict') options.strict = true;
+    else if (arg === '--lint') options.lint = true;
     else if (arg === '--only') options.only = value();
     else if (arg === '--lang') options.lang = value();
     else if (arg === '--config') options.config = value();
@@ -68,7 +70,14 @@ try {
   loaded = options.config ? loadConfig(options.config) : findConfig(process.cwd());
   const config = loaded?.config ?? {};
   maxWords = options.maxWords ?? config.maxWords ?? MAX_WORDS;
-  results = await check(options.paths, { ...options, maxWords, config, configDir: loaded?.dir });
+  results = await check(options.paths, {
+    ...options,
+    maxWords,
+    config,
+    configDir: loaded?.dir,
+    lint: options.lint ?? config.lint,
+    warn: (message) => console.error(message),
+  });
 } catch (error) {
   console.error(/** @type {Error} */ (error).message);
   if (options.paths.length === 0 && !loaded) console.error(USAGE);
@@ -84,7 +93,8 @@ if (options.json) {
     const counts = [];
     if (r.long.length) counts.push(`${r.long.length} long sentence(s)`);
     if (r.issues.length) counts.push(`${r.issues.length} other finding(s)`);
-    const head = `${r.file} (${r.lang}): ${r.formula} ${r.score ?? 'n/a'}`;
+    const lint = r.lint ? `, LiNT ${r.lint.score ?? 'n/a'} (level ${r.lint.level ?? 'n/a'})` : '';
+    const head = `${r.file} (${r.lang}): ${r.formula} ${r.score ?? 'n/a'}${lint}`;
     console.log(counts.length ? `${head}, ${counts.join(', ')}` : head);
     for (const f of r.long) console.log(`  ${where(r, f)}: ${f.words} words: ${f.sentence}`);
     for (const f of r.issues) console.log(`  ${where(r, f)}: ${f.message}: ${f.text}`);

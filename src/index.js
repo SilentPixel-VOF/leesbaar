@@ -11,6 +11,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { pattern } from './config.js';
 
 import { readHtml } from './html.js';
+import { lintScores } from './lint.js';
 import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
@@ -77,12 +78,19 @@ function configPaths(config, dir) {
   );
 }
 
+/** A sentence as LiNT expects one: three words or more, ending in a full stop, ! or ?. */
+export const isProse = (/** @type {string} */ sentence) =>
+  words(sentence).length >= 3 && /[.!?…]["'”’)]*$/u.test(sentence);
+
 /**
  * Checks files and returns one result per document.
  * @param {string[]} paths files or directories; none means the config's paths
  * @param {{ maxWords?: number, lang?: string, only?: string, cwd?: string,
- *   config?: import('./config.js').Config, configDir?: string }} options
+ *   config?: import('./config.js').Config, configDir?: string, lint?: boolean,
+ *   lintWith?: { command?: string, helper?: string }, warn?: (message: string) => void }} options
  *   lang: the language for files that do not say (default "en"); only: keep one language.
+ *   lint: also score Dutch documents with the LiNT helper (lint.js); when it cannot run, `warn`
+ *   is told and the results keep Flesch-Douma only. lintWith: another Python or helper (tests).
  */
 export async function check(paths, options = {}) {
   const config = options.config ?? {};
@@ -99,6 +107,8 @@ export async function check(paths, options = {}) {
   const rules = new Map();
 
   const results = [];
+  /** Each Dutch result's sentences with where they came from, for the LiNT helper. */
+  const dutch = new Map();
   for (const file of collect(paths)) {
     const fromDir = relative(dir, file).split(sep).join('/');
     if (ignore.some((re) => re.test(fromDir))) continue;
@@ -114,6 +124,8 @@ export async function check(paths, options = {}) {
 
     const seen = new Set();
     const all = [];
+    /** @type {{ sentence: string, line: number, key: string | null }[]} */
+    const places = [];
     const long = [];
     const issues = [];
     for (const unit of doc.units) {
@@ -124,6 +136,9 @@ export async function check(paths, options = {}) {
         if (seen.has(sentence)) continue;
         seen.add(sentence);
         all.push(sentence);
+        // LiNT is a formula for running text: a label ("Naam", "Opslaan") is no sentence, and the
+        // tagger reads a capitalised lone word as a name, which scores 0 (Nearwell, 2026-11-16).
+        if (lang === 'nl' && isProse(sentence)) places.push({ sentence, ...at });
         const count = words(sentence).length;
         if (count > maxWords) long.push({ sentence, words: count, ...at });
         for (const issue of sentenceIssues(sentence, rule))
@@ -134,7 +149,8 @@ export async function check(paths, options = {}) {
         if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
     }
-    results.push({
+    /** @type {Record<string, any>} */
+    const result = {
       file: relative(cwd, file).split(sep).join('/'),
       kind: doc.kind,
       lang,
@@ -143,7 +159,32 @@ export async function check(paths, options = {}) {
       sentences: all.length,
       long,
       issues,
-    });
+    };
+    results.push(result);
+    if (lang === 'nl' && places.length > 0) dutch.set(result, places);
+  }
+
+  if (options.lint && dutch.size > 0) {
+    const entries = [...dutch.entries()];
+    try {
+      const reply = await lintScores(
+        entries.map(([r, ps]) => ({ id: r.file, sentences: ps.map((p) => p.sentence) })),
+        options.lintWith,
+      );
+      entries.forEach(([result, ps], i) => {
+        const scored = reply.documents[i];
+        // Per sentence only in the JSON: the approximation's sentence scores are rough (the small
+        // model mistags, every list counts as one dense clause), so no finding is made of them.
+        result.lint = {
+          engine: reply.engine,
+          score: scored.score,
+          level: scored.level,
+          sentences: scored.sentences.map(({ score, level }, k) => ({ ...ps[k], score, level })),
+        };
+      });
+    } catch (error) {
+      options.warn?.(`leesbaar: ${/** @type {Error} */ (error).message} Flesch-Douma only.`);
+    }
   }
   return results;
 }
