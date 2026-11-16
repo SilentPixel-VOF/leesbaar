@@ -1,4 +1,4 @@
-# PROJECT_NAME: Project Board
+# leesbaar: Project Board
 
 > Kanban-style progress board. Claude reads this at the start of each session and updates it as
 > work is completed. The spec lives in `Planning.md` (source of truth for scope and rules); where
@@ -8,13 +8,21 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: <date>. <Where the project stands, in one line.>_
+_Last updated: 2026-11-16. Step 1 built and tested on silentpixel-site and Nearwell; not published._
 
 ---
 
 ## 📋 Backlog
 
-_Nothing yet._
+- **Step 2: rule checks** for short text: hard words, glossary, je or u, error messages, and
+  `leesbaar.config.json` (`Planning.md`).
+- **Step 3: LiNT-II** for Dutch, as an optional Python helper and a Docker image; measure its speed
+  on a whole site first.
+- **Step 4: CI**: a GitHub Action with annotations, and a baseline file.
+- **Step 5: formats**: Android, Flutter, iOS, gettext, Markdown.
+- **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
+  installed from somewhere (a git dependency or the registry).
+- **Before publishing**: the owners choose a licence; README for strangers; provenance from CI.
 
 ## 🔨 In Progress
 
@@ -22,13 +30,17 @@ _Nothing yet._
 
 ## 📌 Standing facts
 
-_None yet._
+- `leesbaar` was free on npm and on GitHub on 2026-11-16. Nothing reserves it until a first publish.
 
 ## ✅ Done
 
-_Nothing yet._
+- Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
 
 ## 📝 Notes & Decisions
+
+- 2026-11-16 · Started as a separate open-source-minded tool, not a product: writer tools exist
+  in Dutch and English, but none checks Dutch text in a build. `parse5` 8.1.0, not the browser
+  the site's script used. Plain ES modules, no build step.
 
 _None yet._
 

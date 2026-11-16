@@ -1,8 +1,8 @@
 name: CI
 
-# The same gates as the pre-commit hook: no em dash and no secret in a tracked file, and the board
-# within its limits. The stack's build, lint, format and test gates join this job in the commit that scaffolds
-# the app (docs/quality-baseline.md).
+# The same gates as the pre-commit hook: no em dash and no secret in a tracked file, the board
+# within its limits, and `pnpm check` (Prettier and the tests). The tests make temporary files of
+# their own; nothing here reads another repository.
 #
 # Minutes are billed, and from the same pool as battery-passport's: the SilentPixel-VOF
 # organization's 2,000 free minutes a month, which the product ran out of once (2026-08-18). So,
@@ -24,14 +24,20 @@ concurrency:
 
 jobs:
   checks:
-    name: Em dashes, secrets, board
+    name: Em dashes, secrets, board, format, tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+      # No version: action-setup reads packageManager (pnpm@11) from package.json, as in
+      # silentpixel-site. v6 for pnpm 11.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: pnpm
       - run: node scripts/check-no-em-dash.mjs
       - run: node scripts/check-no-secrets.mjs
       - run: node scripts/check-board.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check

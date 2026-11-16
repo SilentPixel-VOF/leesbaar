@@ -6,11 +6,15 @@
 #   git config core.hooksPath scripts/hooks
 # Skip in an emergency with `git commit --no-verify`, and say so in the commit message.
 #
-# The build, lint, format and test gates of the stack join this file in the same commit that
-# scaffolds the app (docs/quality-baseline.md, "Order of work"). Until then these three are all
-# there is to check.
+# The template's three checks, then this project's own: Prettier and the tests (`pnpm check`).
 
 set -e
+
+echo "pre-commit: format and tests"
+pnpm check || {
+  echo "pre-commit: pnpm check failed, commit refused." >&2
+  exit 1
+}
 
 # House style bans the em dash; only the staged files are judged, so an unrelated file in progress
 # never blocks a commit.

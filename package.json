@@ -1,0 +1,32 @@
+{
+  "name": "leesbaar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Readability checks for websites and apps, in Dutch and English, on your own machine or in CI.",
+  "type": "module",
+  "bin": {
+    "leesbaar": "bin/leesbaar.js"
+  },
+  "exports": "./src/index.js",
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "format": "prettier --write \"**/*.{js,mjs,json,yml}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,json,yml}\"",
+    "check": "pnpm format:check && pnpm test"
+  },
+  "dependencies": {
+    "parse5": "8.1.0"
+  },
+  "devDependencies": {
+    "prettier": "3.9.10"
+  },
+  "packageManager": "pnpm@11.13.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}

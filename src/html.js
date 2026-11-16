@@ -1,0 +1,88 @@
+// Reads a built HTML page: its language and the text blocks a visitor reads in <main>.
+//
+// Only the page's own text counts: paragraphs, headings, list items, captions, quotes and table
+// cells inside <main> (or <body> when a page has no <main>), not the header, the footer, alt texts,
+// scripts, or anything aria-hidden or hidden. A block that holds another block is read through that
+// one instead, so nothing is counted twice. Each block keeps the line it starts on in the file.
+//
+// No stylesheet is applied, so a caption laid out as a title over a line (two spans in a flex
+// column) would read as one run-on word: a block whose text is all in two or more child elements
+// is read as those children, one block each. First seen on silentpixel.net, 2026-11-16.
+
+import { parse } from 'parse5';
+
+const BLOCK = new Set([
+  'p',
+  'li',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'dt',
+  'dd',
+  'figcaption',
+  'blockquote',
+  'td',
+  'th',
+]);
+const SKIP = new Set(['script', 'style', 'svg', 'template', 'noscript', 'head']);
+
+const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
+const elements = (node) => (node.childNodes ?? []).filter((n) => n.tagName);
+const isHidden = (node) =>
+  SKIP.has(node.tagName) || attr(node, 'aria-hidden') === 'true' || attr(node, 'hidden') != null;
+
+function find(node, tag) {
+  if (node.tagName === tag) return node;
+  for (const child of node.childNodes ?? []) {
+    const hit = find(child, tag);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function textOf(node) {
+  if (node.nodeName === '#text') return node.value;
+  if (node.tagName && isHidden(node)) return '';
+  return (node.childNodes ?? []).map(textOf).join('');
+}
+
+function hasBlockInside(node) {
+  return elements(node).some((child) => BLOCK.has(child.tagName) || hasBlockInside(child));
+}
+
+function split(node) {
+  const ownText = (node.childNodes ?? []).some(
+    (n) => n.nodeName === '#text' && n.value.trim() !== '',
+  );
+  const children = elements(node).filter((c) => !isHidden(c));
+  return !ownText && children.length >= 2 ? children.flatMap(split) : [node];
+}
+
+/** @returns {{ lang: string, blocks: { text: string, line: number }[] }} */
+export function readHtml(source) {
+  const doc = parse(source, { sourceCodeLocationInfo: true });
+  const html = find(doc, 'html');
+  const lang = (html && attr(html, 'lang')) || '';
+  const root = find(doc, 'main') ?? find(doc, 'body') ?? doc;
+
+  const found = [];
+  (function walk(node) {
+    if (node.tagName && isHidden(node)) return;
+    if (BLOCK.has(node.tagName) && !hasBlockInside(node)) {
+      found.push(...split(node));
+      return;
+    }
+    for (const child of elements(node)) walk(child);
+  })(root);
+
+  const blocks = found
+    .map((node) => ({
+      text: textOf(node).replace(/\s+/g, ' ').trim(),
+      line: node.sourceCodeLocation?.startLine ?? 0,
+    }))
+    .filter((b) => b.text);
+  return { lang, blocks };
+}
