@@ -6,6 +6,30 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-16 · Step 2: rule checks and the config file.** Built without a new dependency.
+  - The starter lists (`src/lists.js`) were written here from the advice Dutch B1 guidance and the
+    US plainlanguage.gov word list share, in our own words: about 40 Dutch and 25 English words
+    that are rarely right in an interface. No list was copied, so none has a licence to follow.
+  - Matching is by whole word, with phrases and a final `*` for verb forms and compounds, because
+    substring matching would find "doch" in "dochter". Explicit forms where a prefix would
+    overreach ("assist", not `assist*`, which would take "assistant").
+  - Error messages are strings under an error key (`errors`, `error`, `fout`, `failed`,
+    `...Error`). One passes when a sentence opens with a command, or a rule word ("hooguit",
+    "up to", "opnieuw") appears anywhere. The first version took commands anywhere, and on
+    Nearwell's `nl.json` let "er staat een aanhalingsteken open" pass as if "open" were a command;
+    with commands only at a sentence's start, Dutch and English flag the same eight keys, each a
+    message that really gives no next step ("Dit is te lang.", "There is nobody in this file.").
+  - All rule findings warn, like long sentences: the site's terms pages need "terminate", and a
+    project drops a starter word with `null` in `words`.
+  - The config is validated field by field and an unknown field is an error, so a typo
+    ("maxWord") cannot silently turn a check off. Command line options win over it.
+
+  Checked on 2026-11-16: on `../silentpixel-site/out` still 638 long sentences (unchanged), plus
+  36 hard-word findings, mostly in `terms.html` and `saas-terms.html`; on Nearwell, eight error
+  messages per language, and with a trial config (`address: "u"`, a glossary, `ignoreKeys`) the
+  address, glossary and ignore findings as expected. Breaking the `*` match, the address list, the
+  start-of-sentence rule, the unknown-field check and `ignoreKeys` each turned a test red.
+
 - **2026-11-16 · Types checked without a build.** Baseline item 1, done before step 2 adds code.
   `typescript` 6.0.3 (Microsoft; the version `../clipfit` pins; 7.0.2 is the
   newer Go port, left until a sibling has tried it on checked JavaScript) and `@types/node`

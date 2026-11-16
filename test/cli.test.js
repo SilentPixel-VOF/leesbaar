@@ -55,3 +55,55 @@ test('a bad option or a missing path exits 2 with the usage', () => {
   assert.equal(run().status, 2);
   assert.match(run('--nope', site).stderr, /unknown option --nope/);
 });
+
+const app = mkdtempSync(join(tmpdir(), 'leesbaar-config-'));
+mkdirSync(join(app, 'messages'));
+writeFileSync(
+  join(app, 'messages', 'strings.json'),
+  JSON.stringify(
+    {
+      intro: 'Indien u wilt, laad de batterij op.',
+      errors: { tooLong: 'Dit is te lang.', empty: 'Vul een naam in.' },
+      legal: { body: 'Indien nodig.' },
+    },
+    null,
+    2,
+  ),
+);
+const configure = (/** @type {object} */ config) =>
+  writeFileSync(join(app, 'leesbaar.config.json'), JSON.stringify(config));
+const runIn = (/** @type {string[]} */ ...args) =>
+  spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', cwd: app });
+
+test('the config names the paths, their language and the rules', () => {
+  configure({
+    paths: { nl: ['messages'] },
+    address: 'je',
+    glossary: { nl: { accu: ['batterij'] } },
+    ignoreKeys: ['legal'],
+  });
+  const out = runIn('--json');
+  assert.equal(out.status, 0, out.stderr);
+  const [result] = JSON.parse(out.stdout).results;
+  assert.equal(result.lang, 'nl');
+  assert.deepEqual(result.issues.map((i) => `${i.key} ${i.rule}`).sort(), [
+    'errors.tooLong error-message',
+    'intro address',
+    'intro glossary',
+    'intro hard-word',
+  ]);
+  assert.match(runIn().stdout, /strings\.json:2 \(intro\): "indien" has a plainer word: als/);
+});
+
+test('"fail" in the config fails like --strict, and a bad config exits 2', () => {
+  configure({ paths: { nl: ['messages'] }, fail: true });
+  assert.equal(runIn().status, 1);
+  configure({ paths: { nl: ['messages'] }, maxWord: 20 });
+  const typo = runIn();
+  assert.equal(typo.status, 2);
+  assert.match(typo.stderr, /unknown field "maxWord"/);
+  configure({ address: 'jij' });
+  assert.match(runIn('messages').stderr, /"address" must be "je" or "u"/);
+  configure({});
+  assert.match(runIn().stderr, /name a file or folder/);
+});

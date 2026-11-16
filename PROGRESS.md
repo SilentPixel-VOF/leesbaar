@@ -8,14 +8,12 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-16. Step 1 built and tested on silentpixel-site and Nearwell; not published._
+_Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site and Nearwell; not published._
 
 ---
 
 ## 📋 Backlog
 
-- **Step 2: rule checks** for short text: hard words, glossary, je or u, error messages, and
-  `leesbaar.config.json` (`Planning.md`).
 - **Step 3: LiNT-II** for Dutch, as an optional Python helper and a Docker image; measure its speed
   on a whole site first.
 - **Step 4: CI**: a GitHub Action with annotations, and a baseline file.
@@ -35,6 +33,8 @@ _Nothing yet._
 ## ✅ Done
 
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
+- Types checked with `tsc` over the JavaScript (2026-11-16).
+- Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
 
 ## 📝 Notes & Decisions
 
@@ -43,6 +43,8 @@ _Nothing yet._
   the site's script used. Plain ES modules, no build step.
 - 2026-11-16 · Types checked with `tsc` 6.0.3 over the JavaScript (`jsconfig.json`, strict but
   implicit any allowed), with `@types/node` 24.19.2, before step 2 grows the code. Dev only.
+- 2026-11-16 · Step 2's rules are hints, matched by whole word; an error message passes with a
+  command opening a sentence or a rule word anywhere. Starter lists written here, no dependency.
 
 _None yet._
 

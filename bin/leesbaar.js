@@ -4,23 +4,26 @@
 //   leesbaar out/                          every built page under out/
 //   leesbaar messages/nl.json              an app's Dutch strings
 //   leesbaar dictionaries/nl.ts            a dictionary module (named directly)
+//   leesbaar                               the paths in leesbaar.config.json
+//   leesbaar out/ --config other.json      another config file
 //   leesbaar out/ --only nl                Dutch documents only
 //   leesbaar out/ --max-words 20           a different sentence limit (default 18)
 //   leesbaar out/ --lang nl                the language for files that do not say (default en)
 //   leesbaar out/ --json                   the results as JSON, for scripts
-//   leesbaar out/ --strict                 exit 1 when any sentence is over the limit
+//   leesbaar out/ --strict                 exit 1 on any finding
 //
-// It warns by default: an existing site has long sentences an owner may choose to keep.
+// It warns by default: an existing site has long sentences an owner may choose to keep. The
+// config's "fail": true does what --strict does. Options on the command line win over the config.
 
-import { check, MAX_WORDS } from '../src/index.js';
+import { check, findConfig, loadConfig, MAX_WORDS } from '../src/index.js';
 
-const USAGE = `usage: leesbaar <file or folder>... [--only nl|en] [--lang nl|en] [--max-words n]
-                [--json] [--strict]`;
+const USAGE = `usage: leesbaar [file or folder]... [--only nl|en] [--lang nl|en] [--max-words n]
+                [--config file] [--json] [--strict]`;
 
 /** @param {string[]} argv */
 function parseArgs(argv) {
-  /** @type {{ paths: string[], maxWords: number, json: boolean, strict: boolean, only?: string, lang?: string }} */
-  const options = { paths: [], maxWords: MAX_WORDS, json: false, strict: false };
+  /** @type {{ paths: string[], maxWords?: number, json: boolean, strict: boolean, only?: string, lang?: string, config?: string }} */
+  const options = { paths: [], json: false, strict: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -32,6 +35,7 @@ function parseArgs(argv) {
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--only') options.only = value();
     else if (arg === '--lang') options.lang = value();
+    else if (arg === '--config') options.config = value();
     else if (arg === '--max-words') {
       options.maxWords = Number(value());
       if (!Number.isInteger(options.maxWords) || options.maxWords < 1)
@@ -42,7 +46,6 @@ function parseArgs(argv) {
     } else if (arg.startsWith('-')) throw new Error(`unknown option ${arg}`);
     else options.paths.push(arg);
   }
-  if (options.paths.length === 0) throw new Error('name at least one file or folder');
   return options;
 }
 
@@ -60,25 +63,35 @@ try {
   process.exit(2);
 }
 
-let results;
+let results, loaded, maxWords;
 try {
-  results = await check(options.paths, options);
+  loaded = options.config ? loadConfig(options.config) : findConfig(process.cwd());
+  const config = loaded?.config ?? {};
+  maxWords = options.maxWords ?? config.maxWords ?? MAX_WORDS;
+  results = await check(options.paths, { ...options, maxWords, config, configDir: loaded?.dir });
 } catch (error) {
   console.error(/** @type {Error} */ (error).message);
+  if (options.paths.length === 0 && !loaded) console.error(USAGE);
   process.exit(2);
 }
 
 const longCount = results.reduce((n, r) => n + r.long.length, 0);
+const issueCount = results.reduce((n, r) => n + r.issues.length, 0);
 if (options.json) {
-  console.log(JSON.stringify({ maxWords: options.maxWords, results }, null, 2));
+  console.log(JSON.stringify({ maxWords, results }, null, 2));
 } else {
   for (const r of results) {
+    const counts = [];
+    if (r.long.length) counts.push(`${r.long.length} long sentence(s)`);
+    if (r.issues.length) counts.push(`${r.issues.length} other finding(s)`);
     const head = `${r.file} (${r.lang}): ${r.formula} ${r.score ?? 'n/a'}`;
-    console.log(r.long.length ? `${head}, ${r.long.length} long sentence(s)` : head);
+    console.log(counts.length ? `${head}, ${counts.join(', ')}` : head);
     for (const f of r.long) console.log(`  ${where(r, f)}: ${f.words} words: ${f.sentence}`);
+    for (const f of r.issues) console.log(`  ${where(r, f)}: ${f.message}: ${f.text}`);
   }
   console.log(
-    `\nleesbaar: ${results.length} document(s), ${longCount} sentence(s) over ${options.maxWords} words.`,
+    `\nleesbaar: ${results.length} document(s), ${longCount} sentence(s) over ${maxWords} words, ` +
+      `${issueCount} other finding(s).`,
   );
 }
-if (options.strict && longCount > 0) process.exit(1);
+if ((options.strict || loaded?.config.fail) && longCount + issueCount > 0) process.exit(1);

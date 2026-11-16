@@ -2,17 +2,22 @@
 //
 // Every file becomes a "document": a built page, a messages file or a dictionary module. Each
 // document gets a reading ease score over all its sentences, and a finding for every sentence over
-// the word limit, with where it came from (file, line, and for strings the key).
+// the word limit, with where it came from (file, line, and for strings the key). The rule checks
+// of rules.js (hard words, glossary, address, error messages) add their findings as `issues`.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative, sep } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
+
+import { pattern } from './config.js';
 
 import { readHtml } from './html.js';
+import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
 
 export { readHtml } from './html.js';
 export { readJson, readModule, plainIcu } from './strings.js';
+export { findConfig, loadConfig } from './config.js';
 export * from './text.js';
 
 /** The default sentence limit: the one Dutch B1 guidance and the online scans use. */
@@ -60,31 +65,73 @@ async function read(file) {
 }
 
 /**
+ * The paths a config names, with the language each stands for ("" for a plain list), resolved
+ * against the config's folder.
+ * @param {import('./config.js').Config} config @param {string} dir
+ */
+function configPaths(config, dir) {
+  const paths = config.paths ?? [];
+  const entries = Array.isArray(paths) ? [['', paths]] : Object.entries(paths);
+  return entries.flatMap(([lang, list]) =>
+    /** @type {string[]} */ (list).map((p) => ({ lang: String(lang), path: resolve(dir, p) })),
+  );
+}
+
+/**
  * Checks files and returns one result per document.
- * @param {string[]} paths files or directories
- * @param {{ maxWords?: number, lang?: string, only?: string, cwd?: string }} options
+ * @param {string[]} paths files or directories; none means the config's paths
+ * @param {{ maxWords?: number, lang?: string, only?: string, cwd?: string,
+ *   config?: import('./config.js').Config, configDir?: string }} options
  *   lang: the language for files that do not say (default "en"); only: keep one language.
  */
 export async function check(paths, options = {}) {
-  const maxWords = options.maxWords ?? MAX_WORDS;
+  const config = options.config ?? {};
   const cwd = options.cwd ?? process.cwd();
+  const dir = options.configDir ?? cwd;
+  const maxWords = options.maxWords ?? config.maxWords ?? MAX_WORDS;
+  const named = configPaths(config, dir);
+  if (paths.length === 0) paths = named.map((n) => n.path);
+  if (paths.length === 0)
+    throw new Error('leesbaar: name a file or folder, or "paths" in the config');
+  const ignore = (config.ignore ?? []).map((g) => pattern(g, '/'));
+  const ignoreKey = (config.ignoreKeys ?? []).map((g) => pattern(g, '.'));
+  /** @type {Map<string, ReturnType<typeof rulesFor>>} */
+  const rules = new Map();
+
   const results = [];
   for (const file of collect(paths)) {
+    const fromDir = relative(dir, file).split(sep).join('/');
+    if (ignore.some((re) => re.test(fromDir))) continue;
     const doc = await read(file);
-    const lang = langCode(doc.lang) || langCode(options.lang) || 'en';
+    // The file's own language, else the config's for the path it is under, else --lang.
+    const under = named.find(
+      (n) => n.lang && (resolve(file) === n.path || resolve(file).startsWith(n.path + sep)),
+    );
+    const lang = langCode(doc.lang) || langCode(under?.lang) || langCode(options.lang) || 'en';
     if (options.only && lang !== options.only) continue;
+    if (!rules.has(lang)) rules.set(lang, rulesFor(lang, config));
+    const rule = /** @type {ReturnType<typeof rulesFor>} */ (rules.get(lang));
 
     const seen = new Set();
     const all = [];
     const long = [];
+    const issues = [];
     for (const unit of doc.units) {
+      if (unit.key && ignoreKey.some((re) => re.test(unit.key))) continue;
+      const at = { line: unit.line, key: unit.key };
       for (const sentence of sentences(unit.text)) {
         // A sentence shown twice (a step in a list and again in its detail) counts once.
         if (seen.has(sentence)) continue;
         seen.add(sentence);
         all.push(sentence);
         const count = words(sentence).length;
-        if (count > maxWords) long.push({ sentence, words: count, line: unit.line, key: unit.key });
+        if (count > maxWords) long.push({ sentence, words: count, ...at });
+        for (const issue of sentenceIssues(sentence, rule))
+          issues.push({ ...issue, ...at, text: sentence });
+      }
+      if (isErrorKey(unit.key)) {
+        const issue = errorIssue(unit.text, rule);
+        if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
     }
     results.push({
@@ -95,6 +142,7 @@ export async function check(paths, options = {}) {
       score: readingEase(all, lang),
       sentences: all.length,
       long,
+      issues,
     });
   }
   return results;

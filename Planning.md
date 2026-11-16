@@ -59,11 +59,19 @@ cases that matter. That line is what gets checked before the marker turns ✅.
 
 ### Step 2: rule checks for short text
 
-* ⬜ Hard words with plainer ones, a starter list per language plus the project's own.
-* ⬜ A glossary: one term for one thing ("accu", never "batterij").
-* ⬜ Form of address: "je" or "u" for a whole project.
-* ⬜ Error messages say what to do next.
-* ⬜ `leesbaar.config.json`: paths per language, limits, the lists above, ignores, warn or fail.
+* ✅ Hard words with plainer ones, a starter list per language plus the project's own. **Done
+  when:** a starter word is reported with its plainer word, a project's word is added and a
+  dropped one is not reported, and a word inside another ("doch" in "dochter") is not found.
+* ✅ A glossary: one term for one thing ("accu", never "batterij"). **Done when:** an avoided term,
+  including its forms through a final `*`, names the term to use.
+* ✅ Form of address: "je" or "u" for a whole project. **Done when:** the other form is reported in
+  Dutch text, and nothing is checked without the setting or in English.
+* ✅ Error messages say what to do next. **Done when:** on `../personal-crm/messages/*.json` the
+  strings under an error key that give no command and no rule are listed, the same keys in both
+  languages, and the ones that do ("Kies een andere.", "Up to five links.") are not.
+* ✅ `leesbaar.config.json`: paths per language, limits, the lists above, ignores, warn or fail.
+  **Done when:** `test/cli.test.js` runs from a config alone, `fail` exits 1, and an unknown or
+  malformed field exits 2 naming it.
 
 ### Step 3: LiNT-II for Dutch
 
@@ -96,6 +104,8 @@ outside it.
 - `src/html.js`: built pages, with `parse5` (the HTML standard's parser, MIT, one dependency) and
   its source locations for line numbers.
 - `src/strings.js`: JSON messages and dictionary modules, keys and lines.
+- `src/rules.js` with `src/lists.js`: the rule checks and their starter lists. `src/config.js`:
+  `leesbaar.config.json`.
 - `src/index.js`: files in, one result per document out. `bin/leesbaar.js`: the command line.
 
 The Dutch engine of step 3 is Python (spaCy). It joins as a separate process speaking JSON, so the
