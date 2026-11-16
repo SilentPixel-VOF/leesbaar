@@ -6,11 +6,11 @@
 #   git config core.hooksPath scripts/hooks
 # Skip in an emergency with `git commit --no-verify`, and say so in the commit message.
 #
-# The template's three checks, then this project's own: Prettier and the tests (`pnpm check`).
+# The template's three checks, then this project's own: Prettier, types and tests (`pnpm check`).
 
 set -e
 
-echo "pre-commit: format and tests"
+echo "pre-commit: format, types and tests"
 pnpm check || {
   echo "pre-commit: pnpm check failed, commit refused." >&2
   exit 1

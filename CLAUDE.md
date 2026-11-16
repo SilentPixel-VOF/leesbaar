@@ -69,7 +69,7 @@ done:
 
 For this project:
 
-- `pnpm check` (Prettier and `node --test`), and the three template checks above.
+- `pnpm check` (Prettier, `tsc` over the JavaScript, and `node --test`), and the three template checks above.
 - Run the real thing on real text: `node bin/leesbaar.js ../silentpixel-site/out` after that site's
   `pnpm build`, and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. On the site's build it
   must agree with `pnpm check:reading` there (the same long sentences; scores can differ by a point

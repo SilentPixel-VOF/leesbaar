@@ -1,7 +1,7 @@
 name: CI
 
 # The same gates as the pre-commit hook: no em dash and no secret in a tracked file, the board
-# within its limits, and `pnpm check` (Prettier and the tests). The tests make temporary files of
+# within its limits, and `pnpm check` (Prettier, types and the tests). The tests make temporary files of
 # their own; nothing here reads another repository.
 #
 # Minutes are billed, and from the same pool as battery-passport's: the SilentPixel-VOF
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Em dashes, secrets, board, format, tests
+    name: Em dashes, secrets, board, format, types, tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

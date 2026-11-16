@@ -45,7 +45,7 @@ test('Flesch-Douma for Dutch and Flesch for English, from the formulas', () => {
 test('a long sentence scores lower than the same words in short ones', () => {
   const long = ['We bouwen apps en we testen ze en we brengen ze uit en we houden ze bij.'];
   const short = ['We bouwen apps.', 'We testen ze.', 'We brengen ze uit.', 'We houden ze bij.'];
-  assert.ok(readingEase(short, 'nl') > readingEase(long, 'nl'));
+  assert.ok(Number(readingEase(short, 'nl')) > Number(readingEase(long, 'nl')));
 });
 
 test('language codes from attributes and file names', () => {

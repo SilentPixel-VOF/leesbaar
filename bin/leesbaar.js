@@ -17,7 +17,9 @@ import { check, MAX_WORDS } from '../src/index.js';
 const USAGE = `usage: leesbaar <file or folder>... [--only nl|en] [--lang nl|en] [--max-words n]
                 [--json] [--strict]`;
 
+/** @param {string[]} argv */
 function parseArgs(argv) {
+  /** @type {{ paths: string[], maxWords: number, json: boolean, strict: boolean, only?: string, lang?: string }} */
   const options = { paths: [], maxWords: MAX_WORDS, json: false, strict: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -54,7 +56,7 @@ let options;
 try {
   options = parseArgs(process.argv.slice(2));
 } catch (error) {
-  console.error(`leesbaar: ${error.message}\n${USAGE}`);
+  console.error(`leesbaar: ${/** @type {Error} */ (error).message}\n${USAGE}`);
   process.exit(2);
 }
 
@@ -62,7 +64,7 @@ let results;
 try {
   results = await check(options.paths, options);
 } catch (error) {
-  console.error(error.message);
+  console.error(/** @type {Error} */ (error).message);
   process.exit(2);
 }
 

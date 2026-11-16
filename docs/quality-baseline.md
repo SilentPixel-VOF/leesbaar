@@ -20,12 +20,11 @@ the plan. When a row is done, delete it here rather than adding a "done" paragra
 | CI is one short job, because minutes are shared | `../handbook/github-actions.md` | `.github/workflows/ci.yml`, `main` and pull requests only |
 | LF in the repository, whatever the Windows machine says | all siblings | `.gitattributes` |
 | Formatting by Prettier with the house config | site and product `.prettierrc.json` | `pnpm format:check` in `pnpm check` |
+| Types checked, here without a build | product and site `tsc --noEmit` | `jsconfig.json`, `pnpm typecheck` in `pnpm check` (2026-11-16) |
 | A test that has never failed proves nothing | site "Checking a change" | each reader's rule broken once and seen red (2026-11-16) |
 
 ## Order of work
 
-1. Types checked without a build: `// @ts-check` and `tsc --noEmit --allowJs`, before the code
-   grows past step 2.
-2. A lint (ESLint) once there is more than one contributor.
-3. Before publishing: a licence chosen by the owners, the README written for strangers, and
+1. A lint (ESLint) once there is more than one contributor.
+2. Before publishing: a licence chosen by the owners, the README written for strangers, and
    `npm publish --provenance` from CI.

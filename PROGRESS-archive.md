@@ -6,6 +6,16 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-16 · Types checked without a build.** Baseline item 1, done before step 2 adds code.
+  `typescript` 6.0.3 (Microsoft; the version `../clipfit` pins; 7.0.2 is the
+  newer Go port, left until a sibling has tried it on checked JavaScript) and `@types/node`
+  24.19.2 (Node 24 is what CI runs), both dev dependencies, exact versions. `jsconfig.json` checks
+  `bin`, `src` and `test` with `strict` but `noImplicitAny` off: requiring a JSDoc type on every
+  parameter would double the code for little gain, while null checks and call checks catch real
+  faults. The template's `scripts/` are left out, so they stay identical to the siblings' copies.
+  It found four spots (an options object typed too narrowly, `unknown` errors, a nullable score
+  compared in a test), all fixed. A wrong cast added to `src/text.js` turned it red.
+
 - **2026-11-16 · Why this exists, and why as a tool rather than a product.** An online scan of
   silentpixel.net/nl (ismijnsitetoegankelijk.nl) failed the site on reading level: Flesch 40, nine
   sentences over 18 words. The scan only reaches public pages and scores Dutch with English

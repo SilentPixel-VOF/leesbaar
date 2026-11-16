@@ -16,13 +16,16 @@
     "test": "node --test",
     "format": "prettier --write \"**/*.{js,mjs,json,yml}\"",
     "format:check": "prettier --check \"**/*.{js,mjs,json,yml}\"",
-    "check": "pnpm format:check && pnpm test"
+    "check": "pnpm format:check && pnpm typecheck && pnpm test",
+    "typecheck": "tsc -p jsconfig.json"
   },
   "dependencies": {
     "parse5": "8.1.0"
   },
   "devDependencies": {
-    "prettier": "3.9.10"
+    "@types/node": "24.19.2",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3"
   },
   "packageManager": "pnpm@11.13.1",
   "engines": {

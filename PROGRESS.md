@@ -41,6 +41,8 @@ _Nothing yet._
 - 2026-11-16 · Started as a separate open-source-minded tool, not a product: writer tools exist
   in Dutch and English, but none checks Dutch text in a build. `parse5` 8.1.0, not the browser
   the site's script used. Plain ES modules, no build step.
+- 2026-11-16 · Types checked with `tsc` 6.0.3 over the JavaScript (`jsconfig.json`, strict but
+  implicit any allowed), with `@types/node` 24.19.2, before step 2 grows the code. Dev only.
 
 _None yet._
 
