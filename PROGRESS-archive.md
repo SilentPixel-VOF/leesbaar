@@ -6,6 +6,27 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-16 · Step 3 paused on LiNT-II's data licence.** Checked before installing anything,
+  on PyPI (`lint-ii`, Jenia Kim; 0.1.4 of 2026-11-09, 0.1.3 of 2026-05-22; Python 3.11 to 3.13)
+  and the repository's README (`vanboefer/lint_ii`, "Data and Licensing"). The code is EUPL-1.2,
+  as the first research said, but the package bundles data under other terms: word frequencies
+  from SUBTLEX-NL (CC BY-NC-SA 4.0; commercial use needs permission from Marc Brysbaert, Ghent
+  University) and a noun list partly from the INT's Referentiebestand Nederlands (non-commercial;
+  the INT is to be asked). The README says the score was fitted on exactly these files, so
+  LiNT-II cannot currently be used commercially without permission from both rights holders.
+  Running it on SilentPixel's own or clients' sites is commercial use, and a Docker image with it
+  inside would redistribute the data. The first research (below) read only the code licence.
+
+  The alternatives, checked the same day:
+  - alletaal-lint (City of Amsterdam, EUPL-1.2, last push 2026-05-01, not on PyPI): an
+    approximation that takes word frequency from `wordfreq` and leaves out the concrete-noun
+    feature, so its scores are not comparable to LiNT's. `wordfreq` (Robyn Speer; Apache-2.0
+    code, data CC BY-SA 4.0; frozen since 2024) carries SUBTLEX-NL with Brysbaert's written
+    permission for any purpose, on condition of credit, per its README.
+  - spaCy's `nl_core_news_lg`, which either one needs: CC BY-SA 4.0 (its 3.8.0 model metadata).
+  - Asking both rights holders for permission, then building on LiNT-II as planned.
+  - Leaving step 3 out: Flesch-Douma stays the Dutch score.
+
 - **2026-11-16 · Step 2: rule checks and the config file.** Built without a new dependency.
   - The starter lists (`src/lists.js`) were written here from the advice Dutch B1 guidance and the
     US plainlanguage.gov word list share, in our own words: about 40 Dutch and 25 English words

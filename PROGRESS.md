@@ -14,8 +14,8 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
 
 ## 📋 Backlog
 
-- **Step 3: LiNT-II** for Dutch, as an optional Python helper and a Docker image; measure its speed
-  on a whole site first.
+- **Step 3: LiNT-II** for Dutch: **blocked on the owners' choice**. Its score needs word data
+  licensed for non-commercial use only (see the decision below).
 - **Step 4: CI**: a GitHub Action with annotations, and a baseline file.
 - **Step 5: formats**: Android, Flutter, iOS, gettext, Markdown.
 - **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
@@ -45,6 +45,8 @@ _Nothing yet._
   implicit any allowed), with `@types/node` 24.19.2, before step 2 grows the code. Dev only.
 - 2026-11-16 · Step 2's rules are hints, matched by whole word; an error message passes with a
   command opening a sentence or a rule word anywhere. Starter lists written here, no dependency.
+- 2026-11-16 · Step 3 paused: LiNT-II's code is EUPL, but its score needs SUBTLEX-NL (CC BY-NC-SA)
+  and an RBN-based noun list, neither usable commercially. The owners choose a way on.
 
 _None yet._
 
