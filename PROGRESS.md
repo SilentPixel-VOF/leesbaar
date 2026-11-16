@@ -14,8 +14,6 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
 
 ## 📋 Backlog
 
-- **Step 3: LiNT-II** for Dutch: **blocked on the owners' choice**. Its score needs word data
-  licensed for non-commercial use only (see the decision below).
 - **Step 4: CI**: a GitHub Action with annotations, and a baseline file.
 - **Step 5: formats**: Android, Flutter, iOS, gettext, Markdown.
 - **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
@@ -24,7 +22,8 @@ _Last updated: 2026-11-16. Steps 1 and 2 built and tested on silentpixel-site an
 
 ## 🔨 In Progress
 
-_Nothing yet._
+- **Step 3: a Dutch LiNT score through alletaal-lint**: helper in `python/`, pinned and installed in
+  `.venv`; **waiting on the owners**, because alletaal-lint 1.1.0 scores backwards (decision below).
 
 ## 📌 Standing facts
 
@@ -47,6 +46,8 @@ _Nothing yet._
   command opening a sentence or a rule word anywhere. Starter lists written here, no dependency.
 - 2026-11-16 · Step 3 paused: LiNT-II's code is EUPL, but its score needs SUBTLEX-NL (CC BY-NC-SA)
   and an RBN-based noun list, neither usable commercially. The owners choose a way on.
+- 2026-11-16 · Owners chose alletaal-lint. Its 1.1.0 inverts the LiNT formula, so plain sentences
+  score as hardest; unreversed, it ranks them right. Owners decide whether leesbaar unreverses it.
 
 _None yet._
 

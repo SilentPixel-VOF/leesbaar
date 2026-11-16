@@ -1,0 +1,7 @@
+# The optional Dutch helper (python/leesbaar_lint.py), installed with
+#   pip install --no-deps git+https://github.com/Amsterdam/alletaal-lint@1d934f37a949eff2bebf10d5fd4cb9e0b3da3445
+# so alletaal-lint's REST and CLI dependencies (fastapi, uvicorn, typer, rich) stay out: the helper
+# imports only its core, which needs spaCy, wordfreq and the small Dutch model below.
+spacy==3.8.18
+wordfreq==3.1.1
+nl_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/nl_core_news_sm-3.8.0/nl_core_news_sm-3.8.0-py3-none-any.whl

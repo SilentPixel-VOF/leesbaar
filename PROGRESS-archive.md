@@ -6,6 +6,27 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-16 · alletaal-lint chosen, and found to score backwards.** The owners chose
+  alletaal-lint over asking for LiNT-II permission. Pinned at commit `1d934f37a949` (v1.1.0,
+  2026-03-24), installed with `--no-deps` next to spaCy 3.8.18 (2026-10-26), wordfreq 3.1.1 and
+  `nl_core_news_sm` 3.8.0 (the small model, which alletaal-lint loads itself), in `.venv` on X:
+  (331 MB). Its REST and CLI dependencies stay out: the helper imports only `alletaal_lint.core`.
+  `python/leesbaar_lint.py` takes leesbaar's own sentences, parses them in one batch and scores
+  them with alletaal-lint's `Sentence` methods; its numbers equal alletaal-lint's own (30.44 and
+  49.77 on its README's example).
+
+  Those numbers were wrong way round. The LiNT formula, `3.204 + 15.845 freq - 1.331 dep -
+  3.829 content (+ 13.096 concrete)`, already gives higher for easier text: frequent words raise
+  it, long dependencies and dense content lower it. alletaal-lint's commit `5eea40d2d16c`
+  ("Reversed scoring", 2025-07-01) returns `100 - score`, so "Ik ga naar huis." scores 14.74
+  (level 4, very difficult) and "Teneinde de vigerende beleidsregels ... te overleggen." 95.50
+  (level 1, easy). Unreversed, ten test sentences rank as a reader would: "Het is koud buiten."
+  91.1, "Vul een naam in." 68.1, the Oudegracht sentence 69.6, the middeleeuwen one 50.2, the two
+  bureaucratic ones 16.4 and 4.5. Upstream issue #5 (open since 2025-06-23) reports the level
+  labels the wrong way round; nothing reports the inverted score. Paused for the owners: use
+  alletaal-lint's feature extraction with the formula unreversed in the helper (and say so), or
+  another way.
+
 - **2026-11-16 · Step 3 paused on LiNT-II's data licence.** Checked before installing anything,
   on PyPI (`lint-ii`, Jenia Kim; 0.1.4 of 2026-11-09, 0.1.3 of 2026-05-22; Python 3.11 to 3.13)
   and the repository's README (`vanboefer/lint_ii`, "Data and Licensing"). The code is EUPL-1.2,
