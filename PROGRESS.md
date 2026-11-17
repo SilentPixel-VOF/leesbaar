@@ -8,14 +8,12 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; the action run by GitHub here; not published._
+_Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
 ## 📋 Backlog
 
-- **silentpixel-site** uses the action in its CI instead of its own `check:reading`, with a
-  baseline. The action is reachable from the organization's repositories now.
 - **Before publishing**: the owners choose a licence; README for strangers; provenance from CI.
 
 ## 🔨 In Progress
@@ -38,6 +36,7 @@ _Nothing yet._
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
+- silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 
 ## 📝 Notes & Decisions
 
