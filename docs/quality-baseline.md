@@ -26,5 +26,5 @@ the plan. When a row is done, delete it here rather than adding a "done" paragra
 ## Order of work
 
 1. A lint (ESLint) once there is more than one contributor.
-2. Before publishing: a licence chosen by the owners, the README written for strangers, and
+2. Before publishing: a licence chosen by the owners (the README says none yet), and
    `npm publish --provenance` from CI.

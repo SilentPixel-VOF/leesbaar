@@ -14,7 +14,7 @@ _Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and
 
 ## 📋 Backlog
 
-- **Before publishing**: the owners choose a licence; README for strangers; provenance from CI.
+- **Before publishing**: the owners choose a licence (README says "not chosen yet"); provenance from CI.
 
 ## 🔨 In Progress
 
@@ -37,6 +37,7 @@ _Nothing yet._
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
+- README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 
 ## 📝 Notes & Decisions
 
