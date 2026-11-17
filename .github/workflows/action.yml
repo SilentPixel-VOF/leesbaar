@@ -29,6 +29,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # v5 caches for the packageManager in package.json (pnpm) by itself, and fails when
+          # pnpm is not installed; this job has none, as a site using the action may not.
+          package-manager-cache: false
       - name: Make a page with one long sentence
         run: |
           mkdir -p sample/nl
