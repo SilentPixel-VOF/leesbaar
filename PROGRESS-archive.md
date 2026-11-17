@@ -6,6 +6,33 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-17 · Step 5 done: Markdown and MDX, no new dependency.**
+  - `src/markdown.js` reads line by line: blocks (headings, paragraphs, list items, quotes,
+    table cells) with the line each starts on, and inline syntax resolved (link text kept, images
+    and their alt text dropped, code as one word, emphasis and tags removed). A Markdown parser
+    with MDX support would be several dependencies for one format; the site's MDX needs none.
+  - Left out, as the HTML reader leaves them out: code (fenced and indented), front matter (its
+    `lang` gives the language), HTML and MDX comments, reference definitions, and MDX's import
+    and export statements up to the next blank line (the site's `export const article = {...}`).
+  - A component's text is read, and string props named `title`, `caption`, `name`, `label`
+    or `description`, since `<Callout title>` and `<Screen name caption>` show them on the
+    page; ids such as `product` and `alt` are not. A tag over several lines is gathered first.
+  - Walking a folder skips a repository's own Markdown (README, CHANGELOG, LICENSE, CONTRIBUTING,
+    CLAUDE and the like); named directly, it is read.
+  - Checked against the built site: for each of the nine insight articles, every long sentence
+    found in the MDX is also found on its page in `out/insights/`; the page has 16 more, all text
+    the template adds (the article's summary from its export, related articles' summaries). The
+    Dutch and English terms together give the 226 long sentences of `out/terms.html` exactly;
+    `saas-terms` gives 55 of the page's 56, the other the page's own intro line. A bug found that
+    way: `(\*)` lost its asterisks, because emphasis was resolved before escapes; escapes are now
+    set aside first. Intraword underscores (`snake_case`) are no longer read as emphasis.
+  - A Markdown file with no lang in front matter or name is read as `--lang` (default English):
+    the site's `terms.mdx` is Dutch and says neither, so a project names it in its config
+    `paths`. Guessing the language from the words was left out: not asked for, and wrong guesses
+    would pick the wrong formula silently.
+  - Dropping the escape set-aside, the text props, the export skip or the README skip each turned
+    tests red. The site's, personal-crm's and Unhook's results are unchanged.
+
 - **2026-11-17 · Step 5, second part: `.xcstrings` and `.po`, no new dependency.**
   - An iOS string catalog holds every language in one file, so `read()` in `src/index.js` now
     returns a list of documents, one per language here and one for every other format. Results

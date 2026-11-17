@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-17. Steps 1 to 4 and all of 5 but Markdown built and tested on silentpixel-site and Nearwell; the action run by GitHub here; not published._
+_Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; the action run by GitHub here; not published._
 
 ---
 
@@ -16,7 +16,6 @@ _Last updated: 2026-11-17. Steps 1 to 4 and all of 5 but Markdown built and test
 
 - **The action from another repository**: the owners allow access to this private one in its
   Actions settings, or it is published; then silentpixel-site can try it.
-- **Step 5, the rest**: Markdown and MDX.
 - **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
   installed from somewhere (a git dependency or the registry).
 - **Before publishing**: the owners choose a licence; README for strangers; provenance from CI.
@@ -39,6 +38,7 @@ _Nothing yet._
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
 - Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
+- Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 
 ## 📝 Notes & Decisions
 
@@ -61,6 +61,8 @@ _Nothing yet._
   is flat, and a parser would be a dependency for one format. `.arb` checked on fixtures only.
 - 2026-11-17 · A file can hold several documents: an `.xcstrings` gives one per language. `.po`
   checked on mintty's translations; `.xcstrings` on fixtures only. Text-keys cut at 60 characters.
+- 2026-11-17 · Markdown and MDX read line by line, without a parser (MDX parsing would be several
+  dependencies). Component props named title, caption, name, label, description count as text.
 
 _None yet._
 

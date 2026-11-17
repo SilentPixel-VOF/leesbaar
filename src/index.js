@@ -12,6 +12,7 @@ import { pattern } from './config.js';
 
 import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
 import { readHtml } from './html.js';
+import { readMarkdown } from './markdown.js';
 import { lintScores } from './lint.js';
 import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
 import { readJson, readModule } from './strings.js';
@@ -19,6 +20,7 @@ import { formulaName, langCode, readingEase, sentences, words } from './text.js'
 
 export { readHtml } from './html.js';
 export { readJson, readModule, plainIcu } from './strings.js';
+export { readMarkdown, plainInline } from './markdown.js';
 export { readAndroid, readArb, readPo, readXcstrings, plainAndroid } from './apps.js';
 export { findConfig, loadConfig } from './config.js';
 export * from './text.js';
@@ -26,11 +28,15 @@ export * from './text.js';
 /** The default sentence limit: the one Dutch B1 guidance and the online scans use. */
 export const MAX_WORDS = 18;
 
-const WALKED = new Set(['.html', '.json', '.arb', '.xcstrings', '.po', '.pot']);
+const WALKED = new Set(['.html', '.json', '.arb', '.xcstrings', '.po', '.pot', '.md', '.mdx']);
+/** A repository's own Markdown, not a product's text: read only when named directly. */
+const REPO_FILES =
+  /^(readme|changelog|license|licence|contributing|code_of_conduct|security|claude|agents)(\.|$)/i;
 const MODULES = new Set(['.ts', '.mts', '.js', '.mjs']);
 
 /**
- * The files to read under the given paths. A directory is walked for .html, .json, .arb, .xcstrings and .po files,
+ * The files to read under the given paths. A directory is walked for .html, .md, .mdx, .json, .arb, .xcstrings and .po files (not a README
+ * or other repository file),
  * skipping node_modules, 404.html, and files and folders that start with "." or "_" (Next's
  * _next, for one), and for Android's values files (res/values-nl/strings.xml) outside a build folder (whose merged
  * values hold every library's strings). A module (.ts, .js) is read only when named directly,
@@ -44,7 +50,12 @@ export function collect(paths) {
       if (statSync(file).isDirectory()) {
         if (name === 'node_modules' || name.startsWith('.') || name.startsWith('_')) continue;
         walk(file);
-      } else if (WALKED.has(extname(name)) && name !== '404.html' && !name.startsWith('_')) {
+      } else if (
+        WALKED.has(extname(name)) &&
+        name !== '404.html' &&
+        !name.startsWith('_') &&
+        !REPO_FILES.test(name)
+      ) {
         // A framework's own pages (Next's _not-found.html) are skipped as its folders are.
         out.push(file);
       } else if (isAndroidValues(file)) out.push(file);
@@ -55,7 +66,7 @@ export function collect(paths) {
     else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path))) out.push(path);
     else
       throw new Error(
-        `leesbaar: cannot read ${path} (expected .html, .json, .arb, .xcstrings, .po, Android .xml, .ts or .js)`,
+        `leesbaar: cannot read ${path} (expected .html, .md, .mdx, .json, .arb, .xcstrings, .po, Android .xml, .ts or .js)`,
       );
   }
   return out;
@@ -84,8 +95,9 @@ function isAndroidValues(/** @type {string} */ file) {
  */
 async function read(/** @type {string} */ file) {
   const ext = extname(file);
-  if (ext === '.html') {
-    const { lang, blocks } = readHtml(readFileSync(file, 'utf8'));
+  if (ext === '.html' || ext === '.md' || ext === '.mdx') {
+    const { lang, blocks } =
+      ext === '.html' ? readHtml(readFileSync(file, 'utf8')) : readMarkdown(file);
     return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })) }];
   }
   if (ext === '.xcstrings')

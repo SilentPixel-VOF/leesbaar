@@ -110,7 +110,10 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   out, the language from the header, the `LC_MESSAGES` folder or the name. **Done when:**
   `test/apps.test.js` passes and on mintty's translations (shipped with Git for Windows) every
   translated entry is read.
-* ⬜ Markdown and MDX.
+* ✅ Markdown and MDX, read block by block like a page: code, front matter, comments, images,
+  imports and exports left out; a component's text and its text props (`title`, `caption`)
+  read. **Done when:** `test/markdown.test.js` passes and on `../silentpixel-site/content`
+  every long sentence is also found on the built page (`out/`).
 
 ### Non-goals
 
@@ -130,6 +133,7 @@ outside it.
   its source locations for line numbers.
 - `src/strings.js`: JSON messages and dictionary modules, keys and lines. `src/apps.js`: apps'
   own formats (`.arb`, Android `strings.xml`, iOS `.xcstrings`, gettext `.po`).
+- `src/markdown.js`: Markdown and MDX, as blocks with lines.
 - `src/rules.js` with `src/lists.js`: the rule checks and their starter lists. `src/config.js`:
   `leesbaar.config.json`.
 - `src/baseline.js`: the baseline file, matched by file, key, rule and text.

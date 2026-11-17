@@ -33,7 +33,8 @@ node bin/leesbaar.js ../silentpixel-site/dictionaries/nl.ts
 | `--baseline file` | Another baseline file. |
 | `--github` | Findings as GitHub annotations, for a workflow. |
 
-A folder is searched for `.html`, `.json`, `.arb`, `.xcstrings`, `.po` and `.pot` files, and for Android's `res/values*/*.xml`
+A folder is searched for `.html`, `.md`, `.mdx`, `.json`, `.arb`, `.xcstrings`, `.po` and `.pot`
+files (not a `README`, `CHANGELOG` or other repository file, unless named), and for Android's `res/values*/*.xml`
 outside a `build` folder, skipping `node_modules`, `404.html`, and files and folders starting with
 `.` or `_`. For an Android app, name `app/src/main/res` rather than the whole project, whose
 build output holds JSON of its own. A `.ts` or `.js` dictionary is read only when named, because
@@ -146,6 +147,12 @@ Keuleers, Brysbaert and New (2010), used with their permission as wordfreq recor
 - **Pages:** the text in `<main>`, block by block (paragraphs, headings, list items, captions,
   quotes, table cells), without navigation, footer, alt text, scripts, or anything `aria-hidden`
   or `hidden`.
+- **Markdown and MDX:** block by block, like a page: headings, paragraphs, list items, quotes and
+  table cells. Code, front matter, comments, images (with their alt text), link targets, and
+  MDX's `import` and `export` statements are left out; a component's text is read, and its
+  `title`, `caption`, `name`, `label` and `description` props. The language is the front
+  matter's `lang`, else the name (`about.nl.md`). A file that says neither is read as `--lang`
+  (default English): for `content/nl/` folders, give the config `paths` per language.
 - **Strings:** every string with its key. ICU placeholders count as one word and keep their name,
   plurals are read through their `other` branch, and printf placeholders (`%1$s`) count as one
   word. JSON messages (next-intl, i18next), `.ts` and `.js` dictionaries, and:
