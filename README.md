@@ -33,8 +33,10 @@ node bin/leesbaar.js ../silentpixel-site/dictionaries/nl.ts
 | `--baseline file` | Another baseline file. |
 | `--github` | Findings as GitHub annotations, for a workflow. |
 
-A folder is searched for `.html` and `.json` files, skipping `node_modules`, `404.html`, and files
-and folders starting with `.` or `_`. A `.ts` or `.js` dictionary is read only when named, because
+A folder is searched for `.html`, `.json` and `.arb` files, and for Android's `res/values*/*.xml`
+outside a `build` folder, skipping `node_modules`, `404.html`, and files and folders starting with
+`.` or `_`. For an Android app, name `app/src/main/res` rather than the whole project, whose
+build output holds JSON of its own. A `.ts` or `.js` dictionary is read only when named, because
 a build folder is full of script bundles.
 
 ## Config
@@ -146,7 +148,13 @@ Keuleers, Brysbaert and New (2010), used with their permission as wordfreq recor
   or `hidden`.
 - **Strings:** every string with its key. ICU placeholders count as one word and keep their name,
   plurals are read through their `other` branch, and printf placeholders (`%1$s`) count as one
-  word.
+  word. JSON messages (next-intl, i18next), `.ts` and `.js` dictionaries, and:
+- **Flutter `.arb`:** every message, not the `@` metadata. The language is `@@locale`, else the
+  end of the name (`app_nl.arb`).
+- **Android `strings.xml`:** each `<string>`, the `other` item of a `<plurals>`, each item of a
+  `<string-array>` (`steps.0`), with escapes, entities and markup resolved as the app shows them.
+  `translatable="false"` strings are left out. The language comes from the folder (`values-nl`);
+  plain `values` takes `--lang` or the config's language, else English.
 
 ## What the numbers mean
 

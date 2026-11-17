@@ -10,6 +10,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 
 import { pattern } from './config.js';
 
+import { readAndroid, readArb } from './apps.js';
 import { readHtml } from './html.js';
 import { lintScores } from './lint.js';
 import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
@@ -18,20 +19,22 @@ import { formulaName, langCode, readingEase, sentences, words } from './text.js'
 
 export { readHtml } from './html.js';
 export { readJson, readModule, plainIcu } from './strings.js';
+export { readAndroid, readArb, plainAndroid } from './apps.js';
 export { findConfig, loadConfig } from './config.js';
 export * from './text.js';
 
 /** The default sentence limit: the one Dutch B1 guidance and the online scans use. */
 export const MAX_WORDS = 18;
 
-const WALKED = new Set(['.html', '.json']);
+const WALKED = new Set(['.html', '.json', '.arb']);
 const MODULES = new Set(['.ts', '.mts', '.js', '.mjs']);
 
 /**
- * The files to read under the given paths. A directory is walked for .html and .json files,
+ * The files to read under the given paths. A directory is walked for .html, .json and .arb files,
  * skipping node_modules, 404.html, and files and folders that start with "." or "_" (Next's
- * _next, for one). A module
- * (.ts, .js) is read only when named directly, since a build folder is full of script bundles.
+ * _next, for one), and for Android's values files (res/values-nl/strings.xml) outside a build folder (whose merged
+ * values hold every library's strings). A module (.ts, .js) is read only when named directly,
+ * since a build folder is full of script bundles.
  */
 export function collect(paths) {
   const out = [];
@@ -44,15 +47,29 @@ export function collect(paths) {
       } else if (WALKED.has(extname(name)) && name !== '404.html' && !name.startsWith('_')) {
         // A framework's own pages (Next's _not-found.html) are skipped as its folders are.
         out.push(file);
-      }
+      } else if (isAndroidValues(file)) out.push(file);
     }
   };
   for (const path of paths) {
     if (statSync(path).isDirectory()) walk(path);
-    else if (WALKED.has(extname(path)) || MODULES.has(extname(path))) out.push(path);
-    else throw new Error(`leesbaar: cannot read ${path} (expected .html, .json, .ts or .js)`);
+    else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path))) out.push(path);
+    else
+      throw new Error(
+        `leesbaar: cannot read ${path} (expected .html, .json, .arb, Android .xml, .ts or .js)`,
+      );
   }
   return out;
+}
+
+/** An Android values file in a project's own res folder: res/values-nl/strings.xml. */
+function isAndroidValues(/** @type {string} */ file) {
+  const parts = resolve(file).split(sep);
+  return (
+    extname(file) === '.xml' &&
+    /^values(-|$)/.test(parts.at(-2) ?? '') &&
+    parts.at(-3) === 'res' &&
+    !parts.includes('build')
+  );
 }
 
 async function read(file) {
@@ -61,7 +78,14 @@ async function read(file) {
     const { lang, blocks } = readHtml(readFileSync(file, 'utf8'));
     return { kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })) };
   }
-  const { lang, strings } = ext === '.json' ? readJson(file) : await readModule(file);
+  const { lang, strings } =
+    ext === '.json'
+      ? readJson(file)
+      : ext === '.arb'
+        ? readArb(file)
+        : ext === '.xml'
+          ? readAndroid(file)
+          : await readModule(file);
   return { kind: 'strings', lang, units: strings };
 }
 
@@ -113,6 +137,8 @@ export async function check(paths, options = {}) {
     const fromDir = relative(dir, file).split(sep).join('/');
     if (ignore.some((re) => re.test(fromDir))) continue;
     const doc = await read(file);
+    // An Android values file of colours or themes has no text: not a document to report.
+    if (extname(file) === '.xml' && doc.units.length === 0) continue;
     // The file's own language, else the config's for the path it is under, else --lang.
     const under = named.find(
       (n) => n.lang && (resolve(file) === n.path || resolve(file).startsWith(n.path + sep)),

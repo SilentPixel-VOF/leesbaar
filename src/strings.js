@@ -91,23 +91,24 @@ export function langFromName(file) {
   return /^[a-z]{2}$/.test(code) ? code : '';
 }
 
-function toStrings(file, source, data) {
-  return (
-    flatten(data, [], [])
-      // A string that is only placeholders ("%s", "{count}") has no words to read.
-      .filter((s) => /\p{L}/u.test(s.value.replace(PRINTF, '').replace(/\{[^{}]*\}/g, '')))
-      .map((s) => ({
-        key: s.key,
-        text: plainIcu(s.value.replace(PRINTF, '{x}')).replace(/\s+/g, ' ').trim(),
-        line: lineOf(source, s.value),
-      }))
-  );
+/** A string as a reader sees it, or null when it is only placeholders ("%s", "{count}"). */
+export function readable(/** @type {string} */ value) {
+  if (!/\p{L}/u.test(value.replace(PRINTF, '').replace(/\{[^{}]*\}/g, ''))) return null;
+  return plainIcu(value.replace(PRINTF, '{x}')).replace(/\s+/g, ' ').trim();
+}
+
+/** Every string in nested data, with its key path and line in the source. */
+export function toStrings(/** @type {string} */ source, /** @type {unknown} */ data) {
+  return flatten(data, [], []).flatMap((s) => {
+    const text = readable(s.value);
+    return text === null ? [] : [{ key: s.key, text, line: lineOf(source, s.value) }];
+  });
 }
 
 /** @returns {{ lang: string, strings: { key: string, text: string, line: number }[] }} */
 export function readJson(file) {
   const source = readFileSync(file, 'utf8');
-  return { lang: langFromName(file), strings: toStrings(file, source, JSON.parse(source)) };
+  return { lang: langFromName(file), strings: toStrings(source, JSON.parse(source)) };
 }
 
 /** @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[] }>} */
@@ -119,5 +120,5 @@ export async function readModule(file) {
   // all start with "nl.".
   const keys = Object.keys(data);
   const root = keys.length === 1 ? data[keys[0]] : data;
-  return { lang: langFromName(file), strings: toStrings(file, source, root) };
+  return { lang: langFromName(file), strings: toStrings(source, root) };
 }

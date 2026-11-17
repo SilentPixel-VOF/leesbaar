@@ -95,7 +95,14 @@ cases that matter. That line is what gets checked before the marker turns ✅.
 
 ### Step 5: more formats
 
-* ⬜ Android `strings.xml`, Flutter `.arb`, iOS `.xcstrings`, gettext `.po`, Markdown and MDX.
+* ✅ Flutter `.arb`: every message but the `@` metadata, the language from `@@locale` or the name.
+  **Done when:** `test/apps.test.js` passes. No real `.arb` exists in our projects, so it is
+  checked on files written to Flutter's gen_l10n format.
+* ✅ Android `res/values*/strings.xml`: strings, the `other` plural, array items, Android's escapes,
+  entities, markup and CDATA, the language from the folder; a folder is walked for its own
+  `res/values*` files, not build output. **Done when:** `test/apps.test.js` passes and on
+  `../unhook/app/src/main/res` every string with words is read, with its name and line.
+* ⬜ iOS `.xcstrings`, gettext `.po`, Markdown and MDX.
 
 ### Non-goals
 
@@ -113,7 +120,8 @@ outside it.
 - `src/text.js`: sentences, words, syllables, the two formulas.
 - `src/html.js`: built pages, with `parse5` (the HTML standard's parser, MIT, one dependency) and
   its source locations for line numbers.
-- `src/strings.js`: JSON messages and dictionary modules, keys and lines.
+- `src/strings.js`: JSON messages and dictionary modules, keys and lines. `src/apps.js`: apps'
+  own formats (`.arb`, Android `strings.xml`).
 - `src/rules.js` with `src/lists.js`: the rule checks and their starter lists. `src/config.js`:
   `leesbaar.config.json`.
 - `src/baseline.js`: the baseline file, matched by file, key, rule and text.

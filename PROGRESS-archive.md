@@ -6,6 +6,25 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-17 · Step 5, first part: `.arb` and Android `strings.xml`, no new dependency.**
+  - In `src/apps.js`, beside `src/strings.js`, whose ICU and printf handling both reuse. An
+    `.arb` is JSON with an `@key` metadata entry beside each message; those and `@@locale` are
+    left out of the text, and `@@locale` (else the name's end) gives the language.
+  - `strings.xml` is read with regular expressions rather than an XML parser: the format is flat
+    (`<string>`, `<plurals>`, `<string-array>`), and a parser would be a second dependency for
+    one format. Comments are blanked to spaces first so lines stay true. Escapes (a backslash
+    before a quote, n or uXXXX), entities, inline markup (`<b>`, `<xliff:g>`), CDATA and a value in double quotes
+    are resolved as the app shows them. `translatable="false"` is left out; plurals read their
+    `other` item, as ICU does.
+  - Walking a folder takes `.xml` only in `res/values*` and never under `build`, whose merged
+    values hold every library's strings; a values file without text (colours, themes) is no
+    document.
+  - Checked on `../unhook/app/src/main/res`: 309 of 313 strings read, the other 4 only
+    placeholders (`"%1$s: %2$s"`); lines checked by hand; 13 long sentences. And `../amplify`.
+    No real `.arb` exists in our projects (shapecut uses Flutter without one), so it is checked
+    on fixtures in the gen_l10n format. Dropping the `@` filter, the comment blanking or the
+    `build` skip each turned tests red. The site's and personal-crm's results are unchanged.
+
 - **2026-11-17 · Step 4: a baseline and GitHub annotations, no new dependency.**
   - `--write-baseline` writes `leesbaar.baseline.json` (next to the config, else in the current
     folder; `--baseline file` for another), and a run that finds it hides the findings it lists,
