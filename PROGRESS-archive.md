@@ -6,6 +6,30 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-17 · Step 4: a baseline and GitHub annotations, no new dependency.**
+  - `--write-baseline` writes `leesbaar.baseline.json` (next to the config, else in the current
+    folder; `--baseline file` for another), and a run that finds it hides the findings it lists,
+    so `--strict` and `"fail"` fail on new ones only. A finding is matched by file, key, rule and
+    text (for a rule finding also its message), never by line or word count: a sentence that
+    moves or a new `--max-words` changes nothing, an edited sentence is checked again. Each entry
+    absorbs one finding. Entries that match nothing are counted as "not seen in this run (fixed,
+    or not checked)", since `--only` also leaves them unseen. Sorted, so a rewrite diffs by line.
+  - `--github` prints each finding as a workflow command (`::warning`, or `::error` when the run
+    fails), with file, line and a title, escaped as the runner expects. It replaces the finding
+    lines, since GitHub shows the commands in the log too. GitHub keeps only 10 warnings and 10
+    errors per step as annotations; the baseline is what keeps that number small.
+  - `action.yml` is a composite action: it checks for Node 22 or later, installs the one
+    production dependency with `pnpm@11.13.1 install --prod --frozen-lockfile`, and runs the
+    command with `--github`. Its arguments go through the environment, not into the script, so
+    they cannot run as code. `--lint` is not set up there (the Docker image has it).
+  - Checked on a copy of `../silentpixel-site/out`: 674 findings written, then 0 shown, then one
+    new Dutch sentence reported on its line and failing `--strict`; the action's two steps run by
+    hand on a clean copy of the repository did the same. Not yet run by GitHub itself: the
+    repository is private, so another repository can use the action only once the organization
+    allows access, an owner's setting. Output without a baseline is byte for byte the same as
+    before on the site and on `../personal-crm/messages/nl.json`. Matching by file and rule only,
+    and dropping the `%` escape, each turned tests red.
+
 - **2026-11-16 · Step 3 built: alletaal-lint, unreversed.** The owners chose to unreverse it. The
   helper returns 100 minus alletaal-lint's clamped score, which is the LiNT formula itself clamped
   to 0..100, so its coefficients and feature code stay untouched; its engine name says

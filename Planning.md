@@ -84,8 +84,14 @@ cases that matter. That line is what gets checked before the marker turns ✅.
 
 ### Step 4: CI
 
-* ⬜ A GitHub Action with annotations on the pull request's lines.
-* ⬜ A baseline file, so an existing project fails only on new findings.
+* ✅ A GitHub Action with annotations on the pull request's lines: `--github` prints workflow
+  commands, `action.yml` runs it. **Done when:** each finding is an annotation with its file,
+  line and title, a warning or under `--strict` an error (`test/baseline.test.js`), and the
+  action installs and runs on a clean copy. Its two steps were run by hand; not yet by GitHub
+  itself (on the board).
+* ✅ A baseline file, so an existing project fails only on new findings. **Done when:** after
+  `--write-baseline` a run hides those findings, a moved sentence stays known, an edited or
+  copied one is new, and a fixed one is counted (`test/baseline.test.js`).
 
 ### Step 5: more formats
 
@@ -110,6 +116,7 @@ outside it.
 - `src/strings.js`: JSON messages and dictionary modules, keys and lines.
 - `src/rules.js` with `src/lists.js`: the rule checks and their starter lists. `src/config.js`:
   `leesbaar.config.json`.
+- `src/baseline.js`: the baseline file, matched by file, key, rule and text.
 - `src/index.js`: files in, one result per document out. `bin/leesbaar.js`: the command line.
 
 The Dutch engine of step 3 is Python (spaCy, alletaal-lint), in `python/leesbaar_lint.py`. It

@@ -1,0 +1,43 @@
+# leesbaar as a GitHub Action: its findings as annotations on the pull request's lines.
+#
+#   - uses: actions/setup-node@v5
+#     with: { node-version: 24 }
+#   - run: pnpm build                       # for a site: leesbaar reads the built pages
+#   - uses: SilentPixel-VOF/leesbaar@<tag or commit>
+#     with:
+#       args: out --strict                  # as on the command line; empty: the config's paths
+#
+# Runs on the workflow's own Node (22 or later), from the workflow's working folder, so paths
+# and leesbaar.config.json are found as on a laptop, and a leesbaar.baseline.json there hides
+# the findings a project already had. It installs leesbaar's one dependency from its lockfile,
+# the only network use; the check itself makes none. --lint needs the Python helper and is not
+# set up here: use the Docker image for that. GitHub shows the first 10 warnings and 10 errors of a
+# step as annotations; the log has every finding.
+name: leesbaar
+description: Report text that is hard to read, in Dutch and English, on the pull request's lines.
+inputs:
+  args:
+    description: Files, folders and options, as on the command line. Empty uses leesbaar.config.json.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Install leesbaar
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        major=$(node -p 'process.versions.node.split(".")[0]')
+        if [ "$major" -lt 22 ]; then
+          echo "::error title=leesbaar::needs Node 22 or later; add actions/setup-node first"
+          exit 1
+        fi
+        npx --yes pnpm@11.13.1 install --prod --frozen-lockfile --ignore-scripts
+    - name: Check the text
+      shell: bash
+      # Through the environment, not pasted into the script, so an argument cannot run as code.
+      env:
+        LEESBAAR_ARGS: ${{ inputs.args }}
+      run: |
+        set -f
+        node "$GITHUB_ACTION_PATH/bin/leesbaar.js" --github $LEESBAAR_ARGS

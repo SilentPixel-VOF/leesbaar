@@ -29,6 +29,9 @@ node bin/leesbaar.js ../silentpixel-site/dictionaries/nl.ts
 | `--lint` | Also a LiNT score for Dutch, from the optional Python helper (below). |
 | `--json` | The results as JSON. |
 | `--strict` | Exit 1 on any finding. Without it, leesbaar only warns. |
+| `--write-baseline` | Write today's findings to `leesbaar.baseline.json`, so later runs show only new ones (below). |
+| `--baseline file` | Another baseline file. |
+| `--github` | Findings as GitHub annotations, for a workflow. |
 
 A folder is searched for `.html` and `.json` files, skipping `node_modules`, `404.html`, and files
 and folders starting with `.` or `_`. A `.ts` or `.js` dictionary is read only when named, because
@@ -70,6 +73,31 @@ Every field is optional, and an unknown one is an error, so a typo never turns a
 
 In every list a final `*` matches any ending (`verstrek*` finds "verstrekt" and "verstrekken"),
 and several words match as a phrase. Words are matched whole: "doch" is not found in "dochter".
+
+## Only new findings: the baseline
+
+An existing site has long sentences its owners may keep for now. `leesbaar out --write-baseline`
+writes them to `leesbaar.baseline.json` (next to the config, or in the current folder); commit it,
+and every later run hides what it lists, so `--strict` fails only on what is new. A finding is
+matched by its file, its key, its rule and its text, not its line: a sentence that moves is still
+known, an edited one is checked again. Run `--write-baseline` again to drop what was fixed.
+
+## In GitHub Actions
+
+```yaml
+- uses: actions/setup-node@v5
+  with: { node-version: 24 }
+- run: pnpm build
+- uses: SilentPixel-VOF/leesbaar@<tag or commit>
+  with:
+    args: out --strict
+```
+
+Each finding becomes an annotation on its file and line in the pull request: a warning, or an
+error when the run fails. GitHub shows the first 10 of each per step; the log has all of them. For
+a strings file the line is in the diff; for a built page it is in the build, so the annotation
+shows in the run's summary. The action needs Node 22 or later and installs leesbaar's one
+dependency; `--lint` is not set up there. Elsewhere, `--github` alone prints the same commands.
 
 ## A LiNT score for Dutch (optional)
 

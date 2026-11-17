@@ -8,13 +8,14 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-16. Steps 1 to 3 built and tested on silentpixel-site and Nearwell; not published._
+_Last updated: 2026-11-17. Steps 1 to 4 built and tested on silentpixel-site and Nearwell; the action not yet run on GitHub; not published._
 
 ---
 
 ## 📋 Backlog
 
-- **Step 4: CI**: a GitHub Action with annotations, and a baseline file.
+- **Step 4 on GitHub**: run `action.yml` in a real workflow; another repository needs the owners
+  to allow access to this private one.
 - **Step 5: formats**: Android, Flutter, iOS, gettext, Markdown.
 - **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
   installed from somewhere (a git dependency or the registry).
@@ -34,6 +35,7 @@ _Nothing yet._
 - Types checked with `tsc` over the JavaScript (2026-11-16).
 - Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
 - Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
+- Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
 
 ## 📝 Notes & Decisions
 
@@ -50,6 +52,8 @@ _Nothing yet._
   score as hardest; unreversed, it ranks them right. Owners decide whether leesbaar unreverses it.
 - 2026-11-16 · Unreversed, by the owners. LiNT scores only sentences of 3+ words, per sentence in
   JSON only (too rough for findings). 3,435 sentences in 6.5 s; the image is 1.22 GB.
+- 2026-11-17 · Step 4: a baseline matched by file, key, rule and text, never by line; `--github`
+  workflow commands; a composite `action.yml` installing from the lockfile. No new dependency.
 
 _None yet._
 
