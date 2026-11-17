@@ -1,0 +1,53 @@
+name: Action
+
+# Runs leesbaar's own action (action.yml) the way another repository would, on a page made here
+# with one long Dutch sentence: once warning, where it must pass and leave an annotation, and once
+# with --strict, where it must fail. The unit tests check the annotation text; only a real runner
+# shows that GitHub installs the action and turns the text into annotations.
+#
+# Minutes come from the organization's shared pool (../handbook/github-actions.md), so this runs
+# only when the action or this file changes, on any branch, and by hand. It is one short job.
+on:
+  push:
+    paths: [action.yml, .github/workflows/action.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  action:
+    name: Run the action on a sample page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Make a page with one long sentence
+        run: |
+          mkdir -p sample/nl
+          printf '%s\n' '<html lang="nl"><main>' \
+            '<p>Kort.</p>' \
+            '<p>Dit is een heel lange zin met veel te veel woorden erin, zodat hij ruim over de grens van achttien woorden gaat.</p>' \
+            '</main></html>' > sample/nl/index.html
+      - name: Warn
+        uses: ./
+        with:
+          args: sample
+      - name: Fail under --strict
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          args: sample --strict
+      - name: The strict run must have failed
+        if: steps.strict.outcome != 'failure'
+        run: |
+          echo "::error::--strict passed on a page with a long sentence"
+          exit 1
