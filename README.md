@@ -257,6 +257,8 @@ The Dutch model `nl_core_news_sm` is by Explosion, CC BY-SA 4.0. HTML is parsed 
 
 ## Licence
 
-Not chosen yet. Until a licence is added here, the code is not licensed for reuse.
+[MIT](LICENSE). Copyright (c) 2026 SilentPixel V.O.F.
 
-Made by SilentPixel V.O.F.
+That covers leesbaar's own code. The optional LiNT helper runs software under its own licences,
+installed separately: alletaal-lint (EUPL-1.2), spaCy and its Dutch model, and wordfreq. The
+Docker image bundles them, so it carries their licences as well as MIT.

@@ -6,6 +6,14 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-17 · Licence: MIT.**
+  - The owners weighed MIT against EUPL-1.2. MIT, because leesbaar spreads by being added to other
+    teams' CI, and a permissive licence needs no legal review there. EUPL would have kept improved
+    forks open and matched alletaal-lint, at the cost of some companies hesitating.
+  - alletaal-lint does not constrain the choice: leesbaar runs it as a separate Python program the
+    user installs, and the npm package does not include it. The Docker image bundles it with spaCy,
+    its Dutch model and wordfreq (CC BY-SA data), so the README says the image carries their
+    licences too. Copyright holder: SilentPixel V.O.F. `private` stays until the owners publish.
 - **2026-11-17 · Step 5 done: Markdown and MDX, no new dependency.**
   - `src/markdown.js` reads line by line: blocks (headings, paragraphs, list items, quotes,
     table cells) with the line each starts on, and inline syntax resolved (link text kept, images
@@ -252,3 +260,10 @@ on the board has no write-up here.
   text, plurals were not flattened (a pattern cannot match nested braces), and a nested plural's
   `other` was taken for the outer one. Breaking the aria-hidden rule and the `--strict` exit each
   turned a test red.
+
+## ✅ Done history
+
+Finished work rolled off the board, oldest first.
+
+- Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
+- Types checked with `tsc` over the JavaScript (2026-11-16).

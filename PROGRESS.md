@@ -14,7 +14,7 @@ _Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and
 
 ## 📋 Backlog
 
-- **Before publishing**: the owners choose a licence (README says "not chosen yet"); provenance from CI.
+- **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
 
 ## 🔨 In Progress
 
@@ -26,8 +26,6 @@ _Nothing yet._
 
 ## ✅ Done
 
-- Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
-- Types checked with `tsc` over the JavaScript (2026-11-16).
 - Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
 - Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
 - Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
@@ -38,6 +36,7 @@ _Nothing yet._
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
+- MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 
 ## 📝 Notes & Decisions
 
@@ -62,6 +61,8 @@ _Nothing yet._
   checked on mintty's translations; `.xcstrings` on fixtures only. Text-keys cut at 60 characters.
 - 2026-11-17 · Markdown and MDX read line by line, without a parser (MDX parsing would be several
   dependencies). Component props named title, caption, name, label, description count as text.
+- 2026-11-17 · MIT, by the owners, for adoption: anyone can add it to CI without a legal review. The
+  LiNT helper and Docker image keep their parts' own licences (alletaal-lint EUPL-1.2).
 
 _None yet._
 
