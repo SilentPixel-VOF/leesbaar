@@ -29,6 +29,13 @@ on the board has no write-up here.
     allows access, an owner's setting. Output without a baseline is byte for byte the same as
     before on the site and on `../personal-crm/messages/nl.json`. Matching by file and rule only,
     and dropping the `%` escape, each turned tests red.
+  - Then run by GitHub: `.github/workflows/action.yml` uses `./` on a page made in the job, on
+    pushes that change the action and by hand. Run 44085756242 installed with pnpm 11.13.1 and
+    left a warning and, under `--strict`, an error annotation on `sample/nl/index.html:3`, and
+    the strict step failed as it must. The first run failed earlier: `actions/setup-node@v5`
+    turns on a pnpm cache by itself when `package.json` names pnpm, and the job has none, so
+    `package-manager-cache: false`. A repository that uses the action and names pnpm without
+    installing it would meet the same, in its own setup step.
 
 - **2026-11-16 · Step 3 built: alletaal-lint, unreversed.** The owners chose to unreverse it. The
   helper returns 100 minus alletaal-lint's clamped score, which is the LiNT formula itself clamped
