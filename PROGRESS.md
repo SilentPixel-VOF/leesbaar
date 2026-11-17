@@ -14,10 +14,8 @@ _Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and
 
 ## 📋 Backlog
 
-- **The action from another repository**: the owners allow access to this private one in its
-  Actions settings, or it is published; then silentpixel-site can try it.
-- **silentpixel-site** uses leesbaar instead of its own `check:reading`, once leesbaar can be
-  installed from somewhere (a git dependency or the registry).
+- **silentpixel-site** uses the action in its CI instead of its own `check:reading`, with a
+  baseline. The action is reachable from the organization's repositories now.
 - **Before publishing**: the owners choose a licence; README for strangers; provenance from CI.
 
 ## 🔨 In Progress
@@ -39,6 +37,7 @@ _Nothing yet._
 - Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
+- The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 
 ## 📝 Notes & Decisions
 
