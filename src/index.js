@@ -10,7 +10,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 
 import { pattern } from './config.js';
 
-import { readAndroid, readArb } from './apps.js';
+import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
 import { readHtml } from './html.js';
 import { lintScores } from './lint.js';
 import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
@@ -19,18 +19,18 @@ import { formulaName, langCode, readingEase, sentences, words } from './text.js'
 
 export { readHtml } from './html.js';
 export { readJson, readModule, plainIcu } from './strings.js';
-export { readAndroid, readArb, plainAndroid } from './apps.js';
+export { readAndroid, readArb, readPo, readXcstrings, plainAndroid } from './apps.js';
 export { findConfig, loadConfig } from './config.js';
 export * from './text.js';
 
 /** The default sentence limit: the one Dutch B1 guidance and the online scans use. */
 export const MAX_WORDS = 18;
 
-const WALKED = new Set(['.html', '.json', '.arb']);
+const WALKED = new Set(['.html', '.json', '.arb', '.xcstrings', '.po', '.pot']);
 const MODULES = new Set(['.ts', '.mts', '.js', '.mjs']);
 
 /**
- * The files to read under the given paths. A directory is walked for .html, .json and .arb files,
+ * The files to read under the given paths. A directory is walked for .html, .json, .arb, .xcstrings and .po files,
  * skipping node_modules, 404.html, and files and folders that start with "." or "_" (Next's
  * _next, for one), and for Android's values files (res/values-nl/strings.xml) outside a build folder (whose merged
  * values hold every library's strings). A module (.ts, .js) is read only when named directly,
@@ -55,7 +55,7 @@ export function collect(paths) {
     else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path))) out.push(path);
     else
       throw new Error(
-        `leesbaar: cannot read ${path} (expected .html, .json, .arb, Android .xml, .ts or .js)`,
+        `leesbaar: cannot read ${path} (expected .html, .json, .arb, .xcstrings, .po, Android .xml, .ts or .js)`,
       );
   }
   return out;
@@ -72,12 +72,28 @@ function isAndroidValues(/** @type {string} */ file) {
   );
 }
 
-async function read(file) {
+/**
+ * @typedef {{ kind: 'page' | 'strings', lang: string,
+ *   units: { text: string, line: number, key: string | null }[] }} Doc
+ */
+
+/**
+ * A file's documents: one, except for a file that holds every language (iOS .xcstrings), which
+ * gives one per language.
+ * @returns {Promise<Doc[]>}
+ */
+async function read(/** @type {string} */ file) {
   const ext = extname(file);
   if (ext === '.html') {
     const { lang, blocks } = readHtml(readFileSync(file, 'utf8'));
-    return { kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })) };
+    return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })) }];
   }
+  if (ext === '.xcstrings')
+    return readXcstrings(file).map(({ lang, strings }) => ({
+      kind: 'strings',
+      lang,
+      units: strings,
+    }));
   const { lang, strings } =
     ext === '.json'
       ? readJson(file)
@@ -85,8 +101,10 @@ async function read(file) {
         ? readArb(file)
         : ext === '.xml'
           ? readAndroid(file)
-          : await readModule(file);
-  return { kind: 'strings', lang, units: strings };
+          : ext === '.po' || ext === '.pot'
+            ? readPo(file)
+            : await readModule(file);
+  return [{ kind: 'strings', lang, units: strings }];
 }
 
 /**
@@ -133,10 +151,14 @@ export async function check(paths, options = {}) {
   const results = [];
   /** Each Dutch result's sentences with where they came from, for the LiNT helper. */
   const dutch = new Map();
+  /** @type {{ file: string, doc: Doc }[]} */
+  const docs = [];
   for (const file of collect(paths)) {
     const fromDir = relative(dir, file).split(sep).join('/');
     if (ignore.some((re) => re.test(fromDir))) continue;
-    const doc = await read(file);
+    for (const doc of await read(file)) docs.push({ file, doc });
+  }
+  for (const { file, doc } of docs) {
     // An Android values file of colours or themes has no text: not a document to report.
     if (extname(file) === '.xml' && doc.units.length === 0) continue;
     // The file's own language, else the config's for the path it is under, else --lang.
@@ -155,7 +177,8 @@ export async function check(paths, options = {}) {
     const long = [];
     const issues = [];
     for (const unit of doc.units) {
-      if (unit.key && ignoreKey.some((re) => re.test(unit.key))) continue;
+      const key = unit.key;
+      if (key && ignoreKey.some((re) => re.test(key))) continue;
       const at = { line: unit.line, key: unit.key };
       for (const sentence of sentences(unit.text)) {
         // A sentence shown twice (a step in a list and again in its detail) counts once.

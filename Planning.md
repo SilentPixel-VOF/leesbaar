@@ -102,7 +102,15 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   entities, markup and CDATA, the language from the folder; a folder is walked for its own
   `res/values*` files, not build output. **Done when:** `test/apps.test.js` passes and on
   `../unhook/app/src/main/res` every string with words is read, with its name and line.
-* ⬜ iOS `.xcstrings`, gettext `.po`, Markdown and MDX.
+* ✅ iOS `.xcstrings`: one result per language from the one file; a key without a source-language
+  value is its own text; plurals and device variations through `other`. **Done when:**
+  `test/apps.test.js` passes. Checked on a catalog written to Apple's format: none of our
+  projects has one.
+* ✅ gettext `.po` and `.pot`: translated msgstr keyed by msgid, fuzzy and obsolete entries left
+  out, the language from the header, the `LC_MESSAGES` folder or the name. **Done when:**
+  `test/apps.test.js` passes and on mintty's translations (shipped with Git for Windows) every
+  translated entry is read.
+* ⬜ Markdown and MDX.
 
 ### Non-goals
 
@@ -121,7 +129,7 @@ outside it.
 - `src/html.js`: built pages, with `parse5` (the HTML standard's parser, MIT, one dependency) and
   its source locations for line numbers.
 - `src/strings.js`: JSON messages and dictionary modules, keys and lines. `src/apps.js`: apps'
-  own formats (`.arb`, Android `strings.xml`).
+  own formats (`.arb`, Android `strings.xml`, iOS `.xcstrings`, gettext `.po`).
 - `src/rules.js` with `src/lists.js`: the rule checks and their starter lists. `src/config.js`:
   `leesbaar.config.json`.
 - `src/baseline.js`: the baseline file, matched by file, key, rule and text.

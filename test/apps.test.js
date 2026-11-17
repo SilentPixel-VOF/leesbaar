@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { plainAndroid, readAndroid, readArb } from '../src/apps.js';
+import { plainAndroid, readAndroid, readArb, readPo, readXcstrings } from '../src/apps.js';
 import { check, collect } from '../src/index.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'leesbaar-apps-'));
@@ -140,5 +140,199 @@ test('a folder is walked for .arb and res/values files, not build output or othe
   assert.deepEqual(
     results.map((r) => `${r.file} ${r.lang} ${r.kind}`),
     ['lib/l10n/app_nl.arb nl strings', 'src/main/res/values-nl/strings.xml nl strings'],
+  );
+});
+
+test('an .xcstrings catalog gives one result per language, keys as the source text', () => {
+  const file = write(
+    'ios/Localizable.xcstrings',
+    JSON.stringify(
+      {
+        sourceLanguage: 'en',
+        version: '1.0',
+        strings: {
+          'Delete %lld photos?': {
+            localizations: {
+              en: {
+                variations: {
+                  plural: {
+                    one: { stringUnit: { state: 'translated', value: 'Delete this photo?' } },
+                    other: { stringUnit: { state: 'translated', value: 'Delete %lld photos?' } },
+                  },
+                },
+              },
+              nl: {
+                variations: {
+                  plural: {
+                    one: { stringUnit: { state: 'translated', value: 'Deze foto verwijderen?' } },
+                    other: {
+                      stringUnit: { state: 'translated', value: '%lld foto’s verwijderen?' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          'Save the file first.': {
+            comment: 'Only the Dutch is written; English is the key.',
+            localizations: {
+              nl: { stringUnit: { state: 'translated', value: 'Bewaar eerst het bestand.' } },
+            },
+          },
+          'Tap to open': {
+            localizations: {
+              nl: {
+                variations: {
+                  device: {
+                    iphone: { stringUnit: { state: 'translated', value: 'Tik om te openen.' } },
+                    mac: { stringUnit: { state: 'translated', value: 'Klik om te openen.' } },
+                  },
+                },
+              },
+            },
+          },
+          'You have %#@items@': {
+            localizations: {
+              nl: { stringUnit: { state: 'translated', value: 'Je hebt %#@items@ open.' } },
+            },
+          },
+          Unhook: { shouldTranslate: false },
+          New: {
+            localizations: { nl: { stringUnit: { state: 'new', value: '' } } },
+          },
+        },
+      },
+      null,
+      2,
+    ),
+  );
+  const docs = readXcstrings(file);
+  assert.deepEqual(
+    docs.map((d) => d.lang),
+    ['en', 'nl'],
+  );
+  const [en, nl] = docs;
+  assert.deepEqual(
+    en.strings.map((s) => [s.key, s.text]),
+    [
+      ['Delete %lld photos?', 'Delete {x} photos?'],
+      ['Save the file first.', 'Save the file first.'],
+      ['Tap to open', 'Tap to open'],
+      ['You have %#@items@', 'You have {x}'],
+      ['New', 'New'],
+    ],
+  );
+  assert.deepEqual(
+    nl.strings.map((s) => [s.key, s.text]),
+    [
+      ['Delete %lld photos?', '{x} foto’s verwijderen?'],
+      ['Save the file first.', 'Bewaar eerst het bestand.'],
+      // No 'other' device: the first one given.
+      ['Tap to open', 'Tik om te openen.'],
+      ['You have %#@items@', 'Je hebt {x} open.'],
+    ],
+  );
+  // The Dutch value's own line; for English, shown as the key, the key's line.
+  assert.equal(nl.strings[1].line, 51);
+  assert.equal(en.strings[1].line, 45);
+});
+
+test('a .po file gives each translated msgstr, keyed by msgid, not fuzzy or obsolete ones', () => {
+  const file = write(
+    'locale/nl/LC_MESSAGES/app.po',
+    [
+      'msgid ""',
+      'msgstr ""',
+      '"Language-Team: Dutch\\n"',
+      '"Language: \\n"',
+      '"MIME-Version: 1.0\\n"',
+      '',
+      '#: app.py:10',
+      'msgid "Save the file first."',
+      'msgstr "Bewaar eerst het bestand."',
+      '',
+      'msgctxt "errors"',
+      'msgid "Could not save."',
+      'msgstr ""',
+      '"Opslaan is niet gelukt. "',
+      '"Probeer het \\"later\\" nog eens."',
+      '',
+      'msgid "%(n)d file"',
+      'msgid_plural "%(n)d files"',
+      'msgstr[0] "%(n)d bestand"',
+      'msgstr[1] "%(n)d bestanden"',
+      '',
+      '#, fuzzy',
+      'msgid "Old guess."',
+      'msgstr "Oude gok."',
+      '',
+      'msgid "Not yet."',
+      'msgstr ""',
+      'msgid "No blank line before me."',
+      'msgstr "Geen lege regel ervoor."',
+      '',
+      '#~ msgid "Gone."',
+      '#~ msgstr "Weg."',
+    ].join('\n'),
+  );
+  const { lang, strings } = readPo(file);
+  assert.equal(lang, 'nl');
+  assert.deepEqual(strings, [
+    { key: 'Save the file first.', text: 'Bewaar eerst het bestand.', line: 9 },
+    {
+      key: 'errors.Could not save.',
+      text: 'Opslaan is niet gelukt. Probeer het "later" nog eens.',
+      line: 13,
+    },
+    { key: '%(n)d file', text: '{x} bestanden', line: 19 },
+    { key: 'No blank line before me.', text: 'Geen lege regel ervoor.', line: 29 },
+  ]);
+});
+
+test('a .po language from its header, folder or name; a .pot reads its msgids', () => {
+  const header = (/** @type {string} */ language) =>
+    `msgid ""\nmsgstr ""\n"Language: ${language}\\n"\n"MIME-Version: 1.0\\n"\n\nmsgid "Hi there."\nmsgstr "Hoi."\n`;
+  assert.equal(readPo(write('po/x.po', header('nl_BE'))).lang, 'nl');
+  assert.equal(readPo(write('po/de.po', header(''))).lang, 'de');
+  assert.equal(readPo(write('po/pt_BR.po', header(''))).lang, 'pt');
+  assert.equal(readPo(write('po/messages.po', header(''))).lang, '');
+  const pot = readPo(write('po/messages.pot', 'msgid "Hi there."\nmsgstr ""\n'));
+  assert.deepEqual(pot.strings, [{ key: 'Hi there.', text: 'Hi there.', line: 1 }]);
+});
+
+test('an .xcstrings file is one result per language through check()', async () => {
+  const app = join(dir, 'ios-app');
+  write(
+    'ios-app/Localizable.xcstrings',
+    JSON.stringify({
+      sourceLanguage: 'en',
+      strings: {
+        'Hello there.': { localizations: { nl: { stringUnit: { value: 'Hallo daar.' } } } },
+      },
+    }),
+  );
+  const results = await check([app], { cwd: app });
+  assert.deepEqual(
+    results.map((r) => `${r.file} ${r.lang}`),
+    ['Localizable.xcstrings en', 'Localizable.xcstrings nl'],
+  );
+  assert.deepEqual((await check([app], { cwd: app, only: 'nl' })).length, 1);
+});
+
+test('a key that is source text is one line of at most 60 characters', () => {
+  const file = write(
+    'po/long.po',
+    [
+      'msgid ""',
+      '"Usage: app [OPTION]... [ PROGRAM [ARG]... | - ]\\n"',
+      '"Start a new terminal session running the given program or the shell.\\n"',
+      'msgstr "Gebruik: app. Start een nieuwe sessie."',
+    ].join('\n'),
+  );
+  const [only] = readPo(file).strings;
+  assert.equal(only.key.length, 60);
+  assert.match(
+    only.key,
+    /^Usage: app \[OPTION\]\.\.\. \[ PROGRAM \[ARG\]\.\.\. \| - \] Start a new.*…$/,
   );
 });

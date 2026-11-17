@@ -62,8 +62,11 @@ export function plainIcu(message) {
     .replace(/#/g, '2');
 }
 
-/** printf-style placeholders, as Android and iOS strings use them: %s, %d, %1$s, %@. */
-const PRINTF = /%(?:\d+\$)?[sdif@]/g;
+/**
+ * printf-style placeholders, as Android, iOS and gettext strings use them: %s, %d, %1$s, %@, with
+ * a length (%lld, %lu); an iOS substitution (%#@items@); Python's named %(name)s.
+ */
+const PRINTF = /%(?:#@\w+@|\(\w+\)[sdif]|(?:\d+\$)?(?:ll|l|h|hh|q|z)?[sdiuf@])/g;
 
 function flatten(value, path, out) {
   if (typeof value === 'string') out.push({ key: path.join('.'), value });

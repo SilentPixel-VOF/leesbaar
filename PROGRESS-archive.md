@@ -6,6 +6,30 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-17 · Step 5, second part: `.xcstrings` and `.po`, no new dependency.**
+  - An iOS string catalog holds every language in one file, so `read()` in `src/index.js` now
+    returns a list of documents, one per language here and one for every other format. Results
+    for the same file differ by language, which `--only` and the baseline already handle.
+  - `.xcstrings`: a key with no localization in `sourceLanguage` is shown as the key, as Xcode
+    does; a variation takes `other` (plural, and device), else the first given; empty values
+    (state "new") and `shouldTranslate: false` are left out.
+  - `.po`: a small line parser (msgctxt, msgid, msgid_plural, msgstr[n], continued strings,
+    entries without a blank line between). Fuzzy and obsolete (`#~`) entries are left out, as
+    gettext leaves them out at run time. The key is the msgid, `ctxt.msgid` with a context. The
+    language is the header's `Language:`, else `LC_MESSAGES`' parent folder, else the name. Two
+    bugs were found on the way: an empty `Language:` read the next header field ("MIM") as the
+    language, and `nl_BE` did not match because `_` is a word character.
+  - Placeholders: printf with a length (`%lld`), iOS substitutions (`%#@items@`) and Python's
+    `%(name)s` now count as one word.
+  - A key that is the source text (iOS keys, msgids) is one line, cut at 60 characters: mintty's
+    help text is a 100-word msgid, which broke the output across lines.
+  - Checked on mintty's 13 translations shipped with Git for Windows: `de.po` has 273 entries,
+    42 untranslated, and all 231 others are read; languages come from the names, since the
+    headers are empty. No `.xcstrings` or `.po` exists in our projects, so the catalog is
+    checked on a fixture in Apple's format. Dropping the fuzzy skip, the source-language key, the
+    `%lld` placeholder or the key shortening each turned tests red. The site's, personal-crm's
+    and Unhook's results are unchanged.
+
 - **2026-11-17 · Step 5, first part: `.arb` and Android `strings.xml`, no new dependency.**
   - In `src/apps.js`, beside `src/strings.js`, whose ICU and printf handling both reuse. An
     `.arb` is JSON with an `@key` metadata entry beside each message; those and `@@locale` are

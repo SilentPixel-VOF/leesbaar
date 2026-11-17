@@ -33,7 +33,7 @@ node bin/leesbaar.js ../silentpixel-site/dictionaries/nl.ts
 | `--baseline file` | Another baseline file. |
 | `--github` | Findings as GitHub annotations, for a workflow. |
 
-A folder is searched for `.html`, `.json` and `.arb` files, and for Android's `res/values*/*.xml`
+A folder is searched for `.html`, `.json`, `.arb`, `.xcstrings`, `.po` and `.pot` files, and for Android's `res/values*/*.xml`
 outside a `build` folder, skipping `node_modules`, `404.html`, and files and folders starting with
 `.` or `_`. For an Android app, name `app/src/main/res` rather than the whole project, whose
 build output holds JSON of its own. A `.ts` or `.js` dictionary is read only when named, because
@@ -155,6 +155,15 @@ Keuleers, Brysbaert and New (2010), used with their permission as wordfreq recor
   `<string-array>` (`steps.0`), with escapes, entities and markup resolved as the app shows them.
   `translatable="false"` strings are left out. The language comes from the folder (`values-nl`);
   plain `values` takes `--lang` or the config's language, else English.
+- **iOS `.xcstrings`:** one result per language from the one file. A key with no value in the
+  source language is shown as its own text, as Xcode does; plurals and device variations are read
+  through `other`; `shouldTranslate: false` is left out.
+- **gettext `.po`:** each translated `msgstr`, keyed by its `msgid` (with `msgctxt.` before it); a
+  plural reads its last form. Fuzzy and obsolete entries are left out, as gettext does. The
+  language is the header's `Language:`, else `locale/nl/LC_MESSAGES/`, else the name (`nl.po`). A
+  `.pot` template reads its `msgid`s.
+
+A key that is the text itself (iOS, gettext) is shown on one line, cut at 60 characters.
 
 ## What the numbers mean
 
