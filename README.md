@@ -91,7 +91,7 @@ known, an edited one is checked again. Run `--write-baseline` again to drop what
 - uses: actions/setup-node@v5
   with: { node-version: 24 }
 - run: pnpm build
-- uses: SilentPixel-VOF/leesbaar@<tag or commit>
+- uses: SilentPixel-VOF/leesbaar@<tag, or a full 40-character commit SHA>
   with:
     args: out --strict
 ```

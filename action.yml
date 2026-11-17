@@ -3,7 +3,7 @@
 #   - uses: actions/setup-node@v5
 #     with: { node-version: 24 }
 #   - run: pnpm build                       # for a site: leesbaar reads the built pages
-#   - uses: SilentPixel-VOF/leesbaar@<tag or commit>
+#   - uses: SilentPixel-VOF/leesbaar@<tag, or a full 40-character commit SHA>
 #     with:
 #       args: out --strict                  # as on the command line; empty: the config's paths
 #
