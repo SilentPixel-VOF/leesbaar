@@ -107,3 +107,19 @@ test('"fail" in the config fails like --strict, and a bad config exits 2', () =>
   configure({});
   assert.match(runIn().stderr, /name a file or folder/);
 });
+
+test('a hint is shown, a notice under --github, and never fails --strict', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'leesbaar-hint-'));
+  const page = join(dir, 'index.html');
+  writeFileSync(
+    page,
+    '<html lang="nl"><main><p>Ze bewaart wat iemand had ingetypt.</p></main></html>',
+  );
+  const out = run(page, '--strict');
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /index\.html:1: hint: "ze bewaart": if "ze" stands for a thing/);
+  assert.match(out.stdout, /0 other finding\(s\), 1 hint\(s\)\./);
+  assert.match(run(page, '--github').stdout, /^::notice file=.*title=leesbaar%3A thing-pronoun::/m);
+  const [result] = JSON.parse(run(page, '--json').stdout).results;
+  assert.equal(result.issues[0].hint, true);
+});

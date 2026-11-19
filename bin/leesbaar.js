@@ -10,14 +10,16 @@
 //   leesbaar out/ --max-words 20           a different sentence limit (default 18)
 //   leesbaar out/ --lang nl                the language for files that do not say (default en)
 //   leesbaar out/ --json                   the results as JSON, for scripts
-//   leesbaar out/ --strict                 exit 1 on any finding
+//   leesbaar out/ --strict                 exit 1 on any finding but a hint
 //   leesbaar out/ --lint                   also a LiNT score for Dutch (the Python helper)
 //   leesbaar out/ --write-baseline         write today's findings to leesbaar.baseline.json
 //   leesbaar out/ --baseline file          another baseline file
 //   leesbaar out/ --github                 findings as GitHub annotations, in a workflow
 //
 // It warns by default: an existing site has long sentences an owner may choose to keep. The
-// config's "fail": true does what --strict does. Options on the command line win over the config.
+// config's "fail": true does what --strict does. A hint (a finding with hint: true, such as "ze"
+// for a thing) is shown but never fails a run: it is right often enough to be worth a look, and
+// wrong often enough that blocking CI on it would teach a team to ignore the tool. Options on the command line win over the config.
 // A baseline (src/baseline.js), found next to the config or in the current folder, hides the
 // findings it lists, so --strict fails only on new ones.
 
@@ -90,7 +92,7 @@ try {
 /**
  * A GitHub workflow command: an annotation GitHub shows on the file's line in a pull request.
  * Escaped as the runner expects: %, CR and LF everywhere, and : and , in a property.
- * @param {'warning' | 'error'} level @param {Record<string, any>} result @param {Record<string, any>} finding
+ * @param {'notice' | 'warning' | 'error'} level @param {Record<string, any>} result @param {Record<string, any>} finding
  * @param {string} title @param {string} message
  */
 function annotation(level, result, finding, title, message) {
@@ -137,7 +139,9 @@ try {
 }
 
 const longCount = results.reduce((n, r) => n + r.long.length, 0);
-const issueCount = results.reduce((n, r) => n + r.issues.length, 0);
+const isHint = (/** @type {any} */ f) => f.hint === true;
+const hintCount = results.reduce((n, r) => n + r.issues.filter(isHint).length, 0);
+const issueCount = results.reduce((n, r) => n + r.issues.length, 0) - hintCount;
 const failing = Boolean(options.strict || loaded?.config.fail);
 if (options.json) {
   console.log(JSON.stringify({ maxWords, baseline, results }, null, 2));
@@ -145,7 +149,9 @@ if (options.json) {
   for (const r of results) {
     const counts = [];
     if (r.long.length) counts.push(`${r.long.length} long sentence(s)`);
-    if (r.issues.length) counts.push(`${r.issues.length} other finding(s)`);
+    const hints = r.issues.filter(isHint).length;
+    if (r.issues.length > hints) counts.push(`${r.issues.length - hints} other finding(s)`);
+    if (hints) counts.push(`${hints} hint(s)`);
     const lint = r.lint ? `, LiNT ${r.lint.score ?? 'n/a'} (level ${r.lint.level ?? 'n/a'})` : '';
     const head = `${r.file} (${r.lang}): ${r.formula} ${r.score ?? 'n/a'}${lint}`;
     console.log(counts.length ? `${head}, ${counts.join(', ')}` : head);
@@ -166,13 +172,20 @@ if (options.json) {
     for (const f of r.issues)
       console.log(
         options.github
-          ? annotation(level, r, f, `leesbaar: ${f.rule}`, `${f.message}: ${f.text}`)
-          : `  ${where(r, f)}: ${f.message}: ${f.text}`,
+          ? annotation(
+              isHint(f) ? 'notice' : level,
+              r,
+              f,
+              `leesbaar: ${f.rule}`,
+              `${f.message}: ${f.text}`,
+            )
+          : `  ${where(r, f)}: ${isHint(f) ? 'hint: ' : ''}${f.message}: ${f.text}`,
       );
   }
   console.log(
     `\nleesbaar: ${results.length} document(s), ${longCount} sentence(s) over ${maxWords} words, ` +
-      `${issueCount} other finding(s)${baseline ? ' not in the baseline' : ''}.`,
+      `${issueCount} other finding(s)${hintCount ? `, ${hintCount} hint(s)` : ''}` +
+      `${baseline ? ' not in the baseline' : ''}.`,
   );
   if (baseline?.known)
     console.log(

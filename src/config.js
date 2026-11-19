@@ -10,6 +10,7 @@
 //     "starterWords": true,
 //     "glossary": { "nl": { "accu": ["batterij*"] } },
 //     "errorMessages": true,
+//     "pronouns": true,
 //     "lint": false,
 //     "ignore": ["out/nl/privacy/**"],
 //     "ignoreKeys": ["legal.**"]
@@ -18,7 +19,7 @@
 // Every field is optional. "paths" is what to check when the command names nothing; given per
 // language, it also says the language of a file that does not say so itself. "words" adds hard
 // words to the starter list, or drops one with null; "glossary" maps the term to use onto the ones
-// to avoid. "lint" is --lint: a LiNT score for Dutch from the Python helper. Paths and "ignore" are relative to the config file's folder. An unknown field is an
+// to avoid. "pronouns": false turns off the hint for "ze" or "haar" for a thing. "lint" is --lint: a LiNT score for Dutch from the Python helper. Paths and "ignore" are relative to the config file's folder. An unknown field is an
 // error, so a typo never silently turns a check off.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,6 +35,7 @@ import { dirname, resolve } from 'node:path';
  *   starterWords?: boolean,
  *   glossary?: Record<string, Record<string, string[]>>,
  *   errorMessages?: boolean,
+ *   pronouns?: boolean,
  *   lint?: boolean,
  *   ignore?: string[],
  *   ignoreKeys?: string[],
@@ -66,6 +68,7 @@ const FIELDS = {
   starterWords: [(v) => typeof v === 'boolean', 'true or false'],
   glossary: [(v) => perLang(v, isStrings), 'per language, each term with the terms to avoid'],
   errorMessages: [(v) => typeof v === 'boolean', 'true or false'],
+  pronouns: [(v) => typeof v === 'boolean', 'true or false'],
   lint: [(v) => typeof v === 'boolean', 'true or false'],
   ignore: [isStrings, 'a list of paths or patterns'],
   ignoreKeys: [isStrings, 'a list of keys or patterns'],

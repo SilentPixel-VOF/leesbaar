@@ -101,3 +101,61 @@ test('patterns for ignored paths and keys', () => {
   assert.ok(!pattern('legal.*', '.').test('legalese.title'));
   assert.ok(pattern('people.**', '.').test('people.errors.tooLong'));
 });
+
+// silentpixel-site's Dutch articles before 2026-11-19, translated from English "it": each "ze" or
+// "haar" stands for a thing (software, a slice, a check, a transfer, a solution).
+const THING = [
+  'Dat zijn de mensen die ermee werken en de regels die ze volgt.',
+  'Ze bewaart wat iemand had ingetypt.',
+  'Kies de eerste plak om wat ze je leert, niet om hoe makkelijk ze is.',
+  'Een controle overleeft ook de mensen die nog weten waarom ze nodig was.',
+  'De huidige eigenaar keurt de overdracht goed en de nieuwe eigenaar accepteert haar.',
+  'Zoek eerst de harde grenzen, voordat je haar volgt.',
+  'Is het eerlijke antwoord „niets”, dan kan ze wachten.',
+  'Dus blijft ze voor altijd, of wordt ze precies op het verkeerde moment verwijderd.',
+  'De rechterkolom voegt toe aan die basis zonder haar te verstoren.',
+  'De e-mail en de app vermelden haar wel.',
+];
+// "ze" as a plural object, plural "ze", an infinitive clause, "haar" as a possessive or a person.
+const NOT_THING = [
+  'Als je ze kent, weet je wat je moet doen.',
+  'Je ziet waar iemand ze ziet.',
+  'Wacht tot je ze verandert.',
+  'Maar wie onderhoudt ze?',
+  'Het kan ze niet schelen.',
+  'Elke gebruiker komt ze tegen.',
+  'Ze direct vergelijken helpt.',
+  'Ze zien het niet.',
+  'Als ze verschillen, wijst het verschil naar een oorzaak.',
+  'Aarzelen ze elke keer dat ze het zien?',
+  'Waar de volgende ontwikkelaar ze vindt.',
+  'Dat gaat over de zorg die ze lang na de lancering betrouwbaar houdt.',
+  'Marnu stelt de voorwaarden beschikbaar en biedt ze bij de overeenkomst aan.',
+  'Een functie verdient haar plek als het antwoord ervan afhangt.',
+  'De applicatie schrijft geen namen in haar logboeken, en zet ze niet in het adres.',
+  'Wij brengen je verzoek bij hem of haar.',
+];
+
+test('"ze" or "haar" for a thing is a hint, in Dutch only', () => {
+  const nl = rulesFor('nl');
+  for (const s of THING) {
+    const found = sentenceIssues(s, nl);
+    assert.ok(found.length > 0, `not found: ${s}`);
+    assert.ok(
+      found.every((i) => i.rule === 'thing-pronoun' && i.hint === true),
+      s,
+    );
+  }
+  for (const s of NOT_THING) assert.deepEqual(sentenceIssues(s, nl), [], s);
+  assert.deepEqual(sentenceIssues(THING[0], nl), [
+    {
+      rule: 'thing-pronoun',
+      message: '"ze volgt": if "ze" stands for a thing, write "die", "het" or the noun',
+      hint: true,
+    },
+  ]);
+  // Both in one sentence: "wat ze je leert" and "hoe makkelijk ze is".
+  assert.equal(sentenceIssues(THING[2], nl).length, 2);
+  assert.deepEqual(sentenceIssues(THING[0], rulesFor('nl', { pronouns: false })), []);
+  assert.deepEqual(sentenceIssues(THING[0], rulesFor('en')), []);
+});

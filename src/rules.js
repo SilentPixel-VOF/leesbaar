@@ -5,11 +5,11 @@
 // Matching is by word, not by substring, so "doch" is not found in "dochter". A term with several
 // words matches them in a row; a final "*" matches any ending (lists.js).
 
-import { ADDRESS, ERROR_KEY, HARD_WORDS, NEXT_STEP } from './lists.js';
+import { ADDRESS, ERROR_KEY, HARD_WORDS, NEXT_STEP, PRONOUN } from './lists.js';
 import { sentences } from './text.js';
 
 /** @typedef {import('./config.js').Config} Config */
-/** @typedef {{ rule: string, message: string }} Issue */
+/** @typedef {{ rule: string, message: string, hint?: boolean }} Issue */
 
 /** A sentence's words in lower case, without the punctuation around them. */
 export function tokens(/** @type {string} */ text) {
@@ -66,6 +66,7 @@ export function rulesFor(lang, config = {}) {
     address,
     avoidAddress: address ? ADDRESS[address === 'je' ? 'u' : 'je'] : [],
     nextStep: config.errorMessages === false ? null : (NEXT_STEP[lang] ?? null),
+    pronouns: lang === 'nl' && config.pronouns !== false,
   };
 }
 
@@ -94,6 +95,7 @@ export function sentenceIssues(sentence, rules) {
       rule: 'address',
       message: `"${other.map((h) => h.found).join('", "')}" where the project says "${rules.address}"`,
     });
+  if (rules.pronouns) issues.push(...pronounIssues(sentence));
   return issues;
 }
 
@@ -113,4 +115,140 @@ export function errorIssue(text, rules) {
   // A command opens its sentence: "Kies een andere." after "Die foto is te groot." counts.
   if (sentences(text).some((s) => find(tokens(s).slice(0, 1), verbs).length > 0)) return null;
   return { rule: 'error-message', message: 'error message does not say what to do next' };
+}
+
+const SET = Object.fromEntries(
+  Object.entries(PRONOUN).map(([k, v]) => [k, Array.isArray(v) ? new Set(v) : v]),
+);
+const has = (/** @type {string} */ list, /** @type {string} */ w) =>
+  /** @type {Set<string>} */ (SET[list]).has(w);
+
+/** A finite singular verb: one on the list, or a word ending in -t that is not a known non-verb. */
+function singular(/** @type {string} */ w) {
+  if (has('singular', w)) return true;
+  if (has('notVerb', w) || w.length < 4 || !w.endsWith('t')) return false;
+  if (w.endsWith('dt')) return true;
+  return has('verbAfterAll', w) || !PRONOUN.notVerbEnding.test(w);
+}
+/** A plural verb or an infinitive: "zijn", "werken", "vergelijken". */
+const plural = (/** @type {string} */ w) => has('plural', w) || (w.length >= 4 && w.endsWith('en'));
+
+/** Punctuation that ends a clause, before any closing quote: , ; : . ! ? ) ] the dashes, an ellipsis. */
+const CLAUSE_END = /[,;:.!?)\]\u2013\u2014\u2026]["'”’)]*$/u;
+
+/**
+ * A sentence's words with where a clause ends: after a comma, colon, full stop, dash or bracket.
+ * @returns {{ word: string, raw: string, end: boolean }[]}
+ */
+function clauseWords(/** @type {string} */ sentence) {
+  /** @type {{ word: string, raw: string, end: boolean }[]} */
+  const out = [];
+  for (const raw of sentence.split(/\s+/)) {
+    const word = raw.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
+    // A lone dash, or a word opening a bracket, ends the clause before it.
+    const last = out.at(-1);
+    if (last && (!word || /^[([]/.test(raw))) last.end = true;
+    if (word) out.push({ word, raw, end: CLAUSE_END.test(raw) });
+  }
+  const last = out.at(-1);
+  if (last) last.end = true;
+  return out;
+}
+
+/**
+ * "ze" or "haar" for a thing: English "it" translated word for word. Natural Dutch says "die",
+ * "het", "hem" or the noun. A hint, not an error: "ze" for one woman is right, and the check cannot
+ * tell her from a thing (README, "Ze or haar for a thing").
+ *
+ * "ze" is flagged with a finite singular verb in its clause ("de regels die ze volgt", "dan kan ze
+ * wachten"), never with a plural one ("als ze verschillen"). It is left alone as an object: after
+ * a subject ("als je ze kent", "als de gebruiker ze ziet") or after a verb that has a subject of its
+ * own ("het kan ze niet schelen", "wie onderhoudt ze?"). "haar" is flagged as an object: at the end
+ * of a clause ("accepteert haar."), before "te", a determiner, an adverb or a preposition, or
+ * before a verb; before a noun it is possessive and left alone.
+ * @param {string} sentence @returns {Issue[]}
+ */
+export function pronounIssues(sentence) {
+  const ws = clauseWords(sentence);
+  const issues = [];
+  const startsClause = (/** @type {number} */ i) => i === 0 || ws[i - 1].end;
+  for (let i = 0; i < ws.length; i++) {
+    const { word } = ws[i];
+    if (word === 'ze') {
+      const verb = zeVerb(ws, i, startsClause);
+      if (verb)
+        issues.push({
+          rule: 'thing-pronoun',
+          message: `"${verb}": if "ze" stands for a thing, write "die", "het" or the noun`,
+          hint: true,
+        });
+    } else if (word === 'haar' && haarIsObject(ws, i)) {
+      const next = ws[i].end ? '' : ` ${ws[i + 1].word}`;
+      issues.push({
+        rule: 'thing-pronoun',
+        message: `"haar${next}": if "haar" stands for a thing, write "hem", "die", "het" or the noun`,
+        hint: true,
+      });
+    }
+  }
+  return issues;
+}
+
+/**
+ * The words of "ze" with its singular verb ("ze volgt", "kan ze"), or null.
+ * @param {{ word: string, raw: string, end: boolean }[]} ws @param {number} i
+ * @param {(i: number) => boolean} startsClause
+ */
+function zeVerb(ws, i, startsClause) {
+  if (!startsClause(i)) {
+    const prev = ws[i - 1].word;
+    if (has('subjects', prev)) return null;
+    // A verb before "ze": "ze" is its subject only where the clause starts with the verb or an
+    // inverting word ("dan kan ze", "waarom legt ze"); otherwise the verb has its own subject.
+    if (plural(prev)) return null;
+    if (singular(prev)) {
+      const opens = startsClause(i - 1) || has('inverters', ws[i - 2].word);
+      return opens ? `${prev} ze` : null;
+    }
+    // A noun phrase or a name before "ze" is the subject: "als de gebruiker ze ziet", "waar de
+    // volgende ontwikkelaar ze vindt". A joining word before "ze" opens a clause instead ("de
+    // regels die ze volgt", "waarom ze nodig was").
+    if (!has('joiners', prev) && !/^(waar|daar)/.test(prev))
+      for (let k = i - 2; k >= Math.max(0, i - 3) && !ws[k].end; k--)
+        if (has('determiners', ws[k].word)) return null;
+    if (/^\p{Lu}/u.test(ws[i - 1].raw) && !startsClause(i - 1)) return null;
+    // After a singular noun "die" may be the subject and "ze" the object ("de zorg die ze
+    // betrouwbaar houdt"); after a plural one it cannot be ("de regels die ze volgt").
+    if (prev === 'die' && i >= 2 && !/(en|s)$/.test(ws[i - 2].word)) return null;
+  }
+  // The first verb after "ze" in its clause, within a few words.
+  for (let k = i + 1; k < ws.length && k <= i + 7 && !ws[k - 1].end; k++) {
+    const w = ws[k].word;
+    if (plural(w)) return null;
+    if (singular(w)) return k === i + 1 ? `ze ${w}` : `ze ... ${w}`;
+    // After a determiner comes a noun ("het product"), unless the clause ends there ("het doet.").
+    if (has('determiners', w) && !ws[k].end && k + 1 < ws.length) {
+      const next = ws[k + 1];
+      if (!next.end && !has('singular', next.word)) k++;
+    }
+  }
+  return null;
+}
+
+/**
+ * Whether "haar" is an object (a pronoun) rather than a possessive before a noun.
+ * @param {{ word: string, raw: string, end: boolean }[]} ws @param {number} i
+ */
+function haarIsObject(ws, i) {
+  // "hem of haar", "hij of haar": a person, whoever it is.
+  if (i >= 2 && ws[i - 1].word === 'of' && ['hem', 'hij', 'zijn'].includes(ws[i - 2].word))
+    return false;
+  if (ws[i].end) return true;
+  const next = ws[i + 1];
+  const w = next.word;
+  if (w === 'te' || has('adverbs', w) || has('singular', w)) return true;
+  if (has('determiners', w) || ['die', 'dit', 'dat', 'elke', 'er'].includes(w)) return true;
+  // A singular verb that ends the clause: "voordat je haar volgt.", "de ondernemer haar kiest."
+  // Not a word in -en: "in haar logboeken," is as likely a plural noun as a verb.
+  return next.end && (singular(w) || /^ge\p{L}+[dt]$/u.test(w));
 }

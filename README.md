@@ -64,10 +64,40 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **Your glossary**: the term to use and the terms to avoid ("accu", not "batterij").
 - **Je or u**: the form of address the project chose, for all Dutch text.
 - **Error messages** that state a problem without saying what to do ("Ongeldig e-mailadres.").
+- **"Ze" or "haar" for a thing**, a hint for Dutch text translated from English
+  ([below](#ze-or-haar-for-a-thing)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
 The rule checks are hints for a person to weigh, not errors: the legal pages of a site may need
 "termination".
+
+### Ze or haar for a thing
+
+English says "it" for software, a feature or a page; translated word for word, Dutch gets "ze" or
+"haar": "de software... de regels die ze volgt", "de nieuwe eigenaar accepteert haar" (de
+overdracht). Natural Dutch says "die", "het", "hem" or repeats the noun. leesbaar flags:
+
+- **"ze" with a singular verb** in its clause: "die ze volgt", "Ze bewaart", "hoe makkelijk ze
+  is", "dan kan ze wachten". Not with a plural one ("als ze verschillen", "Ze zien"), and not where
+  "ze" is an object: after a subject ("als je ze kent", "waar de volgende ontwikkelaar ze vindt")
+  or after a verb that has a subject of its own ("het kan ze niet schelen", "wie onderhoudt ze?").
+- **"haar" as an object**: at the end of a clause ("accepteert haar."), before "te", an adverb or
+  a determiner ("test haar eerst", "berekent haar elke keer"), or before a singular verb that ends
+  the clause ("voordat je haar volgt."). Before a noun it is possessive and left alone, and so is
+  "hem of haar".
+
+It cannot tell a thing from a woman: "Ze opent de app" about Anna is right, and is flagged. So
+this is a **hint**: it is shown, as a notice under `--github`, but never fails `--strict` or
+`"fail": true`. `"pronouns": false` in the config turns it off.
+
+Measured on 2026-11-19 on SilentPixel's own site, whose Dutch articles had been translated with
+these mistakes and then fixed by hand. On the articles, dictionary and legal pages from before the
+fix, it gave 38 hints, all 38 right (precision 100%), and found 38 of the 40 mistakes the fix
+changed (recall 95%); it missed "Haar opslaan zou..." and the possessive "verdient haar plek". On
+the fixed build (25 Dutch pages) it gave 1 hint, a mistake the fix had missed ("De e-mail en de app
+vermelden haar wel", haar being de oplossing). On 11 other Dutch documents of ours (an app's
+strings, privacy statements and processing agreements) it gave none. None of these texts is about
+a woman, so expect more hints in text that is.
 
 ## Options
 
@@ -79,7 +109,7 @@ The rule checks are hints for a person to weigh, not errors: the legal pages of 
 | `--config file` | Another config file (default: `leesbaar.config.json` in the current folder, if there is one). |
 | `--lint` | Also a LiNT score for Dutch, from the optional Python helper. |
 | `--json` | The results as JSON. |
-| `--strict` | Exit 1 on any finding. Without it, leesbaar only warns. |
+| `--strict` | Exit 1 on any finding but a hint. Without it, leesbaar only warns. |
 | `--write-baseline` | Write today's findings to `leesbaar.baseline.json`, so later runs show only new ones. |
 | `--baseline file` | Another baseline file. |
 | `--github` | Findings as GitHub annotations, for a workflow. |
@@ -137,6 +167,7 @@ turns a check off.
   "starterWords": true,
   "glossary": { "nl": { "accu": ["batterij*"] } },
   "errorMessages": true,
+  "pronouns": true,
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
   "ignoreKeys": ["legal.**"]
@@ -153,6 +184,7 @@ turns a check off.
 - `errorMessages`: strings whose key has a part `errors`, `error`, `fout`, `failed` or ending in
   `Error` must say what to do next: start a sentence with a command ("Kies", "Try") or state the
   rule ("hooguit 50 tekens", "up to"). `false` turns this off.
+- `pronouns`: `false` turns off the hint for ["ze" or "haar" for a thing](#ze-or-haar-for-a-thing).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
 
