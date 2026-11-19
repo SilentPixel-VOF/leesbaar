@@ -6,6 +6,27 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-19 · The passive voice: an opt-in hint.**
+  - Why this one first: a search of Dutch plain-language tools (Klinkende Taal, Textmetrics, De
+    Schrijfassistent, Texamen, De Schrijftrainers' B1-checker) found the passive checked by all of
+    them, and the B1 guides ask to fix it because it hides who acts. HAN's "Checklist begrijpelijke
+    teksten" (January 2024) does not name it; its machine-checkable items are hard words and
+    abbreviations (16), one word per idea (18), clear sentences (19) and bullet lists (20).
+  - Opt-in, not on by default: 120 hints on silentpixel-site's Dutch pages (about 2,500 sentences),
+    nearly all fine where they are. On by default it would bury the rare "ze"/"haar" hints and
+    fill a pull request with notices. `"passive": true` turns it on.
+  - Rule (`passiveIssues` in `src/rules.js`, words in `src/lists.js`): a form of "worden" with a
+    past participle within its clause (eight words after, four before). A participle: ge-, also
+    after a separable particle, with -d, -t or -n; be-, ver-, ont-, her-, er- with -d or -t; and a
+    list of strong ones in -en ("vergeleken", "ontworpen"), since such a word is as often a plural
+    noun. Not after a form of "hebben" (a perfect tense) or "dan"/"zoals" ("duurder dan gedacht").
+  - Measured: on the site, 120 hints, all passives (one names the adjective "gepubliceerd" where
+    the participle is "bewerkt"). Of 137 sentences with a form of "worden", the 25 left alone use
+    it as "become" but "ongedaan kan worden". On Nearwell's `nl.json`, 23 hints, all passives.
+    Tuning removed "ge" inside a word ("eigenaardigheden", "ongemerkt") and the comparison, and
+    added particles before be- ("voorbereid"), "gedaan" and the strong list. Breaking the "hebben"
+    guard and the opt-in each turned a test red.
+
 - **2026-11-19 · "Ze" or "haar" for a thing: a hint, a new severity.**
   - Why: silentpixel-site's Dutch articles, translated from English, called software, a feature
     and a page "ze" or "haar". An owner found it odd; the site fixed them by hand (its commits
@@ -293,3 +314,4 @@ Finished work rolled off the board, oldest first.
 
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
 - Types checked with `tsc` over the JavaScript (2026-11-16).
+- Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).

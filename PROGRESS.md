@@ -26,7 +26,6 @@ _Nothing yet._
 
 ## ✅ Done
 
-- Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
 - Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
 - Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
@@ -38,12 +37,10 @@ _Nothing yet._
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
+- Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-16 · Started as a separate open-source-minded tool, not a product: writer tools exist
-  in Dutch and English, but none checks Dutch text in a build. `parse5` 8.1.0, not the browser
-  the site's script used. Plain ES modules, no build step.
 - 2026-11-16 · Types checked with `tsc` 6.0.3 over the JavaScript (`jsconfig.json`, strict but
   implicit any allowed), with `@types/node` 24.19.2, before step 2 grows the code. Dev only.
 - 2026-11-16 · Step 2's rules are hints, matched by whole word; an error message passes with a
@@ -67,6 +64,8 @@ _Nothing yet._
 - 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
   `--github`, never failing `--strict`, since it cannot tell a thing from a woman. On by default for
   Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
+- 2026-11-19 · The passive voice is an opt-in hint (`"passive": true`): first of the checks the
+  research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
 
 _None yet._
 
