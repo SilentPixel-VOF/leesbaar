@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-19. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Both hint fixes built. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -29,8 +29,6 @@ _Last updated: 2026-11-19. Steps 1 to 5 built and tested on silentpixel-site and
 - Language files that match (keys, placeholders, untranslated, length); owners decide the scope.
 - `--sarif` output for GitHub code scanning.
 - A summary table in `$GITHUB_STEP_SUMMARY`.
-- "Ze"/"haar" hint: "Haar opslaan..." and possessive "haar plek" (suggest "zijn").
-- Passive hint: quote the right participle; "ongedaan kan worden".
 
 ## 🔨 In Progress
 
@@ -42,8 +40,6 @@ _Nothing yet._
 
 ## ✅ Done
 
-- Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
-- Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
 - Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
@@ -54,6 +50,8 @@ _Nothing yet._
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
+- Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
+- "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
 
 ## 📝 Notes & Decisions
 

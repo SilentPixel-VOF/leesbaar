@@ -330,3 +330,5 @@ Finished work rolled off the board, oldest first.
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
 - Types checked with `tsc` over the JavaScript (2026-11-16).
 - Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
+- Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
+- Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
