@@ -123,6 +123,77 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   read. **Done when:** `test/markdown.test.js` passes and on `../silentpixel-site/content`
   every long sentence is also found on the built page (`out/`).
 
+### Step 6: candidates (researched 2026-11-19, not yet decided)
+
+From a search of Dutch writing tools (Klinkende Taal, Textmetrics, De Schrijfassistent, Texamen,
+De Schrijftrainers' B1-checker), HAN and Utrecht University's "Checklist begrijpelijke teksten"
+(January 2024, its item numbers below), WCAG, and translation linters (i18n-check, x18n). Sources
+in `PROGRESS-archive.md`. A new Dutch rule starts as a hint; one that fires often is opt-in.
+
+Rules for Dutch text:
+
+* ⬜ Naamwoordstijl: a verb made into a noun ("het terugsturen van", "de uitvoering van"), the
+  second most common check in the Dutch tools. **Done when:** cases from our own text are flagged
+  and plain nouns ending in -ing ("de woning") are not, with the precision on silentpixel-site in
+  the README.
+* ⬜ Abbreviations with no explanation (HAN 16, WCAG 3.1.4): a word in capitals not on an allow
+  list (`API`, `EU`) and not spelled out at its first use. **Done when:** a project can extend the
+  list, and the site's pages give few hints.
+* ⬜ Tangconstructies (HAN 19): words that belong together far apart, from the dependency parse
+  the LiNT helper already makes. Only with `--lint`. **Done when:** a split verb group over a set
+  distance is flagged in `test/lint.test.js`, and a short sentence is not.
+* ⬜ Long paragraphs (HAN 7; Waalwijk's style guide: five sentences at most): a block over a limit
+  in sentences or words. **Done when:** the limit is configurable and a list item or table cell is
+  never counted as a paragraph.
+* ⬜ A list in running text (HAN 20): a sentence of four or more items joined by commas and "en"
+  that could be bullets. **Done when:** cases from our pages are flagged and a sentence with
+  commas around a clause is not.
+* ⬜ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
+  **Done when:** they are flagged, and "niet" with a plain word is not.
+* ⬜ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already
+  uses wordfreq. **Done when:** the list's licence is read and recorded, and the hints on the site
+  are few enough to keep on.
+* ⬜ One word for one idea (HAN 18) beyond the glossary: two spellings of the same term in one
+  project ("e-mailadres" and "mailadres"). **Done when:** variants that differ by a hyphen,
+  a space or a prefix are reported together, with the files they are in.
+
+Rules for pages:
+
+* ⬜ Vague link text (WCAG 2.4.4, level A): "klik hier", "lees meer", "meer info", "here", "read
+  more" as a link's whole text. axe-core flags English phrases only. **Done when:** the HTML reader
+  keeps links, and these are flagged in Dutch and English.
+* ⬜ A long page with no subheadings (HAN 9). **Done when:** a page over a set number of words
+  without an `h2` or `h3` is reported once.
+
+Translation files:
+
+* ⬜ Language files that match: keys missing in one language, placeholders that differ, a Dutch
+  string equal to the English one (not translated), a Dutch string much longer than the English
+  (may not fit). leesbaar already reads both files with their keys, in six formats. **Done when:**
+  the owners decide it belongs in a readability tool, and on Nearwell's `messages/` each kind is
+  shown or none is found.
+
+Output:
+
+* ⬜ SARIF, so findings show in GitHub code scanning. **Done when:** `--sarif` output passes the
+  SARIF 2.1.0 schema and uploads in a workflow.
+* ⬜ A summary table on the run page (`$GITHUB_STEP_SUMMARY`) next to the annotations. **Done
+  when:** the action writes counts per file and rule there.
+
+The hints already built:
+
+* ⬜ "Ze" or "haar" for a thing: it misses "Haar opslaan zou..." (sentence start before an
+  infinitive) and the possessive "verdient haar plek", where Dutch says "zijn". **Done when:** both
+  are flagged with "zijn" suggested for the possessive, and the site's old text stays at 100%
+  precision.
+* ⬜ The passive: it quotes an adjective participle ("wordt een gepubliceerd paspoort ... bewerkt")
+  instead of the verb's, and misses "ongedaan kan worden". **Done when:** the quoted participle is
+  the last one in the clause, and both cases are in a test.
+
+Not proposed: a B1 or B2 verdict (no validated mapping from these scores to language levels),
+English style rules (Vale's write-good does them), and contrast, alt text or other markup checks
+(axe-core's job, better run beside leesbaar in a site's CI).
+
 ### Non-goals
 
 * ➖ Rewriting text. It reports; a person decides. Tools that rewrite (Tolkie, AI assistants) exist.

@@ -15,6 +15,22 @@ _Last updated: 2026-11-19. Steps 1 to 5 built and tested on silentpixel-site and
 ## 📋 Backlog
 
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
+- Step 6 candidates (`Planning.md`), not yet decided, each with its "Done when" there:
+- Dutch: naamwoordstijl hint.
+- Dutch: abbreviations with no explanation (HAN 16, WCAG 3.1.4).
+- Dutch: tangconstructies from the LiNT helper's parse, under `--lint` (HAN 19).
+- Long paragraphs, with a configurable limit (HAN 7).
+- A list in running text that could be bullets (HAN 20).
+- Dutch: double negatives.
+- Rare words from a frequency list; read its licence first.
+- Two spellings of one term in a project (HAN 18).
+- Pages: vague link text in Dutch and English (WCAG 2.4.4).
+- Pages: a long page with no subheadings (HAN 9).
+- Language files that match (keys, placeholders, untranslated, length); owners decide the scope.
+- `--sarif` output for GitHub code scanning.
+- A summary table in `$GITHUB_STEP_SUMMARY`.
+- "Ze"/"haar" hint: "Haar opslaan..." and possessive "haar plek" (suggest "zijn").
+- Passive hint: quote the right participle; "ongedaan kan worden".
 
 ## 🔨 In Progress
 

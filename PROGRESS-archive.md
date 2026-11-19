@@ -6,6 +6,21 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-19 · Research: what else leesbaar could check (Planning.md, step 6).** Not a decision:
+  the candidates wait for the owners. Sources, read on 2026-11-19, some only as search summaries:
+  - Dutch tools and what they check: didactieknederlands.nl/2021/10/hoe-werkt-de-tool/ (a
+    comparison; only Klinkende Taal checks tangconstructies), deschrijftrainers.nl/tools/b1-checker/
+    (sentence and word length, jargon, naamwoordstijl, passive), b1teksten.nl (B1 tips).
+  - HAN and Utrecht University, "Checklist begrijpelijke teksten", January 2024 (han.nl, read in
+    the browser): 23 checks; 16 (hard words, abbreviations), 18 (one word per idea), 19 (clear
+    sentences) and 20 (bullet lists) are the text checks a tool can approach. Waalwijk's style guide
+    on directduidelijk.gebruikercentraal.nl: at most five sentences a paragraph.
+  - WCAG: 2.4.4 Link Purpose (level A); axe-core, Lighthouse and IBM's checker flag English
+    phrases like "click here" (accessibility.chat). 3.1.3 and 3.1.4 (AAA) are mostly manual.
+  - Translation linters: github.com/ulrichheringer/i18n-check, github.com/x18n-dev/x18n and
+    lingual.dev's i18n-check (missing keys, placeholder mismatches), JSON only.
+  - English style: Vale's write-good package (passive, weasel words), vale.sh/explorer/write-good.
+
 - **2026-11-19 · The passive voice: an opt-in hint.**
   - Why this one first: a search of Dutch plain-language tools (Klinkende Taal, Textmetrics, De
     Schrijfassistent, Texamen, De Schrijftrainers' B1-checker) found the passive checked by all of
