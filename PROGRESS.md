@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Both hint fixes built. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -41,7 +41,6 @@ _Nothing yet._
 ## ✅ Done
 
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
-- Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
@@ -52,6 +51,7 @@ _Nothing yet._
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
 - Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
 - "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
+- A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
 
 ## 📝 Notes & Decisions
 

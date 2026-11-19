@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { langFromName, plainIcu, readJson, readModule } from '../src/strings.js';
+import { langFromName, langFromPath, plainIcu, readJson, readModule } from '../src/strings.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'leesbaar-strings-'));
 
@@ -41,6 +41,10 @@ test('the language comes from the file name', () => {
   assert.equal(langFromName('locales/messages.en.json'), 'en');
   assert.equal(langFromName('dictionaries/nl-NL.ts'), 'nl');
   assert.equal(langFromName('strings.json'), '');
+  // i18next's layout: the folder names the language.
+  assert.equal(langFromPath('locales/nl/common.json'), 'nl');
+  assert.equal(langFromPath('locales/nl/common.en.json'), 'en');
+  assert.equal(langFromPath('locales/js/common.json'), '');
 });
 
 test('a JSON messages file gives every string with its key and line', () => {

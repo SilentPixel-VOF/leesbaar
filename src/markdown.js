@@ -12,7 +12,7 @@
 
 import { readFileSync } from 'node:fs';
 
-import { langFromName } from './strings.js';
+import { langFromPath } from './strings.js';
 import { langCode } from './text.js';
 
 /** Props whose string value is shown as text. alt is not: the HTML reader leaves alt text out. */
@@ -68,7 +68,7 @@ function frontLang(/** @type {string[]} */ lines) {
 
 /**
  * Reads a Markdown or MDX file. The language is the front matter's lang, else the name
- * (about.nl.md); a config's per-language paths cover content/nl/ folders.
+ * (about.nl.md), else a folder named for it (content/nl/).
  * @returns {{ lang: string, blocks: { text: string, line: number }[] }}
  */
 export function readMarkdown(/** @type {string} */ file) {
@@ -185,5 +185,5 @@ export function readMarkdown(/** @type {string} */ file) {
     } else add(line, at);
   }
   close();
-  return { lang: langCode(lang) || langFromName(file), blocks };
+  return { lang: langCode(lang) || langFromPath(file), blocks };
 }

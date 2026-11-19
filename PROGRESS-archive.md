@@ -332,3 +332,4 @@ Finished work rolled off the board, oldest first.
 - Step 2: config file, hard words, glossary, je or u, error messages, 32 tests (2026-11-16).
 - Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
 - Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
+- Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).

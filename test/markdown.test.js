@@ -138,3 +138,14 @@ test('a folder is walked for .md and .mdx, not a README or other repository file
   assert.deepEqual(rel, ['content/about.mdx', 'content/nl/over.md']);
   assert.deepEqual(collect([join(root, 'README.md')]).length, 1);
 });
+
+test('a folder named for a language gives it, after the front matter and the name', () => {
+  // silentpixel-site's content/insights/nl/*.mdx carry no lang of their own.
+  assert.equal(readMarkdown(write('site/insights/nl/over.mdx', ['Hallo daar.'])).lang, 'nl');
+  assert.equal(readMarkdown(write('site/nl-NL/blog/post/over.md', ['Hallo.'])).lang, 'nl');
+  assert.equal(readMarkdown(write('site/nl/about.en.md', ['Hello.'])).lang, 'en');
+  assert.equal(readMarkdown(write('site/nl/fm.md', ['---', 'lang: en', '---', 'Hi.'])).lang, 'en');
+  // Not a folder that only looks like a code, and not one too far up.
+  assert.equal(readMarkdown(write('site/ui/about.md', ['Hello.'])).lang, '');
+  assert.equal(readMarkdown(write('nl/a/b/c/about.md', ['Hello.'])).lang, '');
+});

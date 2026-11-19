@@ -87,6 +87,33 @@ function lineOf(source, value) {
   return 0;
 }
 
+/**
+ * Language codes a folder may be named for. A list, not any two letters: folders called "ui",
+ * "js" or "db" are common, and "id" and "it" are left out for the same reason.
+ */
+const FOLDER_LANGS = new Set(
+  'nl en de fr es pt pl sv da fi nb no cs sk hu ro bg el hr sl et lv lt ja zh ko ru uk tr ar he'.split(
+    ' ',
+  ),
+);
+
+/**
+ * The language a file is in by its path: its name (nl.json, about.nl.md), else the nearest of
+ * its three parent folders named for a language (locales/nl/common.json, content/nl/blog/x.md,
+ * nl-NL/). Else "".
+ */
+export function langFromPath(/** @type {string} */ file) {
+  const named = langFromName(file);
+  if (named) return named;
+  const folders = file.split(/[\\/]/).slice(0, -1).reverse().slice(0, 3);
+  for (const folder of folders) {
+    if (!/^[a-z]{2}([-_][a-z]{2,4})?$/i.test(folder)) continue;
+    const code = langCode(folder);
+    if (FOLDER_LANGS.has(code)) return code;
+  }
+  return '';
+}
+
 /** The language a file is in by its name: nl.json, messages.nl.json, nl-NL.ts. Else "". */
 export function langFromName(file) {
   const parts = basename(file).toLowerCase().split('.').slice(0, -1);
@@ -111,7 +138,7 @@ export function toStrings(/** @type {string} */ source, /** @type {unknown} */ d
 /** @returns {{ lang: string, strings: { key: string, text: string, line: number }[] }} */
 export function readJson(file) {
   const source = readFileSync(file, 'utf8');
-  return { lang: langFromName(file), strings: toStrings(source, JSON.parse(source)) };
+  return { lang: langFromPath(file), strings: toStrings(source, JSON.parse(source)) };
 }
 
 /** @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[] }>} */
@@ -123,5 +150,5 @@ export async function readModule(file) {
   // all start with "nl.".
   const keys = Object.keys(data);
   const root = keys.length === 1 ? data[keys[0]] : data;
-  return { lang: langFromName(file), strings: toStrings(source, root) };
+  return { lang: langFromPath(file), strings: toStrings(source, root) };
 }

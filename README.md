@@ -125,7 +125,7 @@ Dutch strings, 23 hints, all passives. Use it when you rewrite a text, not as a 
 | Option | What it does |
 | --- | --- |
 | `--only nl` | Only documents in that language. |
-| `--lang nl` | The language for files that do not say (default `en`). A page says it with `<html lang>`, a strings file with its name (`nl.json`, `messages.nl.json`). |
+| `--lang nl` | The language for files that do not say (default `en`). A page says it with `<html lang>`, a strings file with its name (`nl.json`, `messages.nl.json`) or folder (`locales/nl/common.json`). |
 | `--max-words 20` | The sentence limit (default 18). |
 | `--config file` | Another config file (default: `leesbaar.config.json` in the current folder, if there is one). |
 | `--lint` | Also a LiNT score for Dutch, from the optional Python helper. |
@@ -150,8 +150,9 @@ when named, because a build folder is full of script bundles.
 - **Markdown and MDX:** block by block, like a page. Code, front matter, comments, images, link
   targets, and MDX's `import` and `export` statements are left out; a component's text is read,
   and its `title`, `caption`, `name`, `label` and `description` props. The language is the front
-  matter's `lang`, else the name (`about.nl.md`), else `--lang`. For `content/nl/` folders, give
-  the config `paths` per language.
+  matter's `lang`, else the name (`about.nl.md`), else a folder named for it (`content/nl/`, up
+  to three folders up), else `--lang`. Where nothing in the path says (`terms.mdx` beside
+  `terms.en.mdx`), give the config `paths` per language.
 - **JSON messages** (next-intl, i18next and similar) **and `.ts` or `.js` dictionaries:** every
   string with its key. ICU placeholders count as one word, and plurals are read through their
   `other` branch.
