@@ -182,10 +182,11 @@ Output:
 
 The hints already built:
 
-* ⬜ "Ze" or "haar" for a thing: it misses "Haar opslaan zou..." (sentence start before an
-  infinitive) and the possessive "verdient haar plek", where Dutch says "zijn". **Done when:** both
-  are flagged with "zijn" suggested for the possessive, and the site's old text stays at 100%
-  precision.
+* ✅ "Ze" or "haar" for a thing: it missed "Haar opslaan zou..." (sentence start before an
+  infinitive) and the possessive "verdient haar plek", where Dutch says "zijn". Built
+  (2026-11-20): both flagged, "zijn" suggested for the possessive; on the site's old text those two
+  hints are the only change, and nothing new on its current build, Nearwell's strings or the legal
+  pages.
 * ✅ The passive: it quoted an adjective participle ("wordt een gepubliceerd paspoort ... bewerkt")
   instead of the verb's, and missed "ongedaan kan worden". Built: a participle right after a
   determiner is skipped, the scan stops at the next "worden", and "ongedaan" counts; both cases are

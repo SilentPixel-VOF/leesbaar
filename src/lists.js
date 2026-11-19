@@ -501,6 +501,52 @@ export const PRONOUN = {
     'over',
     'mee',
   ],
+  /**
+   * Nouns for people: "haar" after one may be a woman's ("de klant verliest haar wachtwoord"), so
+   * the possessive is left alone.
+   */
+  persons: [
+    'vrouw',
+    'moeder',
+    'dochter',
+    'zus',
+    'zuster',
+    'oma',
+    'tante',
+    'vriendin',
+    'lerares',
+    'docent',
+    'arts',
+    'klant',
+    'gebruiker',
+    'eigenaar',
+    'eigenares',
+    'ondernemer',
+    'medewerker',
+    'collega',
+    'ontwikkelaar',
+    'persoon',
+    'cliënt',
+    'patiënt',
+    'directeur',
+    'manager',
+  ],
+  /** Singular nouns in -en: "Haar keuken is" is a possessive, not an infinitive as subject. */
+  nounsInEn: [
+    'keuken',
+    'teken',
+    'wagen',
+    'deken',
+    'laken',
+    'regen',
+    'molen',
+    'kussen',
+    'leven',
+    'wapen',
+    'examen',
+    'verleden',
+    'vermogen',
+  ],
 };
 
 /** Words for the Dutch passive-voice hint (rules.js, `passiveIssues`). */

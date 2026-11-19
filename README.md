@@ -84,8 +84,12 @@ overdracht). Natural Dutch says "die", "het", "hem" or repeats the noun. leesbaa
   or after a verb that has a subject of its own ("het kan ze niet schelen", "wie onderhoudt ze?").
 - **"haar" as an object**: at the end of a clause ("accepteert haar."), before "te", an adverb or
   a determiner ("test haar eerst", "berekent haar elke keer"), or before a singular verb that ends
-  the clause ("voordat je haar volgt."). Before a noun it is possessive and left alone, and so is
-  "hem of haar".
+  the clause ("voordat je haar volgt."), and opening a clause before an infinitive that is its
+  subject ("Haar opslaan zou..."). Before a noun it is possessive and left alone, and so is "hem
+  of haar".
+- **"haar" as a possessive for a thing**: a noun phrase opening the clause, its verb, then "haar"
+  and a noun ("Een functie verdient haar plek"), where Dutch says "zijn". Not after a noun for a
+  person ("De klant verliest haar wachtwoord") or a name.
 
 It cannot tell a thing from a woman: "Ze opent de app" about Anna is right, and is flagged. So
 this is a **hint**: it is shown, as a notice under `--github`, but never fails `--strict` or
@@ -94,7 +98,8 @@ this is a **hint**: it is shown, as a notice under `--github`, but never fails `
 Measured on 2026-11-19 on SilentPixel's own site, whose Dutch articles had been translated with
 these mistakes and then fixed by hand. On the articles, dictionary and legal pages from before the
 fix, it gave 38 hints, all 38 right (precision 100%), and found 38 of the 40 mistakes the fix
-changed (recall 95%); it missed "Haar opslaan zou..." and the possessive "verdient haar plek". On
+changed (recall 95%); it missed "Haar opslaan zou..." and the possessive "verdient haar plek",
+which it has found since 2026-11-20 with no new false hint. On
 the fixed build (25 Dutch pages) it gave 1 hint, a mistake the fix had missed ("De e-mail en de app
 vermelden haar wel", haar being de oplossing). On 11 other Dutch documents of ours (an app's
 strings, privacy statements and processing agreements) it gave none. None of these texts is about

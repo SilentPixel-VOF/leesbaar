@@ -184,7 +184,16 @@ export function pronounIssues(sentence) {
           message: `"${verb}": if "ze" stands for a thing, write "die", "het" or the noun`,
           hint: true,
         });
-    } else if (word === 'haar' && haarIsObject(ws, i)) {
+    } else if (word === 'haar' && haarPossessive(ws, i, startsClause)) {
+      issues.push({
+        rule: 'thing-pronoun',
+        message: `"haar ${ws[i + 1].word}": if "haar" stands for a thing, write "zijn"`,
+        hint: true,
+      });
+    } else if (
+      word === 'haar' &&
+      (haarIsObject(ws, i) || haarBeforeInfinitive(ws, i, startsClause))
+    ) {
       const next = ws[i].end ? '' : ` ${ws[i + 1].word}`;
       issues.push({
         rule: 'thing-pronoun',
@@ -253,6 +262,48 @@ function haarIsObject(ws, i) {
   // A singular verb that ends the clause: "voordat je haar volgt.", "de ondernemer haar kiest."
   // Not a word in -en: "in haar logboeken," is as likely a plural noun as a verb.
   return next.end && (singular(w) || /^ge\p{L}+[dt]$/u.test(w));
+}
+
+/**
+ * "Haar" opening a clause before an infinitive that is the subject: "Haar opslaan zou een
+ * tweede kopie maken." An infinitive as subject takes a singular verb, a plural noun a plural
+ * one ("Haar boeken zijn"), and a singular noun in -en is on a list ("Haar keuken is").
+ * @param {{ word: string, raw: string, end: boolean }[]} ws @param {number} i
+ * @param {(i: number) => boolean} startsClause
+ */
+function haarBeforeInfinitive(ws, i, startsClause) {
+  if (!startsClause(i) || i + 2 >= ws.length || ws[i].end || ws[i + 1].end) return false;
+  const inf = ws[i + 1].word;
+  return (
+    // "opslaan", "afdoen", "inzien" too, but not "kraan" or "trein".
+    ((inf.length >= 5 && inf.endsWith('en')) || (inf.length >= 6 && /(aan|oen|ien)$/.test(inf))) &&
+    !has('nounsInEn', inf) &&
+    singular(ws[i + 2].word)
+  );
+}
+
+/**
+ * A possessive "haar" whose owner is a thing: the noun phrase opening its clause, then the verb,
+ * then "haar" and a noun ("Een functie verdient haar plek"), where Dutch says "zijn". Not after a
+ * noun for a person ("De klant verliest haar wachtwoord") or a name.
+ * @param {{ word: string, raw: string, end: boolean }[]} ws @param {number} i
+ * @param {(i: number) => boolean} startsClause
+ */
+function haarPossessive(ws, i, startsClause) {
+  if (i < 3 || ws[i].end || ws[i - 1].end || ws[i - 2].end || ws[i - 3].end) return false;
+  const [det, noun, verb] = [ws[i - 3], ws[i - 2], ws[i - 1]];
+  const opens = startsClause(i - 3) || has('joiners', ws[i - 4]?.word ?? '');
+  return (
+    opens &&
+    has('determiners', det.word) &&
+    !/^\p{Lu}/u.test(noun.raw) &&
+    !has('persons', noun.word) &&
+    !has('determiners', noun.word) &&
+    // Right after the clause's noun phrase a word in -t is the verb, "-nt" too ("verdient").
+    (singular(verb.word) ||
+      (verb.word.length >= 4 && verb.word.endsWith('t') && !has('notVerb', verb.word))) &&
+    !haarIsObject(ws, i)
+  );
 }
 
 const WORDEN = new Set(PASSIVE.worden);

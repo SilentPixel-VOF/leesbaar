@@ -115,6 +115,8 @@ const THING = [
   'Dus blijft ze voor altijd, of wordt ze precies op het verkeerde moment verwijderd.',
   'De rechterkolom voegt toe aan die basis zonder haar te verstoren.',
   'De e-mail en de app vermelden haar wel.',
+  'Haar opslaan zou een tweede kopie maken die kan afwijken.',
+  'Een functie verdient haar plek als het antwoord ervan afhangt.',
 ];
 // "ze" as a plural object, plural "ze", an infinitive clause, "haar" as a possessive or a person.
 const NOT_THING = [
@@ -131,7 +133,10 @@ const NOT_THING = [
   'Waar de volgende ontwikkelaar ze vindt.',
   'Dat gaat over de zorg die ze lang na de lancering betrouwbaar houdt.',
   'Marnu stelt de voorwaarden beschikbaar en biedt ze bij de overeenkomst aan.',
-  'Een functie verdient haar plek als het antwoord ervan afhangt.',
+  'De klant verliest haar wachtwoord.',
+  'Anna verdient haar plek in het team.',
+  'Haar boeken zijn op.',
+  'Haar keuken is klein.',
   'De applicatie schrijft geen namen in haar logboeken, en zet ze niet in het adres.',
   'Wij brengen je verzoek bij hem of haar.',
 ];
@@ -151,6 +156,14 @@ test('"ze" or "haar" for a thing is a hint, in Dutch only', () => {
     {
       rule: 'thing-pronoun',
       message: '"ze volgt": if "ze" stands for a thing, write "die", "het" or the noun',
+      hint: true,
+    },
+  ]);
+  // A possessive for a thing: Dutch says "zijn".
+  assert.deepEqual(sentenceIssues(THING[THING.length - 1], nl), [
+    {
+      rule: 'thing-pronoun',
+      message: '"haar plek": if "haar" stands for a thing, write "zijn"',
       hint: true,
     },
   ]);
