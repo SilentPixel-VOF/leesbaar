@@ -66,6 +66,7 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **Error messages** that state a problem without saying what to do ("Ongeldig e-mailadres.").
 - **"Ze" or "haar" for a thing**, a hint for Dutch text translated from English
   ([below](#ze-or-haar-for-a-thing)).
+- **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
 The rule checks are hints for a person to weigh, not errors: the legal pages of a site may need
@@ -98,6 +99,21 @@ the fixed build (25 Dutch pages) it gave 1 hint, a mistake the fix had missed ("
 vermelden haar wel", haar being de oplossing). On 11 other Dutch documents of ours (an app's
 strings, privacy statements and processing agreements) it gave none. None of these texts is about
 a woman, so expect more hints in text that is.
+
+### The passive voice (optional)
+
+Every Dutch writing tool checks for the passive ("lijdende vorm"), and every plain-language guide
+asks to fix it: "Je account wordt verwijderd" hides who deletes it. With `"passive": true` in the
+config, leesbaar gives a hint for a form of "worden" with a past participle in its clause ("wordt
+nooit bewerkt", "kon niet worden opgeslagen", "werd gekozen"). Not for "worden" as "become" ("na
+de release wordt verfijnen een lus"), a perfect tense ("dat je hebt opgeslagen") or a comparison
+("duurder dan gedacht"). Dutch only; for English, Vale's write-good does this.
+
+It is off by default because a passive is often the right sentence, where who acts does not
+matter, and Dutch prose has many. Measured on 2026-11-19 on SilentPixel's site: 120 hints on its
+Dutch pages (about 2,500 sentences), all of them passives. Of the 137 sentences with a form of
+"worden", the ones it left alone use it as "become" but one ("ongedaan kan worden"). On Nearwell's
+Dutch strings, 23 hints, all passives. Use it when you rewrite a text, not as a gate.
 
 ## Options
 
@@ -168,6 +184,7 @@ turns a check off.
   "glossary": { "nl": { "accu": ["batterij*"] } },
   "errorMessages": true,
   "pronouns": true,
+  "passive": false,
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
   "ignoreKeys": ["legal.**"]
@@ -185,6 +202,7 @@ turns a check off.
   `Error` must say what to do next: start a sentence with a command ("Kies", "Try") or state the
   rule ("hooguit 50 tekens", "up to"). `false` turns this off.
 - `pronouns`: `false` turns off the hint for ["ze" or "haar" for a thing](#ze-or-haar-for-a-thing).
+- `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
 

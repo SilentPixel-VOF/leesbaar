@@ -73,6 +73,10 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   never fails a run (decision of 2026-11-19). **Done when:** the sentences silentpixel-site fixed
   on 2026-11-19 are flagged and plural or object "ze" ("als je ze kent") is not
   (`test/rules.test.js`), and on that site's fixed build the hints are few and named in the README.
+* ✅ The passive voice in Dutch ("wordt verwijderd"), an opt-in hint (decision of 2026-11-19).
+  **Done when:** passives from silentpixel-site and Nearwell are flagged, and "worden" as
+  "become", a perfect tense and "duurder dan gedacht" are not (`test/rules.test.js`), with the
+  precision on that site in the README.
 * ✅ `leesbaar.config.json`: paths per language, limits, the lists above, ignores, warn or fail.
   **Done when:** `test/cli.test.js` runs from a config alone, `fail` exits 1, and an unknown or
   malformed field exits 2 naming it.

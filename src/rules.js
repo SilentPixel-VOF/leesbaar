@@ -5,7 +5,7 @@
 // Matching is by word, not by substring, so "doch" is not found in "dochter". A term with several
 // words matches them in a row; a final "*" matches any ending (lists.js).
 
-import { ADDRESS, ERROR_KEY, HARD_WORDS, NEXT_STEP, PRONOUN } from './lists.js';
+import { ADDRESS, ERROR_KEY, HARD_WORDS, NEXT_STEP, PASSIVE, PRONOUN } from './lists.js';
 import { sentences } from './text.js';
 
 /** @typedef {import('./config.js').Config} Config */
@@ -67,6 +67,7 @@ export function rulesFor(lang, config = {}) {
     avoidAddress: address ? ADDRESS[address === 'je' ? 'u' : 'je'] : [],
     nextStep: config.errorMessages === false ? null : (NEXT_STEP[lang] ?? null),
     pronouns: lang === 'nl' && config.pronouns !== false,
+    passive: lang === 'nl' && config.passive === true,
   };
 }
 
@@ -96,6 +97,7 @@ export function sentenceIssues(sentence, rules) {
       message: `"${other.map((h) => h.found).join('", "')}" where the project says "${rules.address}"`,
     });
   if (rules.pronouns) issues.push(...pronounIssues(sentence));
+  if (rules.passive) issues.push(...passiveIssues(sentence));
   return issues;
 }
 
@@ -251,4 +253,66 @@ function haarIsObject(ws, i) {
   // A singular verb that ends the clause: "voordat je haar volgt.", "de ondernemer haar kiest."
   // Not a word in -en: "in haar logboeken," is as likely a plural noun as a verb.
   return next.end && (singular(w) || /^ge\p{L}+[dt]$/u.test(w));
+}
+
+const WORDEN = new Set(PASSIVE.worden);
+const HEBBEN = new Set(PASSIVE.hebben);
+const NOT_PARTICIPLE = new Set(PASSIVE.notParticiple);
+/** A participle after one of these is a comparison, not a passive: "duurder dan gedacht". */
+const COMPARING = new Set(['dan', 'zoals']);
+const STRONG = new Set(PASSIVE.strong);
+const PARTICLE = `(${PASSIVE.particles.join('|')})?`;
+const PARTICIPLE_GE = new RegExp(`^${PARTICLE}ge\\p{L}{2,}(d|t|n)$`, 'u');
+const PARTICIPLE_BE = new RegExp(`^${PARTICLE}(be|ver|ont|her|er)\\p{L}{2,}[dt]$`, 'u');
+
+/**
+ * A past participle: ge-, also after a separable particle ("opgeslagen", "teruggestuurd", "gedaan")
+ * but not inside another word ("eigenaardigheden", "ongemerkt"); or be-, ver-, ont-, her-, er-
+ * with -d or -t ("bewaard", "verwijderd", "voorbereid"). Those with -en only from a list
+ * ("vergeleken", "ontworpen"): such a word is as often a plural noun ("verenigingen").
+ */
+function participle(/** @type {string} */ w) {
+  if (NOT_PARTICIPLE.has(w) || w.length < 5) return false;
+  return STRONG.has(w) || PARTICIPLE_GE.test(w) || PARTICIPLE_BE.test(w);
+}
+
+/** A participle at k that belongs to a passive: not after "hebben" or a comparison. */
+const passiveAt = (/** @type {{ word: string }[]} */ ws, /** @type {number} */ k) =>
+  participle(ws[k].word) &&
+  !(k > 0 && (HEBBEN.has(ws[k - 1].word) || COMPARING.has(ws[k - 1].word)));
+
+/**
+ * The passive voice in Dutch: a form of "worden" with a past participle in its clause ("Je
+ * account wordt verwijderd", "dat het bestand bewaard werd", "kan worden opgeslagen"). It hides
+ * who acts, the first thing Dutch plain-language guides ask to fix. A hint, not an error: where
+ * the actor does not matter, a passive is the clearer sentence, and Dutch prose has many (one
+ * sentence in about twenty on silentpixel-site), so it is opt-in: "passive": true in the config.
+ * "Worden" without a participle
+ * ("het wordt laat", "je wordt lid") is no passive, and a participle after a form of "hebben" is
+ * a perfect tense ("dat je hebt opgeslagen wordt groter").
+ * @param {string} sentence @returns {Issue[]}
+ */
+export function passiveIssues(sentence) {
+  const ws = clauseWords(sentence);
+  const issues = [];
+  for (let i = 0; i < ws.length; i++) {
+    if (!WORDEN.has(ws[i].word)) continue;
+    let found = null;
+    // After "worden" first ("wordt ... verwijderd"), then before it ("verwijderd wordt").
+    for (let k = i + 1; k < ws.length && k <= i + 8 && !ws[k - 1].end && !found; k++)
+      if (passiveAt(ws, k))
+        found = k === i + 1 ? `${ws[i].word} ${ws[k].word}` : `${ws[i].word} ... ${ws[k].word}`;
+    for (let k = i - 1; k >= 0 && k >= i - 4 && !ws[k].end && !found; k--) {
+      if (HEBBEN.has(ws[k].word)) break;
+      if (passiveAt(ws, k))
+        found = k === i - 1 ? `${ws[k].word} ${ws[i].word}` : `${ws[k].word} ... ${ws[i].word}`;
+    }
+    if (found)
+      issues.push({
+        rule: 'passive',
+        message: `"${found}" is passive: say who does it, if that helps the reader`,
+        hint: true,
+      });
+  }
+  return issues;
 }

@@ -159,3 +159,45 @@ test('"ze" or "haar" for a thing is a hint, in Dutch only', () => {
   assert.deepEqual(sentenceIssues(THING[0], rulesFor('nl', { pronouns: false })), []);
   assert.deepEqual(sentenceIssues(THING[0], rulesFor('en')), []);
 });
+
+test('the passive voice is an opt-in hint, in Dutch only', () => {
+  const on = rulesFor('nl', { passive: true });
+  const passive = (/** @type {string} */ s) =>
+    sentenceIssues(s, on).filter((i) => i.rule === 'passive');
+  // silentpixel-site's Dutch pages and Nearwell's strings, 2026-11-19.
+  for (const s of [
+    'Een gepubliceerd paspoort wordt nooit ter plekke bewerkt.',
+    'Die foto kon niet worden opgeslagen.',
+    'Je ziet wat er wordt geïmporteerd voordat er iets wordt opgeslagen.',
+    'Werk dat offline kan worden voorbereid.',
+    'Geen van de 83 kan alleen met code worden gedaan.',
+    'Het product waarmee je wordt vergeleken, heeft jaren kunnen groeien.',
+    'Dwingt het systeem de regels af die nooit gebroken mogen worden?',
+    'De naam werd op dag één gekozen.',
+  ])
+    assert.ok(passive(s).length > 0, `not found: ${s}`);
+  // "Worden" as "become", a perfect tense, a comparison, "ge" inside a word.
+  for (const s of [
+    'Na de release wordt verfijnen een lus.',
+    'Wat moeilijk te onderhouden was, wordt het probleem van een ander.',
+    'Het bestand dat je hebt opgeslagen wordt groter.',
+    'Wordt het meer dan twintig euro duurder dan gedacht, dan bellen we eerst.',
+    'Het andere systeem bepaalt wat kan, en zijn eigenaardigheden worden deel van je project.',
+    'Een leverancier zonder btw laat ongemerkt 21% duurder worden.',
+    'Je wordt lid van verenigingen.',
+  ])
+    assert.deepEqual(passive(s), [], s);
+  assert.deepEqual(passive('Je account wordt over dertig dagen verwijderd.'), [
+    {
+      rule: 'passive',
+      message: '"wordt ... verwijderd" is passive: say who does it, if that helps the reader',
+      hint: true,
+    },
+  ]);
+  // Off unless asked for, and never in English.
+  assert.deepEqual(sentenceIssues('Je account wordt verwijderd.', rulesFor('nl')), []);
+  assert.deepEqual(
+    sentenceIssues('Your account is deleted.', rulesFor('en', { passive: true })),
+    [],
+  );
+});
