@@ -257,6 +257,8 @@ function haarIsObject(ws, i) {
 
 const WORDEN = new Set(PASSIVE.worden);
 const HEBBEN = new Set(PASSIVE.hebben);
+/** Determiners that cannot be an object too ("naar ons gemaild", "aan hun gevraagd"). */
+const DETERMINERS = new Set(PRONOUN.determiners.filter((w) => !['ons', 'hun', 'zijn'].includes(w)));
 const NOT_PARTICIPLE = new Set(PASSIVE.notParticiple);
 /** A participle after one of these is a comparison, not a passive: "duurder dan gedacht". */
 const COMPARING = new Set(['dan', 'zoals']);
@@ -298,10 +300,15 @@ export function passiveIssues(sentence) {
   for (let i = 0; i < ws.length; i++) {
     if (!WORDEN.has(ws[i].word)) continue;
     let found = null;
-    // After "worden" first ("wordt ... verwijderd"), then before it ("verwijderd wordt").
-    for (let k = i + 1; k < ws.length && k <= i + 8 && !ws[k - 1].end && !found; k++)
-      if (passiveAt(ws, k))
+    // After "worden" first ("wordt ... verwijderd"), then before it ("verwijderd wordt"). After
+    // it, the first participle up to the next "worden" ("wordt geïmporteerd voordat er iets
+    // wordt opgeslagen"), but not one right after a determiner: that is an adjective ("wordt een
+    // gepubliceerd paspoort nooit bewerkt", "het wordt een opgeslagen bestand").
+    for (let k = i + 1; k < ws.length && k <= i + 8 && !ws[k - 1].end && !found; k++) {
+      if (WORDEN.has(ws[k].word)) break;
+      if (passiveAt(ws, k) && !DETERMINERS.has(ws[k - 1].word))
         found = k === i + 1 ? `${ws[i].word} ${ws[k].word}` : `${ws[i].word} ... ${ws[k].word}`;
+    }
     for (let k = i - 1; k >= 0 && k >= i - 4 && !ws[k].end && !found; k--) {
       if (HEBBEN.has(ws[k].word)) break;
       if (passiveAt(ws, k))

@@ -186,9 +186,11 @@ The hints already built:
   infinitive) and the possessive "verdient haar plek", where Dutch says "zijn". **Done when:** both
   are flagged with "zijn" suggested for the possessive, and the site's old text stays at 100%
   precision.
-* ⬜ The passive: it quotes an adjective participle ("wordt een gepubliceerd paspoort ... bewerkt")
-  instead of the verb's, and misses "ongedaan kan worden". **Done when:** the quoted participle is
-  the last one in the clause, and both cases are in a test.
+* ✅ The passive: it quoted an adjective participle ("wordt een gepubliceerd paspoort ... bewerkt")
+  instead of the verb's, and missed "ongedaan kan worden". Built: a participle right after a
+  determiner is skipped, the scan stops at the next "worden", and "ongedaan" counts; both cases are
+  in a test (2026-11-20). "The last one in the clause", the first idea, lost seven real passives
+  on the site ("wordt het werk dat ... ondergewaardeerd").
 
 Not proposed: a B1 or B2 verdict (no validated mapping from these scores to language levels),
 English style rules (Vale's write-good does them), and contrast, alt text or other markup checks

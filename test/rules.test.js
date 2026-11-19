@@ -174,6 +174,7 @@ test('the passive voice is an opt-in hint, in Dutch only', () => {
     'Het product waarmee je wordt vergeleken, heeft jaren kunnen groeien.',
     'Dwingt het systeem de regels af die nooit gebroken mogen worden?',
     'De naam werd op dag één gekozen.',
+    'Als iets niet ongedaan kan worden, zeg dat dan voordat het gebeurt.',
   ])
     assert.ok(passive(s).length > 0, `not found: ${s}`);
   // "Worden" as "become", a perfect tense, a comparison, "ge" inside a word.
@@ -194,6 +195,18 @@ test('the passive voice is an opt-in hint, in Dutch only', () => {
       hint: true,
     },
   ]);
+  // The verb's participle is the last in its clause, not an adjective before it, and not one in
+  // the next clause.
+  const quoted = (/** @type {string} */ s) => passive(s).map((i) => i.message.split('"')[1]);
+  assert.deepEqual(
+    quoted('In het accupaspoort wordt een gepubliceerd paspoort nooit ter plekke bewerkt.'),
+    ['wordt ... bewerkt'],
+  );
+  assert.deepEqual(quoted('Je ziet wat er wordt geïmporteerd voordat er iets wordt opgeslagen.'), [
+    'wordt geïmporteerd',
+    'wordt opgeslagen',
+  ]);
+  assert.deepEqual(quoted('Als iets niet ongedaan kan worden, zeg het.'), ['ongedaan ... worden']);
   // Off unless asked for, and never in English.
   assert.deepEqual(sentenceIssues('Je account wordt verwijderd.', rulesFor('nl')), []);
   assert.deepEqual(

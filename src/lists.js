@@ -599,5 +599,8 @@ export const PASSIVE = {
     'opgeheven',
     'onderbroken',
     'ondertekend',
+    // "ongedaan (gemaakt) worden": "iets dat niet ongedaan kan worden". Not the pattern's ge-,
+    // since "on" + ge- is mostly an adjective ("ongemerkt", "ongewenst").
+    'ongedaan',
   ],
 };
