@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-17. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-19. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -37,6 +37,7 @@ _Nothing yet._
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
+- Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 
 ## 📝 Notes & Decisions
 
@@ -63,6 +64,9 @@ _Nothing yet._
   dependencies). Component props named title, caption, name, label, description count as text.
 - 2026-11-17 · MIT, by the owners, for adoption: anyone can add it to CI without a legal review. The
   LiNT helper and Docker image keep their parts' own licences (alletaal-lint EUPL-1.2).
+- 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
+  `--github`, never failing `--strict`, since it cannot tell a thing from a woman. On by default for
+  Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
 
 _None yet._
 

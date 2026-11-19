@@ -6,6 +6,32 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-19 · "Ze" or "haar" for a thing: a hint, a new severity.**
+  - Why: silentpixel-site's Dutch articles, translated from English, called software, a feature
+    and a page "ze" or "haar". An owner found it odd; the site fixed them by hand (its commits
+    01fc847 and 67bbd0b) and asked for the check here, since the site runs leesbaar in CI with
+    `--strict` and a baseline.
+  - Severity: every other finding fails `--strict`, and `address` is opt-in. This one is on by
+    default for Dutch but cannot tell a thing from a woman ("Ze opent de app" about Anna), so it
+    must never block CI. Findings now carry `hint: true`: the CLI prints them as `hint:`, counts
+    them apart, `--github` makes them `::notice`, and neither `--strict` nor `"fail": true` counts
+    them. The baseline treats them like any finding. `"pronouns": false` turns the rule off.
+  - Rule (`pronounIssues` in `src/rules.js`, words in `src/lists.js`): "ze" with a finite singular
+    verb in its clause (a listed verb, or a word in -t that is not a known non-verb), never with a
+    plural; left alone as an object after a subject pronoun, a noun phrase (a determiner within
+    two words) or a name, after a verb whose clause did not open with it or an inverting word, and
+    after "die" following a singular noun. "en", "maar" and "want" do not invert ("... en biedt ze
+    aan"). "haar" as an object: at a clause end, before "te", an adverb, a determiner or a singular
+    verb ending the clause; not before a word in -en (a plural noun as often as a verb), and not
+    in "hem of haar".
+  - Measured: on the site's articles, dictionary and legal pages from before 01fc847, 38 hints,
+    all right, 38 of the 40 changed mistakes (missed "Haar opslaan zou..." and the possessive
+    "verdient haar plek"); on the fixed build, 1 hint, a mistake the fix missed ("De e-mail en de
+    app vermelden haar wel"); on Nearwell's strings and the privacy statements and processing
+    agreements of Nearwell and Marnu, none. Tuning on these removed five false positives (a noun
+    phrase three words back, "die ze" after a singular noun, "en" + verb, "haar logboeken,", "hem
+    of haar"). Breaking the subject guard and the `--strict` exemption each turned a test red.
+
 - **2026-11-17 · Licence: MIT.**
   - The owners weighed MIT against EUPL-1.2. MIT, because leesbaar spreads by being added to other
     teams' CI, and a permissive licence needs no legal review there. EUPL would have kept improved
