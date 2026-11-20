@@ -45,6 +45,8 @@ function find(node, tag) {
 
 function textOf(node) {
   if (node.nodeName === '#text') return node.value;
+  // A line break shows as one: "gebracht<br>is" is two words (silentpixel-site, 2026-11-20).
+  if (node.tagName === 'br') return ' ';
   if (node.tagName && isHidden(node)) return '';
   return (node.childNodes ?? []).map(textOf).join('');
 }
@@ -126,6 +128,7 @@ function linkName(/** @type {any} */ node) {
   /** @returns {string} */
   const name = (/** @type {any} */ n) => {
     if (n.nodeName === '#text') return n.value;
+    if (n.tagName === 'br') return ' ';
     if (n.tagName && isHidden(n)) return '';
     if (n.tagName === 'img') return ` ${attr(n, 'alt') ?? ''} `;
     return (n.childNodes ?? []).map(name).join('');

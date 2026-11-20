@@ -40,6 +40,14 @@ test('leaves out aria-hidden, hidden, scripts, svg and alt text', () => {
   assert.deepEqual(texts(html), ['Zichtbaar.', 'Met plaatje']);
 });
 
+test('a line break is a space between words, as a browser shows it', () => {
+  // silentpixel-site's fietsenmaker concept, 2026-11-20: read as "gebrachtis" before.
+  const html = page(
+    '<p class="mono">Vóór 9:30 gebracht<br />is dezelfde dag klaar<br>ook op zaterdag</p>',
+  );
+  assert.deepEqual(texts(html), ['Vóór 9:30 gebracht is dezelfde dag klaar ook op zaterdag']);
+});
+
 test('a block holding blocks is read through them, so nothing counts twice', () => {
   const html = page(
     '<li><p>Binnen.</p><p>Nog een.</p></li><blockquote><p>Citaat.</p></blockquote>',
