@@ -11,10 +11,10 @@
 import { readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
-import { readable, toStrings } from './strings.js';
+import { keysOf, readable, toStrings } from './strings.js';
 import { langCode } from './text.js';
 
-/** @typedef {{ lang: string, strings: { key: string, text: string, line: number }[] }} Strings */
+/** @typedef {{ lang: string, strings: { key: string, text: string, line: number }[], keys?: string[] }} Strings */
 
 /**
  * A Flutter .arb file: every message, leaving out the "@" entries. The language is "@@locale",
@@ -27,7 +27,7 @@ export function readArb(/** @type {string} */ file) {
   const messages = Object.fromEntries(Object.entries(data).filter(([k]) => !k.startsWith('@')));
   const named = /[_-]([a-z]{2,3})(?:[_-][a-z]+)?\.arb$/i.exec(basename(file))?.[1];
   const locale = typeof data['@@locale'] === 'string' ? data['@@locale'] : named;
-  return { lang: langCode(locale), strings: toStrings(source, messages) };
+  return { lang: langCode(locale), strings: toStrings(source, messages), keys: keysOf(messages) };
 }
 
 /** @type {Record<string, string>} */

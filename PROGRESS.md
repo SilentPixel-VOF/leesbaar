@@ -28,7 +28,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
@@ -40,6 +39,7 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
+- A key with no words to read is not a missing key: 7 of Battery Passport's 8 gone, 96 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 

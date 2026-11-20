@@ -87,3 +87,30 @@ test('folders pair, other files do not, and without English the first language l
   // One language alone is nothing to compare.
   assert.deepEqual(await found([lone]), []);
 });
+
+test('a key with no words to read in one language is still there: not a missing key', async () => {
+  // Battery Passport, 2026-11-20: the English made "{x} {x}" (a kind and an id), the Dutch
+  // "vermelding {x}", and the Dutch was reported as a key English did not have.
+  const en = write('c/en.json', { count: '{count}', save: 'Save' });
+  const nl = write('c/nl.json', { count: '{count} stuks', save: 'Opslaan' });
+  assert.deepEqual(await found([en, nl]), []);
+  const both = join(dir, 'c/audit-copy.mjs');
+  writeFileSync(
+    both,
+    [
+      'export const AUDIT_CATALOGUE = {',
+      "  en: { resource: (kind, id) => `${kind.replace(/_/g, ' ')} ${id}`, size: (n) => n.toFixed(1), title: 'Audit log' },",
+      "  nl: { resource: (kind, id) => `vermelding ${id}`, size: (n) => `${n.toFixed(1)} MB`, title: 'Logboek' },",
+      '};',
+      '',
+    ].join('\n'),
+  );
+  assert.deepEqual(await found([both]), []);
+  // A key really missing is still found.
+  const gone = write('d/en.json', { count: '{count}', save: 'Save' });
+  const short = write('d/nl.json', { save: 'Opslaan' });
+  assert.deepEqual(
+    (await found([gone, short])).map((f) => [f[1], f[2]]),
+    [['count', 'missing-key']],
+  );
+});

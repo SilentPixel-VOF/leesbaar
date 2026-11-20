@@ -502,3 +502,4 @@ Finished work rolled off the board, oldest first.
 - Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
+- Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).

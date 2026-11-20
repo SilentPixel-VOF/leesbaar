@@ -212,7 +212,7 @@ export function paragraphIssue(text, limit) {
  * @typedef {{ kind: 'page' | 'strings', lang: string,
  *   units: { text: string, line: number, key: string | null, paragraph?: boolean,
  *     heading?: number }[],
- *   links?: { text: string, line: number }[] }} Doc
+ *   links?: { text: string, line: number }[], keys?: string[] }} Doc
  */
 
 /**
@@ -262,7 +262,12 @@ async function read(/** @type {string} */ file) {
           : ext === '.po' || ext === '.pot'
             ? [readPo(file)]
             : await readModule(file);
-  return read.map(({ lang, strings }) => ({ kind: 'strings', lang, units: strings }));
+  return read.map((/** @type {import('./apps.js').Strings} */ r) => ({
+    kind: /** @type {const} */ ('strings'),
+    lang: r.lang,
+    units: r.strings,
+    ...(r.keys ? { keys: r.keys } : {}),
+  }));
 }
 
 /**
@@ -444,6 +449,7 @@ export async function check(paths, options = {}) {
         file,
         lang,
         units: doc.units.filter((u) => !(u.key && ignoreKey.some((re) => re.test(u.key ?? '')))),
+        keys: doc.keys?.filter((k) => !ignoreKey.some((re) => re.test(k))),
         issues,
       });
   }
