@@ -122,6 +122,11 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   imports and exports left out; a component's text and its text props (`title`, `caption`)
   read. **Done when:** `test/markdown.test.js` passes and on `../silentpixel-site/content`
   every long sentence is also found on the built page (`out/`).
+* ✅ Copy modules with several languages, as `../battery-passport`'s: an export keyed by language
+  or a function from a language to its copy is one document per language; strings made by
+  functions read with `{x}`; relative TypeScript imports without an extension resolve; paths may
+  be globs. Built 2026-11-20 after v0.1.0. **Done when:** `test/modules.test.js` passes and all 74
+  of Battery Passport's copy files are read (72 in English and Dutch, 2 English-only).
 
 ### Step 6: candidates (researched 2026-11-19; four chosen by the owners on 2026-11-20)
 
@@ -161,7 +166,8 @@ Rules for Dutch text:
   uses wordfreq. **Done when:** the list's licence is read and recorded, and the hints on the site
   are few enough to keep on. Built (2026-11-20) under `--lint` only: wordfreq's data is CC BY-SA
   4.0, so the helper answers and leesbaar bundles none of it. Below Zipf 2.0, with Dutch compounds
-  and word forms counted as known: 67 hints on the site and Nearwell. Decision log 2026-11-20.
+  and word forms counted as known: 67 hints on the site and Nearwell when built, 65 in 23
+  documents when recounted at v0.1.0. Decision log 2026-11-20.
 * ✅ One word for one idea (HAN 18) beyond the glossary: two spellings of the same term in one
   project ("e-mailadres" and "emailadres"). **Done when:** variants that differ by a hyphen,
   a space or a prefix are reported together, with the files they are in. Built (2026-11-20) for

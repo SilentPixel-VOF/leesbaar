@@ -5,14 +5,21 @@
 //
 // A module is imported, not parsed, so it must load on its own. Node strips TypeScript types itself
 // (Node 22.18 and later), but only for files outside node_modules, which is where a project's own
-// dictionaries are.
+// dictionaries are. A relative import without an extension ("./locale"), as a bundler allows, is
+// tried as ".ts", ".mts" and "/index.ts" (a resolve hook, registered once, for TypeScript only).
+//
+// A module may hold several languages, as ../battery-passport's copy modules do: an export keyed
+// by language ({ en: {...}, nl: {...} }), or a function from a language to its copy
+// (homeScreenCopy(locale)), gives one document per language. A string made by a function
+// (greeting: (name) => `Hallo ${name}`) is read with "{x}" for each argument.
 //
 // ICU placeholders are read as one word each and keep their name ("{app} onthoudt" is two words);
 // a plural or select is read through its "other" branch, which is the form most readers see.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { basename } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { langCode } from './text.js';
 
@@ -68,9 +75,22 @@ export function plainIcu(message) {
  */
 const PRINTF = /%(?:#@\w+@|\(\w+\)[sdif]|(?:\d+\$)?(?:ll|l|h|hh|q|z)?[sdiuf@])/g;
 
+/** What a reader sees of a string made by a function: called with "{x}" for each argument. */
+function made(/** @type {Function} */ fn) {
+  try {
+    const value = fn(...Array(fn.length).fill('{x}'));
+    return typeof value === 'string' ? value : null;
+  } catch {
+    return null; // a function that needs a real number or date: not text to read
+  }
+}
+
 function flatten(value, path, out) {
   if (typeof value === 'string') out.push({ key: path.join('.'), value });
-  else if (Array.isArray(value)) value.forEach((v, i) => flatten(v, [...path, String(i)], out));
+  else if (typeof value === 'function') {
+    const text = made(value);
+    if (text !== null) out.push({ key: path.join('.'), value: text, made: true });
+  } else if (Array.isArray(value)) value.forEach((v, i) => flatten(v, [...path, String(i)], out));
   else if (value && typeof value === 'object')
     for (const [k, v] of Object.entries(value)) flatten(v, [...path, k], out);
   return out;
@@ -131,7 +151,11 @@ export function readable(/** @type {string} */ value) {
 export function toStrings(/** @type {string} */ source, /** @type {unknown} */ data) {
   return flatten(data, [], []).flatMap((s) => {
     const text = readable(s.value);
-    return text === null ? [] : [{ key: s.key, text, line: lineOf(source, s.value) }];
+    // A made string is not in the source as a whole: its longest fixed part is.
+    const probe = s.made
+      ? s.value.split('{x}').reduce((a, b) => (b.trim().length > a.trim().length ? b : a), '')
+      : s.value;
+    return text === null ? [] : [{ key: s.key, text, line: lineOf(source, probe) }];
   });
 }
 
@@ -141,14 +165,95 @@ export function readJson(file) {
   return { lang: langFromPath(file), strings: toStrings(source, JSON.parse(source)) };
 }
 
-/** @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[] }>} */
-export async function readModule(file) {
+let hooked = false;
+/** Lets a TypeScript module import "./locale" as a bundler would: ".ts", ".mts", "/index.ts". */
+function resolveTypeScript() {
+  if (hooked) return;
+  hooked = true;
+  registerHooks({
+    resolve(specifier, context, next) {
+      try {
+        return next(specifier, context);
+      } catch (error) {
+        const code = /** @type {{ code?: string }} */ (error).code;
+        const parent = context.parentURL ?? '';
+        if (
+          !/\.m?ts$/.test(parent) ||
+          !/^\.{1,2}\//.test(specifier) ||
+          (code !== 'ERR_MODULE_NOT_FOUND' && code !== 'ERR_UNSUPPORTED_DIR_IMPORT')
+        )
+          throw error;
+        for (const end of ['.ts', '.mts', '/index.ts']) {
+          const url = new URL(specifier + end, parent);
+          if (existsSync(fileURLToPath(url))) return next(url.href, context);
+        }
+        throw error;
+      }
+    },
+  });
+}
+
+const isObject = (/** @type {unknown} */ v) =>
+  v !== null && typeof v === 'object' && !Array.isArray(v);
+/** An object keyed by language codes only: { en: {...}, nl: {...} }. */
+const isLangMap = (/** @type {unknown} */ v) =>
+  isObject(v) &&
+  Object.keys(/** @type {object} */ (v)).length > 0 &&
+  Object.entries(/** @type {object} */ (v)).every(([k, x]) => FOLDER_LANGS.has(k) && isObject(x));
+
+/**
+ * A module's strings, one entry per language it holds. A module of one language reads as before,
+ * its language from its path; one export ("export const nl = {...}") reads as that object, so keys
+ * do not all start with "nl.".
+ * @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[] }[]>}
+ */
+export async function readModule(/** @type {string} */ file) {
   const source = readFileSync(file, 'utf8');
+  if (/\.m?ts$/.test(file)) resolveTypeScript();
   const mod = await import(pathToFileURL(file).href);
   const data = { ...mod };
-  // A module with one export ("export const nl = {...}") reads as that object, so keys do not
-  // all start with "nl.".
+
+  // Languages the module holds: each export keyed by language, then each export that is a
+  // function from a language to an object. A function is asked only for the languages the module
+  // shows, or nl and en, so one that falls back to English is not read as German.
+  /** @type {{ name: string, lang: string, value: object }[]} */
+  const parts = [];
+  for (const [name, value] of Object.entries(data))
+    if (isLangMap(value))
+      for (const [lang, v] of Object.entries(value)) parts.push({ name, lang, value: v });
+  const langs = new Set(['nl', 'en', ...parts.map((p) => p.lang)]);
+  for (const [name, value] of Object.entries(data)) {
+    if (typeof value !== 'function' || value.length !== 1) continue;
+    for (const lang of langs) {
+      let out;
+      try {
+        out = value(lang);
+      } catch {
+        continue;
+      }
+      if (isObject(out)) parts.push({ name, lang, value: out });
+    }
+  }
+  // A module of languages has each language's copy once: the catalogue and the function that
+  // returns its entry are the same object, and one copy given for two languages is a fallback.
+  /** @type {Map<string, { name: string, value: object }[]>} */
+  const byLang = new Map();
+  const seen = new Set();
+  for (const { name, lang, value } of parts) {
+    if (seen.has(value)) continue;
+    seen.add(value);
+    byLang.set(lang, [...(byLang.get(lang) ?? []), { name, value }]);
+  }
+  if (byLang.size > 0)
+    return [...byLang].map(([lang, list]) => ({
+      lang,
+      strings: toStrings(
+        source,
+        list.length === 1 ? list[0].value : Object.fromEntries(list.map((p) => [p.name, p.value])),
+      ),
+    }));
+
   const keys = Object.keys(data);
   const root = keys.length === 1 ? data[keys[0]] : data;
-  return { lang: langFromPath(file), strings: toStrings(source, root) };
+  return [{ lang: langFromPath(file), strings: toStrings(source, root) }];
 }

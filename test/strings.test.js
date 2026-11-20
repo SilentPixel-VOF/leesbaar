@@ -72,7 +72,7 @@ test('a JSON messages file gives every string with its key and line', () => {
 test('a module with one export reads as that object', async () => {
   const file = join(dir, 'en.mjs');
   writeFileSync(file, "export const en = {\n  hero: {\n    lead: 'We build apps.',\n  },\n};\n");
-  const { lang, strings } = await readModule(file);
+  const [{ lang, strings }] = await readModule(file);
   assert.equal(lang, 'en');
   assert.deepEqual(strings, [{ key: 'hero.lead', text: 'We build apps.', line: 3 }]);
 });

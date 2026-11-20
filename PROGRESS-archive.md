@@ -6,6 +6,31 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Copy modules with several languages, for Battery Passport; paths may be globs.**
+  - Battery Passport keeps its copy in 74 TypeScript modules: 52 export a catalogue keyed by
+    language (`{ en: EN, nl: NL }`), the rest only a function from a language to its copy
+    (`homeScreenCopy(locale)`), and values may be functions (`greeting: (name) => ...`). leesbaar
+    read a module as one language, so a catalogue came out as one document with `en.` and `nl.`
+    keys, and the files did not load: they import `./locale` without an extension.
+  - A module now gives one document per language: each export keyed by language codes, and each
+    exported function of one argument asked for `nl`, `en` and the languages those exports
+    show, kept when it returns an object. Not every language: a function that falls back to
+    English with a new object would be read as German too. The same object for two languages, or
+    from both a catalogue and its function, is read once. A function value is called with `{x}`
+    per argument; one that throws or returns no string (it needs a number) is left out, and its
+    line is found by its longest fixed part. A module of one language reads as before.
+  - A relative import without an extension, from a `.ts` or `.mts` file, is tried as `.ts`,
+    `.mts` and `/index.ts`, through Node's own `module.registerHooks` (in Node 22.15 and
+    later; leesbaar already needs 22.18 to strip types). No new dependency. It is registered once,
+    for the process, when the first TypeScript module is read.
+  - A path with `*` names the files it matches (the config's `pattern`: `*` within a folder,
+    `**` across), modules too, and must match one: 71 files cannot be listed one by one in a
+    config or a CI step, where the action turns the shell's globbing off.
+  - Checked: `test/modules.test.js`, each rule broken once and seen red (the dedup, the languages
+    asked, the hook). On Battery Passport all 74 files read, 72 as English and Dutch, 2 as English
+    only (they are); the site's dictionaries give the same findings as before. Node warns once per
+    package without `"type": "module"` (Battery Passport's apps), on stderr only.
+
 - **2026-11-20 · Tangconstructies: a hint under `--lint` over 7 words, from the helper's parse.**
   - Asked for by an owner, the last Dutch step 6 candidate. No new dependency: the helper already
     parses every Dutch sentence with spaCy's small model for the LiNT score, so it now also
@@ -475,3 +500,5 @@ Finished work rolled off the board, oldest first.
 - "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
 - A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
 - Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
+- Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
+- Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).

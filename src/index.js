@@ -5,7 +5,7 @@
 // the word limit, with where it came from (file, line, and for strings the key). The rule checks
 // of rules.js (hard words, glossary, address, error messages) add their findings as `issues`.
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 
 import { pattern } from './config.js';
@@ -118,10 +118,35 @@ const MODULES = new Set(['.ts', '.mts', '.js', '.mjs']);
  * skipping node_modules, 404.html, and files and folders that start with "." or "_" (Next's
  * _next, for one), and for Android's values files (res/values-nl/strings.xml) outside a build folder (whose merged
  * values hold every library's strings). A module (.ts, .js) is read only when named directly,
- * since a build folder is full of script bundles.
+ * since a build folder is full of script bundles. A path with "*" names the files it matches ("*"
+ * within a folder, "**" across folders: apps/**\/*-copy.ts), so modules too, and must match one.
  */
 export function collect(paths) {
   const out = [];
+  /** The files a glob matches, under the folder before its first "*". */
+  const expand = (/** @type {string} */ glob) => {
+    const full = resolve(glob).split(sep).join('/');
+    const re = pattern(full, '/');
+    const base = full.slice(0, full.lastIndexOf('/', full.indexOf('*')));
+    /** @type {string[]} */
+    const found = [];
+    const each = (/** @type {string} */ dir) => {
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir).sort()) {
+        const file = join(dir, name);
+        if (statSync(file).isDirectory()) {
+          if (name !== 'node_modules' && !name.startsWith('.')) each(file);
+        } else if (
+          [...WALKED, ...MODULES, '.xml'].includes(extname(name)) &&
+          re.test(file.split(sep).join('/'))
+        )
+          found.push(file);
+      }
+    };
+    each(base || '/');
+    if (found.length === 0) throw new Error(`leesbaar: ${glob} matches no file`);
+    return found;
+  };
   const walk = (dir) => {
     for (const name of readdirSync(dir).sort()) {
       const file = join(dir, name);
@@ -140,7 +165,8 @@ export function collect(paths) {
     }
   };
   for (const path of paths) {
-    if (statSync(path).isDirectory()) walk(path);
+    if (path.includes('*')) out.push(...expand(path));
+    else if (statSync(path).isDirectory()) walk(path);
     else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path))) out.push(path);
     else
       throw new Error(
@@ -225,17 +251,18 @@ async function read(/** @type {string} */ file) {
       lang,
       units: strings,
     }));
-  const { lang, strings } =
+  // A module may hold several languages (a catalogue keyed by language): one document each.
+  const read =
     ext === '.json'
-      ? readJson(file)
+      ? [readJson(file)]
       : ext === '.arb'
-        ? readArb(file)
+        ? [readArb(file)]
         : ext === '.xml'
-          ? readAndroid(file)
+          ? [readAndroid(file)]
           : ext === '.po' || ext === '.pot'
-            ? readPo(file)
+            ? [readPo(file)]
             : await readModule(file);
-  return [{ kind: 'strings', lang, units: strings }];
+  return read.map(({ lang, strings }) => ({ kind: 'strings', lang, units: strings }));
 }
 
 /**

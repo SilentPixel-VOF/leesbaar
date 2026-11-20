@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Twelve step 6 items built (paragraphs to language files; rare words and tangconstructies under `--lint`); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. v0.1.0 released and in CI on silentpixel-site, Nearwell, unhook and amplify. On `dev` since: copy modules with several languages (Battery Passport) and glob paths. SARIF waits for publishing; not published._
 
 ---
 
@@ -28,8 +28,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
-- Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
@@ -40,11 +38,11 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
 - Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
 - Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
+- v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
+- Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-17 · MIT, by the owners, for adoption: anyone can add it to CI without a legal review. The
-  LiNT helper and Docker image keep their parts' own licences (alletaal-lint EUPL-1.2).
 - 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
   `--github`, never failing `--strict`, since it cannot tell a thing from a woman. On by default for
   Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
@@ -68,6 +66,8 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
   so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
 - 2026-11-20 · Tangconstructies: a hint under `--lint` when a verb group is split by more than 7
   words, from the helper's parse with mistagged pairs filtered (33 to 25 on the site).
+- 2026-11-20 · Copy modules: one document per language from an export keyed by language or a
+  function from a language; made strings read with `{x}`; a Node resolve hook, no dependency.
 
 _None yet._
 

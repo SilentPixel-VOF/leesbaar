@@ -188,7 +188,9 @@ files, and for Android's `res/values*/*.xml` outside a `build` folder. It skips 
 `404.html`, files and folders starting with `.` or `_`, and a `README`, `CHANGELOG` or other
 repository file unless you name it. For an Android app, name `app/src/main/res` rather than the
 whole project, whose build output holds JSON of its own. A `.ts` or `.js` dictionary is read only
-when named, because a build folder is full of script bundles.
+when named, because a build folder is full of script bundles. A path with `*` names every file it
+matches, modules too: `'apps/**/*-copy.ts'` (quoted, so the shell leaves it alone; `*` stays
+within a folder, `**` crosses folders). A glob that matches nothing is an error.
 
 - **Built pages (HTML):** the text in `<main>`, block by block (paragraphs, headings, list items,
   captions, quotes, table cells), without navigation, footer, alt text, scripts, or anything
@@ -202,6 +204,13 @@ when named, because a build folder is full of script bundles.
 - **JSON messages** (next-intl, i18next and similar) **and `.ts` or `.js` dictionaries:** every
   string with its key. ICU placeholders count as one word, and plurals are read through their
   `other` branch.
+- **Copy modules with several languages:** an export keyed by language (`{ en: {...}, nl: {...}
+  }`), or a function from a language to its copy (`homeCopy(locale)`), gives one document per
+  language. The function is asked for `nl`, `en` and any language the module's exports are keyed
+  by. A string made by a function (`` greeting: (name) => `Hallo ${name}` ``) is read with `{x}` for
+  each argument; one that needs a real number or date is left out. A module is imported, so it
+  must load under Node: TypeScript's types are stripped, and a relative import without an
+  extension (`./locale`) is tried as `.ts`, `.mts` and `/index.ts`, as a bundler would.
 - **Flutter `.arb`:** every message, not the `@` metadata. The language is `@@locale`, else the
   end of the name (`app_nl.arb`).
 - **Android `strings.xml`:** each `<string>`, the `other` item of a `<plurals>`, each item of a
@@ -339,7 +348,7 @@ word below Zipf 2.0 in `wordfreq` (about once in ten million words), such as "id
 "keystore" or "onregistreerbaar". Words that start with a capital (names, abbreviations) and
 addresses are left out. A Dutch compound counts as known when its parts are common
 ("klantportaal", "inlogmail"), and so does a form of a common word ("navigeert", "gemailde").
-On SilentPixel's site and Nearwell: 67 hints in 50 documents. `"rareWords": false` keeps the
+On SilentPixel's site and Nearwell: 65 hints in 23 documents. `"rareWords": false` keeps the
 LiNT score without them. They come only from the helper because `wordfreq`'s data is CC BY-SA
 4.0 with attribution (its README names SUBTLEX, OpenSubtitles and Google Books): leesbaar's own
 package stays MIT and holds none of it.
