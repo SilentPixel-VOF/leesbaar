@@ -122,6 +122,11 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   imports and exports left out; a component's text and its text props (`title`, `caption`)
   read. **Done when:** `test/markdown.test.js` passes and on `../silentpixel-site/content`
   every long sentence is also found on the built page (`out/`).
+* ✅ Copy modules with several languages, as `../battery-passport`'s: an export keyed by language
+  or a function from a language to its copy is one document per language; strings made by
+  functions read with `{x}`; relative TypeScript imports without an extension resolve; paths may
+  be globs. Built 2026-11-20 after v0.1.0. **Done when:** `test/modules.test.js` passes and all 74
+  of Battery Passport's copy files are read (72 in English and Dutch, 2 English-only).
 
 ### Step 6: candidates (researched 2026-11-19; four chosen by the owners on 2026-11-20)
 
