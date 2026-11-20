@@ -6,6 +6,24 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · SARIF moved to after publishing; two spellings of one word built instead.**
+  - GitHub's code-scanning API on SilentPixel-VOF/leesbaar (private) answers 403, "Advanced
+    Security must be enabled for this repository to use code scanning". A `--sarif` file would
+    have nowhere to go, and `--github` already gives annotations and a step summary. It is free on
+    public repositories, so it waits for the first publish. The owners agreed.
+  - Two spellings (HAN 18) reads across the whole run, unlike the other rules, and reports once
+    per word: at the first place of its least used spelling, naming each spelling, its count and
+    up to three files.
+  - Measured on the site's build, Nearwell and the old Dutch terms. Hyphen against written
+    together: every group real ("email"/"e-mail", "backup"/"back-up", "knowhow"/"know-how",
+    "e-bike-accu"/"e-bikeaccu’s"). Words apart against one written together: mostly not a word
+    ("met een"/"meteen", "waar de"/"waarde"), so a space counts only beside a hyphenated form.
+    In English that is often grammar ("sign in"/"sign-in", "third party"/"third-party"), so only
+    Dutch, where a compound is never split ("native app"/"native-app"). Prefixes ("e-bike"/"bike",
+    "qr-code"/"code") were different words every time and are left out, amending Planning.md.
+  - Nearwell: "email" 4 times beside "e-mail" 3 times in its Dutch strings. A hint;
+    `"spellings": false` turns it off. No dependency.
+
 - **2026-11-20 · A list in running text: a hint from five items, not four; amends Planning.md.**
   - Items are the short parts (at most five words) between commas, ending in a part with "en" or
     "of" ("and", "or"). A part that opens with a word that starts a clause ("die", "omdat",
@@ -393,3 +411,4 @@ Finished work rolled off the board, oldest first.
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
+- Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).

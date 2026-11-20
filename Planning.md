@@ -157,9 +157,11 @@ Rules for Dutch text:
 * ⬜ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already
   uses wordfreq. **Done when:** the list's licence is read and recorded, and the hints on the site
   are few enough to keep on.
-* ⬜ One word for one idea (HAN 18) beyond the glossary: two spellings of the same term in one
-  project ("e-mailadres" and "mailadres"). **Done when:** variants that differ by a hyphen,
-  a space or a prefix are reported together, with the files they are in.
+* ✅ One word for one idea (HAN 18) beyond the glossary: two spellings of the same term in one
+  project ("e-mailadres" and "emailadres"). **Done when:** variants that differ by a hyphen,
+  a space or a prefix are reported together, with the files they are in. Built (2026-11-20) for
+  a hyphen, and a space in Dutch only; prefixes left out, as on the site they were different words
+  ("e-bike" and "bike"). Decision log 2026-11-20.
 
 Rules for pages:
 
@@ -183,7 +185,8 @@ Translation files:
 Output:
 
 * ⬜ SARIF, so findings show in GitHub code scanning. **Done when:** `--sarif` output passes the
-  SARIF 2.1.0 schema and uploads in a workflow.
+  SARIF 2.1.0 schema and uploads in a workflow. After publishing: code scanning on a private
+  repository needs Advanced Security (403 on leesbaar, 2026-11-20).
 * ✅ A summary table on the run page (`$GITHUB_STEP_SUMMARY`) next to the annotations. Built
   (2026-11-20): under `--github` leesbaar appends the counts per rule and per file there, so the
   action does too.

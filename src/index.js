@@ -22,6 +22,7 @@ import {
   rulesFor,
   sentenceIssues,
 } from './rules.js';
+import { addSpellingIssues, spellingForms } from './spellings.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
 
@@ -241,6 +242,9 @@ export async function check(paths, options = {}) {
   const results = [];
   /** Each Dutch result's sentences with where they came from, for the LiNT helper. */
   const dutch = new Map();
+  /** Every word's spelling in the run, for the hint for one word spelled two ways. */
+  /** @type {import('./spellings.js').Occurrence[]} */
+  const spellings = [];
   /** @type {{ file: string, doc: Doc }[]} */
   const docs = [];
   for (const file of collect(paths)) {
@@ -268,6 +272,7 @@ export async function check(paths, options = {}) {
     const places = [];
     const long = [];
     const issues = [];
+    const shown = relative(cwd, file).split(sep).join('/');
     for (const unit of doc.units) {
       const key = unit.key;
       if (key && ignoreKey.some((re) => re.test(key))) continue;
@@ -287,6 +292,16 @@ export async function check(paths, options = {}) {
           ...abbreviationIssues(sentence, rule, abbrs),
         ])
           issues.push({ ...issue, ...at, text: sentence });
+        if (config.spellings !== false)
+          for (const { form, key } of spellingForms(sentence, lang))
+            spellings.push({
+              lang,
+              form,
+              key,
+              file: shown,
+              place: { ...at, text: sentence },
+              issues,
+            });
       }
       if (unit.paragraph && paragraph) {
         const issue = paragraphIssue(unit.text, paragraph);
@@ -310,7 +325,7 @@ export async function check(paths, options = {}) {
     }
     /** @type {Record<string, any>} */
     const result = {
-      file: relative(cwd, file).split(sep).join('/'),
+      file: shown,
       kind: doc.kind,
       lang,
       formula: formulaName(lang),
@@ -322,6 +337,7 @@ export async function check(paths, options = {}) {
     results.push(result);
     if (lang === 'nl' && places.length > 0) dutch.set(result, places);
   }
+  addSpellingIssues(spellings);
 
   if (options.lint && dutch.size > 0) {
     const entries = [...dutch.entries()];

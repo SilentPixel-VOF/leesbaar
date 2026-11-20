@@ -99,6 +99,12 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   "which") do not make a list. Four items, as the HAN guide has it, flagged 208 sentences on
   SilentPixel's site and terms, mostly short lists that read fine; five flags the long ones.
   `"lists": false` turns it off.
+- **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
+  "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
+  how often it is used and in which files, at the first place of the least used one. Words apart
+  beside one written together ("met een", "meteen") and prefixes ("e-bike", "bike") are left
+  alone, and in English so are words apart beside a hyphenated one ("sign in", "sign-in").
+  `"spellings": false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
@@ -230,6 +236,7 @@ turns a check off.
   "linkText": true,
   "doubleNegatives": true,
   "lists": true,
+  "spellings": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -258,6 +265,7 @@ turns a check off.
 - `linkText`: `false` turns off the vague-link hint.
 - `doubleNegatives`: `false` turns off the Dutch double-negative hint.
 - `lists`: `false` turns off the hint for a list in running text.
+- `spellings`: `false` turns off the hint for one word spelled two ways.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
