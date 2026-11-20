@@ -28,6 +28,13 @@ export * from './text.js';
 /** The default sentence limit: the one Dutch B1 guidance and the online scans use. */
 export const MAX_WORDS = 18;
 
+/**
+ * The default paragraph limit: 100 words, a hint. A sentence limit is the config's choice
+ * ("paragraph": { "sentences": 5 }, Waalwijk's style guide): Dutch written in short sentences
+ * reaches five quickly, and on silentpixel-site it flagged 51 paragraphs where 100 words flagged 11.
+ */
+export const PARAGRAPH = { words: 100 };
+
 const WALKED = new Set(['.html', '.json', '.arb', '.xcstrings', '.po', '.pot', '.md', '.mdx']);
 /** A repository's own Markdown, not a product's text: read only when named directly. */
 const REPO_FILES =
@@ -84,8 +91,29 @@ function isAndroidValues(/** @type {string} */ file) {
 }
 
 /**
+ * A paragraph over the limit in words or sentences (HAN's checklist, item 7: short paragraphs).
+ * A hint: a long paragraph can be the clearest way to make one point. Only paragraphs count: a
+ * list item, a heading, a table cell or a string is never one.
+ * @param {string} text @param {{ words?: number, sentences?: number }} limit
+ */
+export function paragraphIssue(text, limit) {
+  const counts = [];
+  const n = words(text).length;
+  if (limit.words && n > limit.words) counts.push(`${n} words (limit ${limit.words})`);
+  const s = sentences(text).length;
+  if (limit.sentences && s > limit.sentences)
+    counts.push(`${s} sentences (limit ${limit.sentences})`);
+  if (counts.length === 0) return null;
+  return {
+    rule: 'long-paragraph',
+    message: `paragraph of ${counts.join(' and ')}: split it where the point changes`,
+    hint: true,
+  };
+}
+
+/**
  * @typedef {{ kind: 'page' | 'strings', lang: string,
- *   units: { text: string, line: number, key: string | null }[] }} Doc
+ *   units: { text: string, line: number, key: string | null, paragraph?: boolean }[] }} Doc
  */
 
 /**
@@ -155,6 +183,8 @@ export async function check(paths, options = {}) {
   if (paths.length === 0) paths = named.map((n) => n.path);
   if (paths.length === 0)
     throw new Error('leesbaar: name a file or folder, or "paths" in the config');
+  /** @type {{ words?: number, sentences?: number } | null} */
+  const paragraph = config.paragraph === false ? null : { ...PARAGRAPH, ...config.paragraph };
   const ignore = (config.ignore ?? []).map((g) => pattern(g, '/'));
   const ignoreKey = (config.ignoreKeys ?? []).map((g) => pattern(g, '.'));
   /** @type {Map<string, ReturnType<typeof rulesFor>>} */
@@ -204,6 +234,10 @@ export async function check(paths, options = {}) {
         if (count > maxWords) long.push({ sentence, words: count, ...at });
         for (const issue of sentenceIssues(sentence, rule))
           issues.push({ ...issue, ...at, text: sentence });
+      }
+      if (unit.paragraph && paragraph) {
+        const issue = paragraphIssue(unit.text, paragraph);
+        if (issue) issues.push({ ...issue, ...at, text: sentences(unit.text)[0] ?? unit.text });
       }
       if (isErrorKey(unit.key)) {
         const issue = errorIssue(unit.text, rule);

@@ -123,7 +123,7 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   read. **Done when:** `test/markdown.test.js` passes and on `../silentpixel-site/content`
   every long sentence is also found on the built page (`out/`).
 
-### Step 6: candidates (researched 2026-11-19, not yet decided)
+### Step 6: candidates (researched 2026-11-19; four chosen by the owners on 2026-11-20)
 
 From a search of Dutch writing tools (Klinkende Taal, Textmetrics, De Schrijfassistent, Texamen,
 De Schrijftrainers' B1-checker), HAN and Utrecht University's "Checklist begrijpelijke teksten"
@@ -142,9 +142,10 @@ Rules for Dutch text:
 * ⬜ Tangconstructies (HAN 19): words that belong together far apart, from the dependency parse
   the LiNT helper already makes. Only with `--lint`. **Done when:** a split verb group over a set
   distance is flagged in `test/lint.test.js`, and a short sentence is not.
-* ⬜ Long paragraphs (HAN 7; Waalwijk's style guide: five sentences at most): a block over a limit
-  in sentences or words. **Done when:** the limit is configurable and a list item or table cell is
-  never counted as a paragraph.
+* ✅ Long paragraphs (HAN 7; Waalwijk's style guide: five sentences at most): a block over a limit
+  in sentences or words. Built (2026-11-20) as a hint over 100 words, with a sentence limit a
+  project can set (`"paragraph"`); only an HTML `<p>` or Markdown running text counts. Five
+  sentences flagged 51 of the site's paragraphs, 100 words 11.
 * ⬜ A list in running text (HAN 20): a sentence of four or more items joined by commas and "en"
   that could be bullets. **Done when:** cases from our pages are flagged and a sentence with
   commas around a clause is not.

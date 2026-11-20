@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { collect } from '../src/index.js';
+import { check, collect } from '../src/index.js';
 import { plainInline, readMarkdown } from '../src/markdown.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'leesbaar-markdown-'));
@@ -53,10 +53,10 @@ test('blocks with their lines: headings, paragraphs, items, quotes and table cel
   ]);
   assert.deepEqual(readMarkdown(file).blocks, [
     { text: 'A title', line: 1 },
-    { text: 'A paragraph that runs over two lines.', line: 3 },
+    { text: 'A paragraph that runs over two lines.', line: 3, paragraph: true },
     { text: 'First item. More of the first item.', line: 6 },
     { text: 'A done task.', line: 8 },
-    { text: 'A quoted line.', line: 10 },
+    { text: 'A quoted line.', line: 10, paragraph: true },
     { text: 'Settle early', line: 12 },
     { text: 'Can wait', line: 12 },
     { text: 'How records are named', line: 14 },
@@ -87,8 +87,8 @@ test('code, front matter and comments are left out; the front matter gives the l
   const { lang, blocks } = readMarkdown(file);
   assert.equal(lang, 'nl');
   assert.deepEqual(blocks, [
-    { text: 'Een zin.', line: 6 },
-    { text: 'Nog een zin.', line: 16 },
+    { text: 'Een zin.', line: 6, paragraph: true },
+    { text: 'Nog een zin.', line: 16, paragraph: true },
   ]);
 });
 
@@ -119,7 +119,7 @@ test('MDX: exports and imports go; a component gives its text and its text props
     { text: 'Reconnect before it fades', line: 8 },
     { text: 'Home: the planned meetings.', line: 8 },
     { text: 'A test for any feature', line: 14 },
-    { text: 'The text inside the callout.', line: 15 },
+    { text: 'The text inside the callout.', line: 15, paragraph: true },
   ]);
 });
 
@@ -148,4 +148,38 @@ test('a folder named for a language gives it, after the front matter and the nam
   // Not a folder that only looks like a code, and not one too far up.
   assert.equal(readMarkdown(write('site/ui/about.md', ['Hello.'])).lang, '');
   assert.equal(readMarkdown(write('nl/a/b/c/about.md', ['Hello.'])).lang, '');
+});
+
+test('a long paragraph is a hint; a list item, a cell or a heading never is', async () => {
+  const long = Array.from({ length: 12 }, (_, k) => `Sentence ${k} has a few more words in it.`);
+  const text = long.join(' '); // 12 sentences, 108 words
+  const md = write('para/page.md', [text, '', `- ${text}`, '', `| ${text} |`, '', `# ${text}`]);
+  const html = write('para/page.html', [
+    '<main>',
+    `<p>${text}</p>`,
+    `<ul><li>${text}</li></ul>`,
+    `<table><tr><td>${text}</td></tr></table>`,
+    '</main>',
+  ]);
+  const hints = async (/** @type {any} */ config) =>
+    (await check([md, html], { config }))
+      .flatMap((r) => r.issues)
+      .filter((i) => i.rule === 'long-paragraph');
+  const found = await hints({});
+  assert.deepEqual(
+    found.map((i) => [i.line, i.hint, i.message, i.text]),
+    [1, 2].map((line) => [
+      line,
+      true,
+      'paragraph of 108 words (limit 100): split it where the point changes',
+      'Sentence 0 has a few more words in it.',
+    ]),
+  );
+  // A sentence limit when the project sets one, a higher word limit, or none at all.
+  assert.equal(
+    (await hints({ paragraph: { words: 200, sentences: 5 } }))[0].message,
+    'paragraph of 12 sentences (limit 5): split it where the point changes',
+  );
+  assert.deepEqual(await hints({ paragraph: { words: 200 } }), []);
+  assert.deepEqual(await hints({ paragraph: false }), []);
 });

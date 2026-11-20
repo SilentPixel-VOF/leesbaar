@@ -15,11 +15,8 @@ _Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 t
 ## 📋 Backlog
 
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
-- Step 6 candidates (`Planning.md`), not yet decided, each with its "Done when" there:
-- Dutch: naamwoordstijl hint.
-- Dutch: abbreviations with no explanation (HAN 16, WCAG 3.1.4).
+- Step 6 candidates (`Planning.md`) the owners have not chosen, each with its "Done when" there:
 - Dutch: tangconstructies from the LiNT helper's parse, under `--lint` (HAN 19).
-- Long paragraphs, with a configurable limit (HAN 7).
 - A list in running text that could be bullets (HAN 20).
 - Dutch: double negatives.
 - Rare words from a frequency list; read its licence first.
@@ -28,11 +25,14 @@ _Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 t
 - Pages: a long page with no subheadings (HAN 9).
 - Language files that match (keys, placeholders, untranslated, length); owners decide the scope.
 - `--sarif` output for GitHub code scanning.
-- A summary table in `$GITHUB_STEP_SUMMARY`.
 
 ## 🔨 In Progress
 
-_Nothing yet._
+Chosen by the owners on 2026-11-20, in this order:
+
+- Abbreviations with no explanation (HAN 16, WCAG 3.1.4).
+- A summary table in `$GITHUB_STEP_SUMMARY`.
+- Dutch: naamwoordstijl hint.
 
 ## 📌 Standing facts
 
@@ -41,7 +41,6 @@ _Nothing yet._
 ## ✅ Done
 
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
-- Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
@@ -52,11 +51,10 @@ _Nothing yet._
 - Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
 - "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
 - A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
+- Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-16 · Types checked with `tsc` 6.0.3 over the JavaScript (`jsconfig.json`, strict but
-  implicit any allowed), with `@types/node` 24.19.2, before step 2 grows the code. Dev only.
 - 2026-11-16 · Step 2's rules are hints, matched by whole word; an error message passes with a
   command opening a sentence or a rule word anywhere. Starter lists written here, no dependency.
 - 2026-11-16 · Step 3 paused: LiNT-II's code is EUPL, but its score needs SUBTLEX-NL (CC BY-NC-SA)
@@ -80,6 +78,8 @@ _Nothing yet._
   Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
 - 2026-11-19 · The passive voice is an opt-in hint (`"passive": true`): first of the checks the
   research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
+- 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
+  summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
 
 _None yet._
 

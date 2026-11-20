@@ -61,7 +61,11 @@ function split(node) {
   return !ownText && children.length >= 2 ? children.flatMap(split) : [node];
 }
 
-/** @returns {{ lang: string, blocks: { text: string, line: number }[] }} */
+/**
+ * A block is a paragraph when it is a <p> read whole: list items, headings, cells and captions
+ * are not, and neither are the pieces of a split one.
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[] }}
+ */
 export function readHtml(source) {
   const doc = parse(source, { sourceCodeLocationInfo: true });
   const html = find(doc, 'html');
@@ -72,16 +76,18 @@ export function readHtml(source) {
   (function walk(node) {
     if (node.tagName && isHidden(node)) return;
     if (BLOCK.has(node.tagName) && !hasBlockInside(node)) {
-      found.push(...split(node));
+      const parts = split(node);
+      found.push(...parts.map((n) => ({ node: n, paragraph: n === node && node.tagName === 'p' })));
       return;
     }
     for (const child of elements(node)) walk(child);
   })(root);
 
   const blocks = found
-    .map((node) => ({
+    .map(({ node, paragraph }) => ({
       text: textOf(node).replace(/\s+/g, ' ').trim(),
       line: node.sourceCodeLocation?.startLine ?? 0,
+      ...(paragraph ? { paragraph } : {}),
     }))
     .filter((b) => b.text);
   return { lang, blocks };

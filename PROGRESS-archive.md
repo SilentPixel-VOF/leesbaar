@@ -6,6 +6,16 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Step 6: the owners chose four candidates; long paragraphs is a hint over 100 words.**
+  - Chosen, in this order: long paragraphs, unexplained abbreviations, a step summary in the
+    action, and the naamwoordstijl hint. The other candidates stay undecided.
+  - Long paragraphs: measured on silentpixel-site's build (about 1,300 paragraphs), a five-sentence
+    limit (Waalwijk's style guide) flagged 51, nearly all Dutch, where short sentences make five
+    quickly; 100 words flagged 11, all article paragraphs of 106 to 145 words. So the default is
+    100 words and a sentence limit is the project's choice (`"paragraph": { "sentences": 5 }`).
+    A hint, so it never fails `--strict`. Only an HTML `<p>` read whole and Markdown running text
+    count; the readers now mark those blocks `paragraph: true`, and a setext heading is not one.
+
 - **2026-11-19 · Research: what else leesbaar could check (Planning.md, step 6).** Not a decision:
   the candidates wait for the owners. Sources, read on 2026-11-19, some only as search summaries:
   - Dutch tools and what they check: didactieknederlands.nl/2021/10/hoe-werkt-de-tool/ (a
@@ -333,3 +343,4 @@ Finished work rolled off the board, oldest first.
 - Step 3: `--lint`, a Dutch LiNT score via alletaal-lint, unreversed; Docker image (2026-11-16).
 - Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
 - Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
+- Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).

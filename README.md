@@ -58,6 +58,10 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 
 - **Long sentences.** Over 18 words by default, the limit Dutch B1 guidance uses. This is the
   part most worth acting on: split the sentence and keep what it says.
+- **Long paragraphs**, a hint: over 100 words by default, and over a number of sentences if you
+  set one (`"paragraph"` in the config). Only paragraphs count: a list item, a heading, a table
+  cell or an app string never does. On SilentPixel's site it flagged 11 of about 1,300 paragraphs;
+  a five-sentence limit would have flagged 51, mostly Dutch written in short sentences.
 - **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch for English.
 - **Hard words** with a plainer one ("middels": "met", "via"), from a starter list you can extend
   or turn off.
@@ -183,6 +187,7 @@ turns a check off.
 {
   "paths": { "nl": ["messages/nl.json"], "en": ["messages/en.json"] },
   "maxWords": 18,
+  "paragraph": { "words": 100 },
   "fail": false,
   "address": "je",
   "words": { "nl": { "middels": "met", "echter": null } },
@@ -199,6 +204,8 @@ turns a check off.
 
 - `paths`: what to check when the command names nothing. Given per language, it also sets the
   language of a file that does not say. Paths are relative to the config file.
+- `paragraph`: the limits of the long-paragraph hint, `words` (100 by default) and `sentences`
+  (none by default; Waalwijk's style guide says five). `false` turns it off.
 - `fail`: what `--strict` does. Options on the command line win over the config.
 - `address`: `"je"` or `"u"` for all Dutch text.
 - `words`: hard words and a plainer word, added to the starter list in `src/lists.js`; `null`

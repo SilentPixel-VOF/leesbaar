@@ -73,15 +73,16 @@ function frontLang(/** @type {string[]} */ lines) {
  */
 export function readMarkdown(/** @type {string} */ file) {
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-  /** @type {{ text: string, line: number }[]} */
+  /** @type {{ text: string, line: number, paragraph?: boolean }[]} */
   const blocks = [];
   let lang = '';
-  /** @type {{ parts: string[], line: number } | null} */
+  /** @type {{ parts: string[], line: number, paragraph?: boolean } | null} */
   let open = null;
   const close = () => {
     if (open) {
       const text = plainInline(open.parts.join(' '));
-      if (/\p{L}/u.test(text)) blocks.push({ text, line: open.line });
+      const paragraph = open.paragraph ? { paragraph: true } : {};
+      if (/\p{L}/u.test(text)) blocks.push({ text, line: open.line, ...paragraph });
     }
     open = null;
   };
@@ -91,8 +92,9 @@ export function readMarkdown(/** @type {string} */ file) {
     close();
   };
   const add = (/** @type {string} */ text, /** @type {number} */ line) => {
+    // Running text opens a paragraph; a list item's next lines join the item.
     if (open) open.parts.push(text);
-    else open = { parts: [text], line };
+    else open = { parts: [text], line, paragraph: true };
   };
 
   let i = 0;
@@ -158,6 +160,8 @@ export function readMarkdown(/** @type {string} */ file) {
     if (/^\[[^\]]+\]:\s/.test(line)) continue;
     // Thematic break, or the underline of a setext heading.
     if (/^([-*_=])(\s*\1){2,}$/.test(line)) {
+      // Under text, --- or === makes that text a heading, not a paragraph.
+      if (open && /^[-=]/.test(line)) open.paragraph = false;
       close();
       continue;
     }
