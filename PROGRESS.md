@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Six step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text, subheadings). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Seven step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text, subheadings, double negatives). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -25,7 +25,6 @@ _Last updated: 2026-11-20. Six step 6 items built (paragraphs, abbreviations, st
 
 Chosen by the owners on 2026-11-20, in this order:
 
-- Dutch: double negatives.
 - A list in running text that could be bullets (HAN 20).
 - `--sarif` output for GitHub code scanning.
 
@@ -35,7 +34,6 @@ Chosen by the owners on 2026-11-20, in this order:
 
 ## ✅ Done
 
-- MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
 - Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
@@ -47,11 +45,10 @@ Chosen by the owners on 2026-11-20, in this order:
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
+- Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-16 · Owners chose alletaal-lint. Its 1.1.0 inverts the LiNT formula, so plain sentences
-  score as hardest; unreversed, it ranks them right. Owners decide whether leesbaar unreverses it.
 - 2026-11-16 · Unreversed, by the owners. LiNT scores only sentences of 3+ words, per sentence in
   JSON only (too rough for findings). 3,435 sentences in 6.5 s; the image is 1.22 GB.
 - 2026-11-17 · Step 4: a baseline matched by file, key, rule and text, never by line; `--github`
@@ -75,6 +72,8 @@ Chosen by the owners on 2026-11-20, in this order:
   carry its purpose.
 - 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
   longest run between headings over 300 words, a hint (5 of 48 site pages).
+- 2026-11-20 · Double negatives: a hint on by default for Dutch; "niet zonder meer" is an idiom
+  and left out.
 
 _None yet._
 

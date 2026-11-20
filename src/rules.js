@@ -7,6 +7,7 @@
 
 import {
   ADDRESS,
+  DOUBLE_NEGATIVE,
   ERROR_KEY,
   HARD_WORDS,
   KNOWN_ABBREVIATIONS,
@@ -80,6 +81,7 @@ export function rulesFor(lang, config = {}) {
     passive: lang === 'nl' && config.passive === true,
     nominal: lang === 'nl' && config.nominal !== false,
     linkText: config.linkText !== false,
+    doubleNegatives: lang === 'nl' && config.doubleNegatives !== false,
     abbreviations:
       config.abbreviations === false
         ? null
@@ -115,6 +117,7 @@ export function sentenceIssues(sentence, rules) {
   if (rules.pronouns) issues.push(...pronounIssues(sentence));
   if (rules.passive) issues.push(...passiveIssues(sentence));
   if (rules.nominal) issues.push(...nominalIssues(sentence));
+  if (rules.doubleNegatives) issues.push(...doubleNegativeIssues(sentence));
   return issues;
 }
 
@@ -470,6 +473,46 @@ export function nominalIssues(sentence) {
       issues.push({
         rule: 'nominal',
         message: `"${w[i]} ${word} van" is naamwoordstijl: the verb ("${verb}") often reads easier`,
+        hint: true,
+      });
+  }
+  return issues;
+}
+
+const NEGATORS = new Set(DOUBLE_NEGATIVE.negators);
+const NEGATION_BETWEEN = new Set(DOUBLE_NEGATIVE.between);
+
+/** Whether a word in on- negates another word: "onmogelijk" does, "onderzoek" and "onmiddellijk" do not. */
+function negatedWord(/** @type {string} */ word) {
+  if (word.length < 6 || !word.startsWith('on')) return false;
+  if (DOUBLE_NEGATIVE.notPrefixes.some((p) => word.startsWith(p))) return false;
+  return !DOUBLE_NEGATIVE.notNegations.some((n) =>
+    n.endsWith('*') ? word.startsWith(n.slice(0, -1)) : word === n,
+  );
+}
+
+/**
+ * A double negative: "niet onmogelijk", "geen ongewone vraag", "niet zonder reden". The reader
+ * undoes two negations to find what is meant; saying it positively is shorter ("mogelijk", "kan").
+ * In Klinkende Taal's extra package. A hint: sometimes the nuance is meant ("niet onaardig"), and
+ * words in on- are recognised by their shape, with a list of those that negate nothing (lists.js).
+ * On by default for Dutch; "doubleNegatives": false turns it off.
+ * @param {string} sentence @returns {Issue[]}
+ */
+export function doubleNegativeIssues(sentence) {
+  const w = tokens(sentence);
+  const issues = [];
+  for (let i = 0; i + 1 < w.length; i++) {
+    if (!NEGATORS.has(w[i])) continue;
+    let k = i + 1;
+    if (NEGATION_BETWEEN.has(w[k]) && k + 1 < w.length) k++;
+    const word = w[k];
+    // "Niet zonder meer" is "not automatically", one idiom, not two negations.
+    const zonder = word === 'zonder' && w[i] !== 'geen' && w[k + 1] !== 'meer';
+    if (negatedWord(word) || zonder)
+      issues.push({
+        rule: 'double-negative',
+        message: `"${w.slice(i, k + 1).join(' ')}" is a double negative: say it positively`,
         hint: true,
       });
   }

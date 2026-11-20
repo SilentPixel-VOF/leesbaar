@@ -311,3 +311,38 @@ test('naamwoordstijl is a hint, in Dutch only, and a noun for a thing is left al
   assert.deepEqual(found('Het wissen van de gegevens.', rulesFor('nl', { nominal: false })), []);
   assert.deepEqual(sentenceIssues('The deleting of the data.', rulesFor('en')), []);
 });
+
+test('a double negative is a hint in Dutch, and "niet" with a plain word is not', () => {
+  const nl = rulesFor('nl');
+  const found = (/** @type {string} */ s, rules = nl) =>
+    sentenceIssues(s, rules)
+      .filter((i) => i.rule === 'double-negative')
+      .map((i) => i.message.split('"')[1]);
+  // silentpixel-site's pages and terms, 2026-11-20, and Planning.md's examples.
+  assert.deepEqual(found('Een nieuw idee komt er niet ongemerkt bij.'), ['niet ongemerkt']);
+  assert.deepEqual(found('Onzichtbaar betekent niet onontworpen'), ['niet onontworpen']);
+  assert.deepEqual(found('Marnu noteert „geen antwoord”, nooit ongeldig.'), ['nooit ongeldig']);
+  assert.deepEqual(found('Kosten worden niet zonder grondslag doorberekend.'), ['niet zonder']);
+  assert.deepEqual(found('Dat is niet onmogelijk.'), ['niet onmogelijk']);
+  assert.deepEqual(found('Het is geen ongewone vraag.'), ['geen ongewone']);
+  assert.deepEqual(found('Dat is niet helemaal onbelangrijk.'), ['niet helemaal onbelangrijk']);
+  for (const s of [
+    'Dat is niet mogelijk.',
+    'Als iets niet ongedaan kan worden, zeg dat dan.',
+    'Het niet onmiddellijk afdwingen van een recht.',
+    'Daar is geen onderzoeksbudget voor nodig.',
+    'Wij zullen hen nooit ontmoeten.',
+    'Valt dit niet onder de regels?',
+    'Geen zonder meer goede keuze.',
+    'Open-sourcecomponenten worden niet zonder meer eigendom van opdrachtgever.',
+    'Klein is niet hetzelfde als onaf.',
+  ])
+    assert.deepEqual(found(s), [], s);
+  const [issue] = sentenceIssues('Dat is niet onmogelijk.', nl);
+  assert.equal(issue.hint, true);
+  assert.deepEqual(
+    found('Dat is niet onmogelijk.', rulesFor('nl', { doubleNegatives: false })),
+    [],
+  );
+  assert.deepEqual(sentenceIssues('That is not impossible.', rulesFor('en')), []);
+});

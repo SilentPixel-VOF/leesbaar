@@ -89,6 +89,11 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   On SilentPixel's Dutch pages: 7 hints, and 22 in its legal terms, all naamwoordstijl; a few read
   fine as they are ("het sluiten van de overeenkomst"), which is why it is a hint. `"nominal":
   false` turns it off.
+- **Double negatives** in Dutch, a hint: "niet onmogelijk", "geen ongewone vraag", "niet zonder
+  grondslag", where saying it positively is shorter. Words in on- that negate nothing ("niet
+  onmiddellijk", "niet ongedaan", "onderzoek") and the idiom "niet zonder meer" are left alone.
+  On SilentPixel's Dutch pages and legal terms: 5 hints, all double negatives.
+  `"doubleNegatives": false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
@@ -218,6 +223,7 @@ turns a check off.
   "passive": false,
   "nominal": true,
   "linkText": true,
+  "doubleNegatives": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -244,6 +250,7 @@ turns a check off.
   starter list. `false` turns the hint off.
 - `nominal`: `false` turns off the naamwoordstijl hint.
 - `linkText`: `false` turns off the vague-link hint.
+- `doubleNegatives`: `false` turns off the Dutch double-negative hint.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.

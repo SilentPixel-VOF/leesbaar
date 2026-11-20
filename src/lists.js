@@ -678,6 +678,29 @@ export const KNOWN_ABBREVIATIONS = [
   'KVK',
 ];
 
+/** Words for the Dutch double-negative hint (rules.js, `doubleNegativeIssues`). */
+export const DOUBLE_NEGATIVE = {
+  /** A negation that opens the pattern: "niet onmogelijk", "geen onbekende", "nooit ongeldig". */
+  negators: ['niet', 'geen', 'nooit'],
+  /** Words that may stand between: "niet helemaal onbelangrijk", "niet zo ongewoon". */
+  between: ['zo', 'helemaal', 'echt', 'heel', 'erg', 'geheel', 'volledig', 'bepaald'],
+  /** Words in on- that do not negate a word: "niet onmiddellijk", "niet ongedaan maken". */
+  notNegations: [
+    'onmiddellijk*',
+    'ongedaan',
+    'ongeveer',
+    'onlangs',
+    'ongeluk*',
+    'onkosten',
+    'onweer',
+    'onzin',
+    'ons',
+    'onze',
+  ],
+  /** Prefixes that look like on- but are another word: "onderzoek", "ontvangen". */
+  notPrefixes: ['onder', 'ont'],
+};
+
 /** Words for the Dutch naamwoordstijl hint (rules.js, `nominalIssues`). */
 export const NOMINAL = {
   /** Words before "van" that open the pattern: "de uitvoering van", "het terugsturen van". */

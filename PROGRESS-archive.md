@@ -6,6 +6,17 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Dutch double negatives as a hint, on by default.**
+  - "niet", "geen" or "nooit", at most one word such as "helemaal" or "zo" between, then a word in
+    on- that negates another word, or "niet/nooit zonder". Words in on- are recognised by shape;
+    "onder-", "ont-" and a list (onmiddellijk, ongedaan, ongeveer, ...) negate nothing.
+  - "niet zonder meer" ("not automatically") is one idiom, not two negations: it gave 4 of 9
+    first hits in the terms, and is left out.
+  - Measured on the site's Dutch pages, its old legal pages and Nearwell: 5 hints, all double
+    negatives ("niet ongemerkt", "niet onontworpen", "nooit ongeldig", 2x "niet zonder").
+  - A hint, as sometimes the nuance is meant ("niet onaardig"). `"doubleNegatives": false` turns
+    it off. No dependency.
+
 - **2026-11-20 · Subheadings, double negatives, lists as bullets and SARIF chosen; subheadings as a hint.**
   - The owners chose these four next, in this order.
   - Subheadings (HAN 9): measured as the longest run of a page's text between two headings, which
@@ -367,3 +378,4 @@ Finished work rolled off the board, oldest first.
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
+- MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
