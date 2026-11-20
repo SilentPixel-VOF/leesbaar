@@ -6,6 +6,23 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Tangconstructies: a hint under `--lint` over 7 words, from the helper's parse.**
+  - Asked for by an owner, the last Dutch step 6 candidate. No new dependency: the helper already
+    parses every Dutch sentence with spaCy's small model for the LiNT score, so it now also
+    returns each sentence's split verb groups: an auxiliary and the infinitive or participle it
+    belongs with (`aux`, `aux:pass`), and a separable verb and its particle (`compound:prt`), with
+    the words between, punctuation not counted. leesbaar makes a hint of the widest one when the
+    gap is over 7 words; `"splitVerbs": { "words": n }` moves the limit, `false` turns it off.
+  - The small model mistags, so a pair counts only when the tags agree: the verb is an infinitive
+    or past participle (dropped "kan ... merkt", "worden ... houdend"), "hebben" with a
+    te-infinitive is a main verb (dropped "heeft het recht ... te herroepen"), and a particle is on
+    a list of separable particles on a VERB (dropped "werkt ... buiten", "Neem ... weg").
+  - Measured on the site's build and Nearwell's `nl.json`: 33 hints before the filters, 25 after
+    in 10 documents, most in the terms ("zal ... verzorgen", 28 words apart). About 22 are right;
+    the rest are pairs the parse made across a coordination ("moet ... veranderen", "gaat ...
+    op"). None in Nearwell. 7 words, as 8 to 9 is where the site's sentences start to read badly
+    and most hints sit at 8 to 12; no published threshold was found, so it is ours.
+
 - **2026-11-20 · Rare words only under `--lint`, from the helper's wordfreq; nothing bundled.**
   - The owners chose rare words next, and only under `--lint`. wordfreq's code is Apache-2.0, but
     its data is CC BY-SA 4.0 with attribution (SUBTLEX, OpenSubtitles, Google Books, Wikipedia,
@@ -457,3 +474,4 @@ Finished work rolled off the board, oldest first.
 - Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
 - "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
 - A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
+- Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).

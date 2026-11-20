@@ -7,11 +7,23 @@ process.stdin.on('end', () => {
   if (process.argv.includes('--fail')) process.exit(3);
   const { documents, words } = JSON.parse(input);
   const score = (/** @type {string} */ s) => 100 - 5 * s.split(' ').length;
+  // A split verb group: "heb" and a last word "gebeld", with the words between.
+  const splits = (/** @type {string} */ s) => {
+    const w = s.replace(/[.?!]$/, '').split(' ');
+    const at = w.indexOf('heb');
+    return at >= 0 && w.at(-1) === 'gebeld'
+      ? { splits: [['heb', 'gebeld', w.length - at - 2]] }
+      : {};
+  };
   const reply = documents.map((/** @type {any} */ d) => ({
     id: d.id,
     score: d.sentences.length ? score(d.sentences.join(' ')) : null,
     level: 1,
-    sentences: d.sentences.map((/** @type {string} */ s) => ({ score: score(s), level: 1 })),
+    sentences: d.sentences.map((/** @type {string} */ s) => ({
+      score: score(s),
+      level: 1,
+      ...splits(s),
+    })),
   }));
   /** @type {Record<string, Record<string, number>>} */
   const rare = {};

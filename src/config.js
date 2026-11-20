@@ -21,6 +21,7 @@
 //     "spellings": true,
 //     "languageFiles": true,
 //     "rareWords": true,
+//     "splitVerbs": { "words": 7 },
 //     "abbreviations": ["ICP", "WCAG"],
 //     "lint": false,
 //     "ignore": ["out/nl/privacy/**"],
@@ -40,7 +41,8 @@
 // a project's strings across languages. "abbreviations" adds to the abbreviations a reader knows
 // unexplained, or false turns that hint off. "lint" is --lint: a LiNT score for Dutch and rare
 // words in Dutch and English from the Python helper; "rareWords": false keeps the score and drops
-// the rare words. Paths and "ignore" are relative to the config file's folder. An unknown field is an error, so a typo never silently turns a check off.
+// the rare words. "splitVerbs" sets the gap over which a split verb group is a hint under "lint"
+// (7 words), or false turns that hint off. Paths and "ignore" are relative to the config file's folder. An unknown field is an error, so a typo never silently turns a check off.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -66,6 +68,7 @@ import { dirname, resolve } from 'node:path';
  *   spellings?: boolean,
  *   languageFiles?: boolean,
  *   rareWords?: boolean,
+ *   splitVerbs?: false | { words?: number },
  *   abbreviations?: false | string[],
  *   lint?: boolean,
  *   ignore?: string[],
@@ -124,6 +127,13 @@ const FIELDS = {
   spellings: [(v) => typeof v === 'boolean', 'true or false'],
   languageFiles: [(v) => typeof v === 'boolean', 'true or false'],
   rareWords: [(v) => typeof v === 'boolean', 'true or false'],
+  splitVerbs: [
+    (v) =>
+      v === false ||
+      (isObject(v) &&
+        Object.entries(v).every(([k, n]) => k === 'words' && Number.isInteger(n) && n > 0)),
+    'false, or words as a whole number above 0',
+  ],
   abbreviations: [(v) => v === false || isStrings(v), 'false, or a list of abbreviations'],
   lint: [(v) => typeof v === 'boolean', 'true or false'],
   ignore: [isStrings, 'a list of paths or patterns'],

@@ -276,6 +276,8 @@ turns a check off.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).
+- `splitVerbs`: `{ "words": 7 }` is the gap over which `lint` reports a
+  [split verb group](#a-lint-score-for-dutch-optional); `false` turns that hint off.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
@@ -341,6 +343,14 @@ On SilentPixel's site and Nearwell: 67 hints in 50 documents. `"rareWords": fals
 LiNT score without them. They come only from the helper because `wordfreq`'s data is CC BY-SA
 4.0 with attribution (its README names SUBTLEX, OpenSubtitles and Google Books): leesbaar's own
 package stays MIT and holds none of it.
+
+**Split verb groups** (tangconstructies) come from the same parse: a hint when more than 7 words
+stand between a verb and the part that completes it, as in "Wij **bellen** u na ontvangst van uw
+aanvraag binnen drie werkdagen **op**" or "U **kunt** uw gegevens op elk moment via de instellingen
+van uw account **wijzigen**". A verb and its infinitive or participle, and a separable verb and its
+particle, count; pairs the small model tags inconsistently are left out. On SilentPixel's site: 25
+hints, most in the legal terms, about 22 of them right. `"splitVerbs": { "words": 10 }` moves the
+limit, `false` turns it off.
 
 Setting it up, with Python 3.11 to 3.13 (about 330 MB):
 

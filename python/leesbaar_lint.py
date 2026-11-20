@@ -7,7 +7,11 @@ leesbaar (Node) starts this once per run and writes JSON to stdin:
 and reads JSON from stdout:
 
     {"engine": "alletaal-lint 1.1.0, unreversed", "documents": [{"id": "...", "score": 61.2, "level": 2,
-      "sentences": [{"score": 70.1, "level": 1}, ...]}]}
+      "sentences": [{"score": 70.1, "level": 1}, {"score": 40.2, "level": 3,
+      "splits": [["heb", "gebeld", 13]]}, ...]}]}
+
+A sentence's "splits" (only when it has any) are its verb groups split across it, with the words
+between: see splits().
 
 The features are alletaal-lint's (City of Amsterdam, EUPL-1.2): word frequency from wordfreq,
 the longest dependency and the content words per sentence, with the concrete-noun term left out,
@@ -53,6 +57,11 @@ MODEL = "nl_core_news_sm"  # the model alletaal-lint itself loads
 ENGINE = f"alletaal-lint {version('alletaal-lint')}, unreversed"
 RARE = 2.0  # a word below this Zipf frequency is rare
 PART = 3.0  # each part of a Dutch compound must be at least this common
+# The particles of Dutch separable verbs ("opbellen", "terechtkomen", "meedelen").
+PARTICLES = set(
+    "aan af achter bij dicht door heen in kwijt langs los mee mis na neer om onder op open over"
+    " rond samen tegen terecht terug thuis toe uit vast voor voorbij vrij weg".split()
+)
 
 
 def verb(stem):
@@ -119,13 +128,47 @@ def rare(words):
     return out
 
 
+def splits(doc):
+    """The verb groups split across a sentence (tangconstructies, HAN 19): a finite verb and the
+    participle or infinitive it belongs with ("heb ... gebeld", "kunt ... wijzigen", "wordt ...
+    beoordeeld"), and a separable verb and its particle ("bellen ... op"). Each as [first, last,
+    gap], the gap in words between them, punctuation not counted. A verb cluster at the end of a
+    subordinate clause ("heeft geschreven") has a gap of 0 and is left out.
+
+    The small model mistags, so a pair counts only when its tags agree (silentpixel-site,
+    2026-11-20): the verb an auxiliary belongs with is an infinitive or a participle, not a finite
+    verb ("kan ... merkt") or a present participle ("worden ... houdend"); "hebben" with a
+    te-infinitive is a main verb ("heeft het recht ... te herroepen"); and a particle is one of
+    PARTICLES on a verb ("werkt ... buiten" is a preposition)."""
+    out = []
+    for token in doc:
+        head = token.head
+        if token.dep_ in ("aux", "aux:pass") and head.tag_.startswith(("WW|inf", "WW|vd")):
+            to = any(c.dep_ == "mark" and c.lower_ == "te" for c in head.children)
+            if to and token.lemma_ == "hebben":
+                continue
+            first, last = token, head
+        elif (
+            token.dep_ == "compound:prt" and head.pos_ == "VERB" and token.lower_ in PARTICLES
+        ):
+            first, last = head, token
+        else:
+            continue
+        if first.i >= last.i:
+            continue
+        gap = sum(1 for t in doc[first.i + 1 : last.i] if not t.is_punct)
+        if gap > 0:
+            out.append([first.text, last.text, gap])
+    return out
+
+
 def unreversed(score):
     """The LiNT formula's own direction: higher is easier."""
     return round(100 - score, 2)
 
 
 def scored(nlp, texts):
-    """(score, level) for each sentence, in order."""
+    """(score, level, splits) for each sentence, in order."""
     out = []
     for doc in nlp.pipe(texts, batch_size=256):
         # A Sentence without running its constructor, which would parse the text again.
@@ -136,7 +179,7 @@ def scored(nlp, texts):
         sentence.tokens = list(doc)
         sentence.words = [WordStats(token) for token in sentence.tokens]
         score = unreversed(sentence.calculate_lint_score())
-        out.append((score, LintScorer.get_difficulty_level(score)))
+        out.append((score, LintScorer.get_difficulty_level(score), splits(doc)))
     return out
 
 
@@ -153,13 +196,16 @@ def main():
     result = []
     for d in documents:
         own = [next(scores) for _ in d["sentences"]]
-        mean = round(sum(s for s, _ in own) / len(own), 2) if own else None
+        mean = round(sum(s for s, _, _ in own) / len(own), 2) if own else None
         result.append(
             {
                 "id": d["id"],
                 "score": mean,
                 "level": LintScorer.get_difficulty_level(mean) if own else None,
-                "sentences": [{"score": s, "level": lv} for s, lv in own],
+                "sentences": [
+                    {"score": s, "level": lv, **({"splits": sp} if sp else {})}
+                    for s, lv, sp in own
+                ],
             }
         )
     reply = {"engine": ENGINE, "documents": result}

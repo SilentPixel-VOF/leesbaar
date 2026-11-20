@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Eleven step 6 items built (paragraphs to language files, and rare words under `--lint`); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Twelve step 6 items built (paragraphs to language files; rare words and tangconstructies under `--lint`); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -17,12 +17,10 @@ _Last updated: 2026-11-20. Eleven step 6 items built (paragraphs to language fil
 - **After publishing**: `--sarif` for GitHub code scanning. Code scanning needs Advanced Security
   on a private repository (403 on leesbaar, 2026-11-20); it is free on public ones.
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
-- Step 6 candidates (`Planning.md`) the owners have not chosen, each with its "Done when" there:
-- Dutch: tangconstructies from the LiNT helper's parse, under `--lint` (HAN 19).
 
 ## 🔨 In Progress
 
-_Nothing; the owners choose the next step 6 candidate from the Backlog._
+_Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## 📌 Standing facts
 
@@ -30,7 +28,6 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
 
 ## ✅ Done
 
-- Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
@@ -42,6 +39,7 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
 - Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
+- Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
@@ -68,6 +66,8 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
   are errors, the same string (3+ words) and over 1.5 times as long are hints.
 - 2026-11-20 · Rare words only under `--lint`, from the helper: wordfreq's data is CC BY-SA 4.0,
   so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
+- 2026-11-20 · Tangconstructies: a hint under `--lint` when a verb group is split by more than 7
+  words, from the helper's parse with mistagged pairs filtered (33 to 25 on the site).
 
 _None yet._
 

@@ -152,3 +152,65 @@ test(
     assert.deepEqual(Object.keys(rare.rare?.nl ?? {}), ['onversleuteld', 'onregistreerbaar']);
   },
 );
+
+test('under --lint a verb group split over more than 7 words is a hint, and a short one is not', async () => {
+  const file = join(dir, 'split.nl.json');
+  writeFileSync(
+    file,
+    JSON.stringify({
+      far: 'Ik heb gisteren na een lange dag op het werk mijn moeder gebeld.',
+      near: 'Ik heb haar gebeld.',
+      seven: 'Ik heb gisteren na het werk mijn lieve moeder gebeld.',
+    }),
+  );
+  const hints = async (/** @type {object} */ options) =>
+    (await check([file], options))[0].issues
+      .filter((/** @type {any} */ i) => i.rule === 'split-verb')
+      .map((/** @type {any} */ i) => [i.key, i.hint, i.message]);
+  assert.deepEqual(await hints({ lint: true, lintWith: node }), [
+    [
+      'far',
+      true,
+      '"heb" and "gebeld" are 10 words apart: bring them closer, or split the sentence',
+    ],
+  ]);
+  // The limit is the config's; false turns it off; without --lint there is no parse.
+  assert.equal(
+    (await hints({ lint: true, lintWith: node, config: { splitVerbs: { words: 5 } } })).length,
+    2,
+  );
+  assert.deepEqual(await hints({ lint: true, lintWith: node, config: { splitVerbs: false } }), []);
+  assert.deepEqual(await hints({}), []);
+});
+
+test(
+  'the real helper finds split verb groups, and not where the small model mistags',
+  { skip: !ready && 'helper not installed' },
+  async () => {
+    const sentences = [
+      'Ik heb gisteren na een lange dag op het werk met mijn moeder in Amsterdam gebeld.',
+      'Wij bellen u na ontvangst van uw aanvraag binnen drie werkdagen op.',
+      'De aanvraag wordt na ontvangst van alle stukken door de gemeente beoordeeld.',
+      'Hij zei dat hij het rapport gisteren heeft geschreven.',
+      // silentpixel-site, 2026-11-20: pairs the parse made that are not verb groups.
+      'Een leverancier die geen btw rekent, kan zijn prijs met 21% verhogen voordat Marnu het merkt.',
+      'Gegevens in back-ups worden overeenkomstig het gedocumenteerde back-up- en bewaarbeleid verwijderd of overschreven, rekening houdend met wettelijke plichten.',
+      'Het werkt niet voor mensen die kleuren slecht onderscheiden, niet op een fel scherm buiten, niet op een grijze afdruk.',
+      'Bij een overeenkomst op afstand heeft de consument in beginsel het recht de overeenkomst zonder opgave van reden binnen 14 dagen te herroepen.',
+    ];
+    const reply = await lintScores([{ id: 'split', sentences }]);
+    assert.deepEqual(
+      reply.documents[0].sentences.map((s) => s.splits ?? []),
+      [
+        [['heb', 'gebeld', 13]],
+        [['bellen', 'op', 9]],
+        [['wordt', 'beoordeeld', 8]],
+        [],
+        [], // the parse pairs "kan" with "merkt": dropped, not mended
+        [],
+        [],
+        [],
+      ],
+    );
+  },
+);

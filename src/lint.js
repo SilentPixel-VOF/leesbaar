@@ -23,7 +23,7 @@ export function python(env = process.env) {
 }
 
 /**
- * @typedef {{ score: number, level: number }} Score
+ * @typedef {{ score: number, level: number, splits?: [string, string, number][] }} Score
  * @typedef {{ engine: string, documents: { id: string, score: number | null, level: number | null,
  *   sentences: Score[] }[], rare?: Record<string, Record<string, number>> }} LintReply
  */

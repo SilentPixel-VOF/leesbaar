@@ -141,9 +141,12 @@ Rules for Dutch text:
   list (`API`, `EU`) and not spelled out at its first use. Built (2026-11-20) as a hint, once per
   document; `"abbreviations"` extends the list or turns it off. On the site's build, 73 hints, all
   real abbreviations; on Nearwell's strings, 6 (file formats and CRM).
-* ⬜ Tangconstructies (HAN 19): words that belong together far apart, from the dependency parse
+* ✅ Tangconstructies (HAN 19): words that belong together far apart, from the dependency parse
   the LiNT helper already makes. Only with `--lint`. **Done when:** a split verb group over a set
-  distance is flagged in `test/lint.test.js`, and a short sentence is not.
+  distance is flagged in `test/lint.test.js`, and a short sentence is not. Built (2026-11-20) as a
+  hint over 7 words between a verb and its infinitive, participle or particle (`"splitVerbs"`),
+  with pairs the small model mistags left out: 25 on the site, about 22 right. Decision log
+  2026-11-20.
 * ✅ Long paragraphs (HAN 7; Waalwijk's style guide: five sentences at most): a block over a limit
   in sentences or words. Built (2026-11-20) as a hint over 100 words, with a sentence limit a
   project can set (`"paragraph"`); only an HTML `<p>` or Markdown running text counts. Five

@@ -52,6 +52,31 @@ export const PARAGRAPH = { words: 100 };
 export const SUBHEADINGS = { words: 300 };
 
 /**
+ * The default gap in a split verb group (tangconstructie, HAN's checklist, item 19), under --lint:
+ * a hint when more than this many words stand between the verb and the part that completes it.
+ */
+export const SPLIT_VERBS = { words: 7 };
+
+/**
+ * The hint for a sentence's widest split verb group over the limit, if any.
+ * @param {[string, string, number][] | undefined} splits from the helper: first, last, gap
+ * @param {number} limit
+ */
+export function splitVerbIssue(splits, limit) {
+  const widest = (splits ?? []).reduce(
+    (/** @type {[string, string, number] | null} */ w, s) => (!w || s[2] > w[2] ? s : w),
+    null,
+  );
+  if (!widest || widest[2] <= limit) return null;
+  const [first, last, gap] = widest;
+  return {
+    rule: 'split-verb',
+    message: `"${first}" and "${last}" are ${gap} words apart: bring them closer, or split the sentence`,
+    hint: true,
+  };
+}
+
+/**
  * The longest run of a page's text without a heading between, when it is over the limit: one hint
  * per page, where the run starts. Headings do not count as words. A page whose only heading is
  * its title is one run.
@@ -270,6 +295,7 @@ export async function check(paths, options = {}) {
   const paragraph = config.paragraph === false ? null : { ...PARAGRAPH, ...config.paragraph };
   const subheadings =
     config.subheadings === false ? null : { ...SUBHEADINGS, ...config.subheadings };
+  const splitVerbs = config.splitVerbs === false ? null : { ...SPLIT_VERBS, ...config.splitVerbs };
   const ignore = (config.ignore ?? []).map((g) => pattern(g, '/'));
   const ignoreKey = (config.ignoreKeys ?? []).map((g) => pattern(g, '.'));
   /** @type {Map<string, ReturnType<typeof rulesFor>>} */
@@ -425,6 +451,13 @@ export async function check(paths, options = {}) {
         }
       entries.forEach(([result, ps], i) => {
         const scored = reply.documents[i];
+        // A split verb group is a hint where it is: the parse that finds it is the helper's.
+        if (splitVerbs)
+          scored.sentences.forEach(({ splits }, k) => {
+            const issue = splitVerbIssue(splits, splitVerbs.words);
+            const { sentence, line, key } = ps[k];
+            if (issue) result.issues.push({ ...issue, line, key, text: sentence });
+          });
         // Per sentence only in the JSON: the approximation's sentence scores are rough (the small
         // model mistags, every list counts as one dense clause), so no finding is made of them.
         result.lint = {
