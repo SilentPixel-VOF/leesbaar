@@ -10,7 +10,9 @@
   "exports": "./src/index.js",
   "files": [
     "bin",
-    "src"
+    "src",
+    "python/leesbaar_lint.py",
+    "python/requirements.txt"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
