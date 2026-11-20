@@ -6,6 +6,16 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · A key set to `null` is there, not missing.**
+  - Battery Passport's English `inABrowser.languageNote` is `null` on purpose: the note says the
+    screens are in English, which an English reader needs no telling. The Dutch has the text, so
+    v0.2.1 reported the key as missing in English, its last missing-key finding.
+  - A `null` value is a key written down with nothing to show in that language, as `''` is; a
+    key absent from the file is the defect the rule is for. So `null` counts as present, in JSON
+    files and copy modules alike. Numbers and booleans are not strings and stay out.
+  - Checked: a test with `{ note: null }` against Dutch text, seen red with the rule removed;
+    Battery Passport's run drops that one finding (761 to 760).
+
 - **2026-11-20 · Copy modules with several languages, for Battery Passport; paths may be globs.**
   - Battery Passport keeps its copy in 74 TypeScript modules: 52 export a catalogue keyed by
     language (`{ en: EN, nl: NL }`), the rest only a function from a language to its copy

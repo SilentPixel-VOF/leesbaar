@@ -109,8 +109,8 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   (`messages/en.json` and `messages/nl.json`, `locales/nl/`, `res/values-nl/`, one `.xcstrings`)
   are compared with English, or with the first language when there is none. A key in one and not
   the other, and placeholders that differ (`{name}` in one, not the other), are errors: the app
-  would show a key or a broken string. A key whose value has no words (`""`, `"{count}"`) is
-  still there. A string the same in both (three words or more, so
+  would show a key or a broken string. A key whose value has no words (`""`, `"{count}"`) or is
+  `null` is still there. A string the same in both (three words or more, so
   "Feedback" passes) and a translation over 1.5 times as long are hints. On Nearwell: none of
   the errors, 5 long Dutch strings. `"languageFiles": false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
