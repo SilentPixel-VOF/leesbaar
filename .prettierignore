@@ -1,0 +1,6 @@
+# Prettier owns this project's own source. The scripts in scripts/ are copies of
+# SilentPixel-VOF/project-template's and stay byte for byte as the template has them, so a fix made
+# there can be carried here by hand (../handbook/new-project.md).
+node_modules/
+pnpm-lock.yaml
+scripts/

@@ -26,3 +26,7 @@ Thumbs.db
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .mcp.json
+
+# The optional Python helper's environment (python/README in README.md)
+.venv/
+__pycache__/

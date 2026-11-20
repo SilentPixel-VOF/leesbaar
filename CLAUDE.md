@@ -5,10 +5,18 @@ the order in which the rest gets built.
 
 ## What this is
 
-PROJECT_NAME: <what it is and who it is for, in two sentences.>
+leesbaar: a command line tool that reports text that is hard to read in a built website or an
+app's string files, in Dutch and English, on the developer's own machine or in CI. It is for teams
+like ours: small studios shipping web and app products in both languages.
 
-Planned stack (`Planning.md`): <stack>. **Not scaffolded yet**: the first code commit is on the
-board.
+Stack (`Planning.md`): Node 22 or later, plain ES modules, `parse5` for HTML, `node:test`,
+Prettier. Step 1 of the sketch is built: readers for HTML, JSON messages and dictionary modules,
+sentence length, Flesch-Douma and Flesch. **Not published**: the package is `private` until the
+board says otherwise.
+
+**It reads files and writes to the terminal, nothing else.** No network, no telemetry, no service.
+That is why it needs no privacy statement, and a change that would add any of these is a decision
+with a reason on the board first.
 
 ## Where things are recorded
 
@@ -59,7 +67,16 @@ done:
 - A test you have never seen fail proves nothing: break what it guards, watch it go red, restore.
 - Say what was run and what was not. A step that could not be checked is named, not skipped.
 
-<The commands and screens that prove this project works go here once it has them.>
+For this project:
+
+- `pnpm check` (Prettier, `tsc` over the JavaScript, and `node --test`), and the three template checks above.
+- Run the real thing on real text: `node bin/leesbaar.js ../silentpixel-site/out` after that site's
+  `pnpm build`, and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. A change to the Dutch
+  helper also runs with `--lint` (the `.venv` set up as the README says), and in the image when the
+  `Dockerfile` or `python/requirements.txt` changed. On the site's build it
+  must agree with `pnpm check:reading` there (the same long sentences; scores can differ by a point
+  where that script, in a browser, counts aria-hidden separators).
+- A reading change is checked against the text it was made for, and the case goes into a test.
 
 ## Dependencies
 

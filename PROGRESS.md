@@ -1,4 +1,4 @@
-# PROJECT_NAME: Project Board
+# leesbaar: Project Board
 
 > Kanban-style progress board. Claude reads this at the start of each session and updates it as
 > work is completed. The spec lives in `Planning.md` (source of truth for scope and rules); where
@@ -8,27 +8,66 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: <date>. <Where the project stands, in one line.>_
+_Last updated: 2026-11-20. Twelve step 6 items built (paragraphs to language files; rare words and tangconstructies under `--lint`); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
 ## 📋 Backlog
 
-_Nothing yet._
+- **After publishing**: `--sarif` for GitHub code scanning. Code scanning needs Advanced Security
+  on a private repository (403 on leesbaar, 2026-11-20); it is free on public ones.
+- **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
 
 ## 🔨 In Progress
 
-_Nothing yet._
+_Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## 📌 Standing facts
 
-_None yet._
+- `leesbaar` was free on npm and on GitHub on 2026-11-16. Nothing reserves it until a first publish.
 
 ## ✅ Done
 
-_Nothing yet._
+- Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
+- Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
+- Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
+- Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
+- Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
+- Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
+- A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
+- One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
+- Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
+- A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
+- Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
+- Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
+
+- 2026-11-17 · MIT, by the owners, for adoption: anyone can add it to CI without a legal review. The
+  LiNT helper and Docker image keep their parts' own licences (alletaal-lint EUPL-1.2).
+- 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
+  `--github`, never failing `--strict`, since it cannot tell a thing from a woman. On by default for
+  Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
+- 2026-11-19 · The passive voice is an opt-in hint (`"passive": true`): first of the checks the
+  research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
+- 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
+  summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
+- 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
+  carry its purpose.
+- 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
+  longest run between headings over 300 words, a hint (5 of 48 site pages).
+- 2026-11-20 · Double negatives: a hint on by default for Dutch; "niet zonder meer" is an idiom
+  and left out.
+- 2026-11-20 · A list in running text is a hint from five items, not four as the spec had it:
+  four flagged 208 sentences, mostly short lists that read fine.
+- 2026-11-20 · SARIF waits for publishing (code scanning is 403 on a private repo). Two spellings:
+  a hyphen, and a space in Dutch only; prefixes left out (different words on the site).
+- 2026-11-20 · Language files that match, by the owners: a missing key and different placeholders
+  are errors, the same string (3+ words) and over 1.5 times as long are hints.
+- 2026-11-20 · Rare words only under `--lint`, from the helper: wordfreq's data is CC BY-SA 4.0,
+  so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
+- 2026-11-20 · Tangconstructies: a hint under `--lint` when a verb group is split by more than 7
+  words, from the helper's parse with mistagged pairs filtered (33 to 25 on the site).
 
 _None yet._
 
