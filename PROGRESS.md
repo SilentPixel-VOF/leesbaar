@@ -17,6 +17,8 @@ _Last updated: 2026-11-20. v0.2.2 in CI on silentpixel-site, Nearwell, unhook, a
 - **After publishing**: `--sarif` for GitHub code scanning. Code scanning needs Advanced Security
   on a private repository (403 on leesbaar, 2026-11-20); it is free on public ones.
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
+  Provenance needs a public `repository` (npm docs, 2026-11-20), so the repository goes public
+  first; trusted publishing (OIDC) needs no token. `leesbaar` still free on npm on 2026-11-20.
 
 ## 🔨 In Progress
 
