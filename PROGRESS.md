@@ -39,13 +39,10 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
-- A key with no words to read is not a missing key: 7 of Battery Passport's 8 gone, 96 tests (2026-11-20).
+- A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
-  `--github`, never failing `--strict`, since it cannot tell a thing from a woman. On by default for
-  Dutch, `"pronouns": false` turns it off. No dependency: word lists and clause rules.
 - 2026-11-19 · The passive voice is an opt-in hint (`"passive": true`): first of the checks the
   research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
 - 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
@@ -66,6 +63,8 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
   so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
 - 2026-11-20 · Tangconstructies: a hint under `--lint` when a verb group is split by more than 7
   words, from the helper's parse with mistagged pairs filtered (33 to 25 on the site).
+- 2026-11-20 · A key set to `null` is present, as `''` is: written down with nothing to show in
+  that language on purpose (Battery Passport's English `languageNote`).
 - 2026-11-20 · Copy modules: one document per language from an export keyed by language or a
   function from a language; made strings read with `{x}`; a Node resolve hook, no dependency.
 

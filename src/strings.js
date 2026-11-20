@@ -90,6 +90,9 @@ function flatten(value, path, out) {
   else if (typeof value === 'function') {
     // Its key is there even when no text can be made, so the other language's is not "missing".
     out.push({ key: path.join('.'), value: made(value), made: true });
+  } else if (value === null && path.length) {
+    // null is a key written down with nothing to show in this language, on purpose: not missing.
+    out.push({ key: path.join('.'), value: null });
   } else if (Array.isArray(value)) value.forEach((v, i) => flatten(v, [...path, String(i)], out));
   else if (value && typeof value === 'object')
     for (const [k, v] of Object.entries(value)) flatten(v, [...path, k], out);

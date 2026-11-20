@@ -106,6 +106,11 @@ test('a key with no words to read in one language is still there: not a missing 
     ].join('\n'),
   );
   assert.deepEqual(await found([both]), []);
+  // null is a key with nothing to show in that language, on purpose (Battery Passport's English
+  // languageNote: its screens are in English already).
+  const none = write('e/en.json', { note: null, save: 'Save' });
+  const note = write('e/nl.json', { note: 'Deze schermen zijn in het Engels.', save: 'Opslaan' });
+  assert.deepEqual(await found([none, note]), []);
   // A key really missing is still found.
   const gone = write('d/en.json', { count: '{count}', save: 'Save' });
   const short = write('d/nl.json', { save: 'Opslaan' });
