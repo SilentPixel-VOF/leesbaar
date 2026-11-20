@@ -6,6 +6,16 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Vague link text: chosen next by the owners, built as a hint.**
+  - WCAG 2.4.4 (level A) passes a link whose purpose follows from its sentence or paragraph, so
+    "Lees meer" after an article summary can be fine; leesbaar does not read that context. So it is
+    a hint and never fails `--strict`. "linkText": false turns it off.
+  - The text judged is the link's accessible name: aria-label, else its text with
+    screen-reader-only text and image alt (aria-hidden text left out), else title. A link named by
+    aria-labelledby is not judged. Arrows and punctuation are ignored ("Read more →").
+  - Measured: none on silentpixel-site's build or content, none in Nearwell's strings (which hold
+    no links); the readers were checked on the site's real pages (28 and 13 links, all named).
+
 - **2026-11-20 · Step 6: the owners chose four candidates; long paragraphs is a hint over 100 words.**
   - Chosen, in this order: long paragraphs, unexplained abbreviations, a step summary in the
     action, and the naamwoordstijl hint. The other candidates stay undecided.
@@ -347,3 +357,4 @@ Finished work rolled off the board, oldest first.
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
+- silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).

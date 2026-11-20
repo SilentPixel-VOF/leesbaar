@@ -162,9 +162,11 @@ Rules for Dutch text:
 
 Rules for pages:
 
-* ⬜ Vague link text (WCAG 2.4.4, level A): "klik hier", "lees meer", "meer info", "here", "read
-  more" as a link's whole text. axe-core flags English phrases only. **Done when:** the HTML reader
-  keeps links, and these are flagged in Dutch and English.
+* ✅ Vague link text (WCAG 2.4.4, level A): "klik hier", "lees meer", "meer info", "here", "read
+  more" as a link's whole text. axe-core flags English phrases only. Built (2026-11-20) as a hint,
+  since 2.4.4 lets the sentence around a link carry its purpose: the HTML and Markdown readers keep
+  links with their accessible name, and a Dutch and English list is matched whole. None on
+  silentpixel-site or Nearwell; the cases are in `test/links.test.js`.
 * ⬜ A long page with no subheadings (HAN 9). **Done when:** a page over a set number of words
   without an `h2` or `h3` is reported once.
 

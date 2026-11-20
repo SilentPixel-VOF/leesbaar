@@ -69,7 +69,9 @@ function frontLang(/** @type {string[]} */ lines) {
 /**
  * Reads a Markdown or MDX file. The language is the front matter's lang, else the name
  * (about.nl.md), else a folder named for it (content/nl/).
- * @returns {{ lang: string, blocks: { text: string, line: number }[] }}
+ * Links come apart, with their text, for the link-text check.
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[],
+ *   links: { text: string, line: number }[] }}
  */
 export function readMarkdown(/** @type {string} */ file) {
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
@@ -78,11 +80,19 @@ export function readMarkdown(/** @type {string} */ file) {
   let lang = '';
   /** @type {{ parts: string[], line: number, paragraph?: boolean } | null} */
   let open = null;
+  /** @type {{ text: string, line: number }[]} */
+  const links = [];
   const close = () => {
     if (open) {
-      const text = plainInline(open.parts.join(' '));
+      const raw = open.parts.join(' ');
+      const text = plainInline(raw);
       const paragraph = open.paragraph ? { paragraph: true } : {};
       if (/\p{L}/u.test(text)) blocks.push({ text, line: open.line, ...paragraph });
+      // Links, [text](url) and [text][ref], not images: the line is the block's.
+      for (const m of raw.matchAll(/(?<!!)\[((?:[^\][]|\[[^\]]*\])*)\](?:\([^)]*\)|\[[^\]]*\])/g)) {
+        const name = plainInline(m[1]);
+        if (name) links.push({ text: name, line: open.line });
+      }
     }
     open = null;
   };
@@ -189,5 +199,5 @@ export function readMarkdown(/** @type {string} */ file) {
     } else add(line, at);
   }
   close();
-  return { lang: langCode(lang) || langFromPath(file), blocks };
+  return { lang: langCode(lang) || langFromPath(file), blocks, links };
 }

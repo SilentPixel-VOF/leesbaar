@@ -14,7 +14,14 @@ import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
 import { readHtml } from './html.js';
 import { readMarkdown } from './markdown.js';
 import { lintScores } from './lint.js';
-import { abbreviationIssues, errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
+import {
+  abbreviationIssues,
+  errorIssue,
+  isErrorKey,
+  linkIssue,
+  rulesFor,
+  sentenceIssues,
+} from './rules.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
 
@@ -113,7 +120,8 @@ export function paragraphIssue(text, limit) {
 
 /**
  * @typedef {{ kind: 'page' | 'strings', lang: string,
- *   units: { text: string, line: number, key: string | null, paragraph?: boolean }[] }} Doc
+ *   units: { text: string, line: number, key: string | null, paragraph?: boolean }[],
+ *   links?: { text: string, line: number }[] }} Doc
  */
 
 /**
@@ -124,9 +132,9 @@ export function paragraphIssue(text, limit) {
 async function read(/** @type {string} */ file) {
   const ext = extname(file);
   if (ext === '.html' || ext === '.md' || ext === '.mdx') {
-    const { lang, blocks } =
+    const { lang, blocks, links } =
       ext === '.html' ? readHtml(readFileSync(file, 'utf8')) : readMarkdown(file);
-    return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })) }];
+    return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })), links }];
   }
   if (ext === '.xcstrings')
     return readXcstrings(file).map(({ lang, strings }) => ({
@@ -248,6 +256,10 @@ export async function check(paths, options = {}) {
         const issue = errorIssue(unit.text, rule);
         if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
+    }
+    for (const link of doc.links ?? []) {
+      const issue = linkIssue(link.text, rule);
+      if (issue) issues.push({ ...issue, line: link.line, key: null, text: link.text });
     }
     /** @type {Record<string, any>} */
     const result = {

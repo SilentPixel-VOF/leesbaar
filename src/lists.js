@@ -722,3 +722,40 @@ export const NOMINAL = {
   /** Nouns in -en after "het" that are no verb: "het leven van", "het gegeven van". */
   hetNouns: ['gegeven', 'wezen', 'gebeuren'],
 };
+
+/**
+ * Link texts that say nothing about where a link goes (WCAG 2.4.4), in Dutch and English, as a
+ * link's whole text. Both lists apply to every page: a Dutch page may say "Read more".
+ */
+export const VAGUE_LINKS = [
+  'hier',
+  'klik',
+  'klik hier',
+  'klik dan hier',
+  'deze link',
+  'link',
+  'lees meer',
+  'lees verder',
+  'verder lezen',
+  'meer',
+  'meer info',
+  'meer informatie',
+  'meer lezen',
+  'bekijk',
+  'bekijk meer',
+  'ga verder',
+  'details',
+  'info',
+  'here',
+  'click',
+  'click here',
+  'this link',
+  'read more',
+  'more',
+  'more info',
+  'more information',
+  'learn more',
+  'continue reading',
+  'see more',
+  'view more',
+];

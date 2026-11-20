@@ -12,6 +12,7 @@ import {
   KNOWN_ABBREVIATIONS,
   NEXT_STEP,
   NOMINAL,
+  VAGUE_LINKS,
   PASSIVE,
   PRONOUN,
 } from './lists.js';
@@ -78,6 +79,7 @@ export function rulesFor(lang, config = {}) {
     pronouns: lang === 'nl' && config.pronouns !== false,
     passive: lang === 'nl' && config.passive === true,
     nominal: lang === 'nl' && config.nominal !== false,
+    linkText: config.linkText !== false,
     abbreviations:
       config.abbreviations === false
         ? null
@@ -472,4 +474,29 @@ export function nominalIssues(sentence) {
       });
   }
   return issues;
+}
+
+const VAGUE = new Set(VAGUE_LINKS);
+
+/**
+ * A link whose whole text says nothing about where it goes ("Lees meer", "klik hier", "Read
+ * more"), WCAG 2.4.4. Someone moving from link to link with a screen reader hears only that text.
+ * A hint, not an error: 2.4.4 lets the sentence around a link say where it goes, which this does
+ * not read. The text is the link's accessible name, so "Lees meer" with an aria-label or hidden
+ * text naming the article passes. Arrows and punctuation around it do not count ("Read more →").
+ * @param {string} text @param {Rules} rules @returns {Issue | null}
+ */
+export function linkIssue(text, rules) {
+  if (!rules.linkText) return null;
+  const plain = text
+    .toLowerCase()
+    .replace(/[^\p{L}\d\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!VAGUE.has(plain)) return null;
+  return {
+    rule: 'link-text',
+    message: `link text "${text}" does not say where it goes: name the page or the action`,
+    hint: true,
+  };
 }

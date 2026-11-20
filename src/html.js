@@ -64,7 +64,10 @@ function split(node) {
 /**
  * A block is a paragraph when it is a <p> read whole: list items, headings, cells and captions
  * are not, and neither are the pieces of a split one.
- * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[] }}
+ * Links are kept apart, each with its accessible name, for the link-text check: in <main> (or
+ * <body>), like the blocks.
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[],
+ *   links: { text: string, line: number }[] }}
  */
 export function readHtml(source) {
   const doc = parse(source, { sourceCodeLocationInfo: true });
@@ -90,5 +93,38 @@ export function readHtml(source) {
       ...(paragraph ? { paragraph } : {}),
     }))
     .filter((b) => b.text);
-  return { lang, blocks };
+
+  /** @type {{ text: string, line: number }[]} */
+  const links = [];
+  (function walk(node) {
+    if (node.tagName && isHidden(node)) return;
+    if (node.tagName === 'a' && attr(node, 'href') != null) {
+      // aria-labelledby names it from elsewhere on the page: not read here, so not judged.
+      if (attr(node, 'aria-labelledby') == null) {
+        const text = linkName(node);
+        if (text) links.push({ text, line: node.sourceCodeLocation?.startLine ?? 0 });
+      }
+      return;
+    }
+    for (const child of elements(node)) walk(child);
+  })(root);
+  return { lang, blocks, links };
+}
+
+/**
+ * A link's accessible name, as a screen reader says it: aria-label, else its text (screen-reader
+ * only text included, aria-hidden text not) with an image's alt, else its title.
+ */
+function linkName(/** @type {any} */ node) {
+  const label = attr(node, 'aria-label');
+  if (label?.trim()) return label.replace(/\s+/g, ' ').trim();
+  /** @returns {string} */
+  const name = (/** @type {any} */ n) => {
+    if (n.nodeName === '#text') return n.value;
+    if (n.tagName && isHidden(n)) return '';
+    if (n.tagName === 'img') return ` ${attr(n, 'alt') ?? ''} `;
+    return (n.childNodes ?? []).map(name).join('');
+  };
+  const text = name(node).replace(/\s+/g, ' ').trim();
+  return text || (attr(node, 'title') ?? '').replace(/\s+/g, ' ').trim();
 }

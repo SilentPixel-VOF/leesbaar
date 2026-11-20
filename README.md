@@ -75,6 +75,11 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **Error messages** that state a problem without saying what to do ("Ongeldig e-mailadres.").
 - **"Ze" or "haar" for a thing**, a hint for Dutch text translated from English
   ([below](#ze-or-haar-for-a-thing)).
+- **Vague link text** on pages, a hint (WCAG 2.4.4): a link whose whole text is "Lees meer",
+  "klik hier", "Read more" or the like, in Dutch or English. Someone moving from link to link
+  with a screen reader hears only that. The text is the link's accessible name, so an
+  `aria-label` or screen-reader-only text that names the page passes. `"linkText": false` turns
+  it off.
 - **Naamwoordstijl** in Dutch, a hint: a verb made into a noun and tied on with "van" ("het
   bijwerken van bibliotheken", "de uitvoering van de overeenkomst"), where the verb reads easier.
   Nouns for things ("de woning van", "de privacyverklaring van") are on a list and left alone.
@@ -208,6 +213,7 @@ turns a check off.
   "pronouns": true,
   "passive": false,
   "nominal": true,
+  "linkText": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -231,6 +237,7 @@ turns a check off.
 - `abbreviations`: abbreviations your readers know without an explanation, added to the
   starter list. `false` turns the hint off.
 - `nominal`: `false` turns off the naamwoordstijl hint.
+- `linkText`: `false` turns off the vague-link hint.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.

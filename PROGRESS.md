@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Four step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Five step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -21,7 +21,6 @@ _Last updated: 2026-11-20. Four step 6 items built (paragraphs, abbreviations, s
 - Dutch: double negatives.
 - Rare words from a frequency list; read its licence first.
 - Two spellings of one term in a project (HAN 18).
-- Pages: vague link text in Dutch and English (WCAG 2.4.4).
 - Pages: a long page with no subheadings (HAN 9).
 - Language files that match (keys, placeholders, untranslated, length); owners decide the scope.
 - `--sarif` output for GitHub code scanning.
@@ -36,7 +35,6 @@ _Nothing yet._
 
 ## ✅ Done
 
-- silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
@@ -48,11 +46,10 @@ _Nothing yet._
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
+- Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-16 · Step 2's rules are hints, matched by whole word; an error message passes with a
-  command opening a sentence or a rule word anywhere. Starter lists written here, no dependency.
 - 2026-11-16 · Step 3 paused: LiNT-II's code is EUPL, but its score needs SUBTLEX-NL (CC BY-NC-SA)
   and an RBN-based noun list, neither usable commercially. The owners choose a way on.
 - 2026-11-16 · Owners chose alletaal-lint. Its 1.1.0 inverts the LiNT formula, so plain sentences
@@ -76,6 +73,8 @@ _Nothing yet._
   research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
 - 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
   summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
+- 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
+  carry its purpose.
 
 _None yet._
 
