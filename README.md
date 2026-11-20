@@ -339,7 +339,7 @@ word below Zipf 2.0 in `wordfreq` (about once in ten million words), such as "id
 "keystore" or "onregistreerbaar". Words that start with a capital (names, abbreviations) and
 addresses are left out. A Dutch compound counts as known when its parts are common
 ("klantportaal", "inlogmail"), and so does a form of a common word ("navigeert", "gemailde").
-On SilentPixel's site and Nearwell: 67 hints in 50 documents. `"rareWords": false` keeps the
+On SilentPixel's site and Nearwell: 65 hints in 23 documents. `"rareWords": false` keeps the
 LiNT score without them. They come only from the helper because `wordfreq`'s data is CC BY-SA
 4.0 with attribution (its README names SUBTLEX, OpenSubtitles and Google Books): leesbaar's own
 package stays MIT and holds none of it.

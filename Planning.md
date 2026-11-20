@@ -161,7 +161,8 @@ Rules for Dutch text:
   uses wordfreq. **Done when:** the list's licence is read and recorded, and the hints on the site
   are few enough to keep on. Built (2026-11-20) under `--lint` only: wordfreq's data is CC BY-SA
   4.0, so the helper answers and leesbaar bundles none of it. Below Zipf 2.0, with Dutch compounds
-  and word forms counted as known: 67 hints on the site and Nearwell. Decision log 2026-11-20.
+  and word forms counted as known: 67 hints on the site and Nearwell when built, 65 in 23
+  documents when recounted at v0.1.0. Decision log 2026-11-20.
 * ✅ One word for one idea (HAN 18) beyond the glossary: two spellings of the same term in one
   project ("e-mailadres" and "emailadres"). **Done when:** variants that differ by a hyphen,
   a space or a prefix are reported together, with the files they are in. Built (2026-11-20) for
