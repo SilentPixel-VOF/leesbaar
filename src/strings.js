@@ -88,8 +88,8 @@ function made(/** @type {Function} */ fn) {
 function flatten(value, path, out) {
   if (typeof value === 'string') out.push({ key: path.join('.'), value });
   else if (typeof value === 'function') {
-    const text = made(value);
-    if (text !== null) out.push({ key: path.join('.'), value: text, made: true });
+    // Its key is there even when no text can be made, so the other language's is not "missing".
+    out.push({ key: path.join('.'), value: made(value), made: true });
   } else if (Array.isArray(value)) value.forEach((v, i) => flatten(v, [...path, String(i)], out));
   else if (value && typeof value === 'object')
     for (const [k, v] of Object.entries(value)) flatten(v, [...path, k], out);
@@ -150,6 +150,7 @@ export function readable(/** @type {string} */ value) {
 /** Every string in nested data, with its key path and line in the source. */
 export function toStrings(/** @type {string} */ source, /** @type {unknown} */ data) {
   return flatten(data, [], []).flatMap((s) => {
+    if (s.value === null) return [];
     const text = readable(s.value);
     // A made string is not in the source as a whole: its longest fixed part is.
     const probe = s.made
@@ -159,10 +160,17 @@ export function toStrings(/** @type {string} */ source, /** @type {unknown} */ d
   });
 }
 
-/** @returns {{ lang: string, strings: { key: string, text: string, line: number }[] }} */
+/**
+ * Every key in nested data, with text or without: a string of only placeholders ("{count}") or a
+ * function that makes none is still the key's translation, so another language's is not missing.
+ */
+export const keysOf = (/** @type {unknown} */ data) => flatten(data, [], []).map((s) => s.key);
+
+/** @returns {{ lang: string, strings: { key: string, text: string, line: number }[], keys: string[] }} */
 export function readJson(file) {
   const source = readFileSync(file, 'utf8');
-  return { lang: langFromPath(file), strings: toStrings(source, JSON.parse(source)) };
+  const data = JSON.parse(source);
+  return { lang: langFromPath(file), strings: toStrings(source, data), keys: keysOf(data) };
 }
 
 let hooked = false;
@@ -205,7 +213,7 @@ const isLangMap = (/** @type {unknown} */ v) =>
  * A module's strings, one entry per language it holds. A module of one language reads as before,
  * its language from its path; one export ("export const nl = {...}") reads as that object, so keys
  * do not all start with "nl.".
- * @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[] }[]>}
+ * @returns {Promise<{ lang: string, strings: { key: string, text: string, line: number }[], keys: string[] }[]>}
  */
 export async function readModule(/** @type {string} */ file) {
   const source = readFileSync(file, 'utf8');
@@ -247,13 +255,12 @@ export async function readModule(/** @type {string} */ file) {
   if (byLang.size > 0)
     return [...byLang].map(([lang, list]) => ({
       lang,
-      strings: toStrings(
-        source,
+      ...((data) => ({ strings: toStrings(source, data), keys: keysOf(data) }))(
         list.length === 1 ? list[0].value : Object.fromEntries(list.map((p) => [p.name, p.value])),
       ),
     }));
 
   const keys = Object.keys(data);
   const root = keys.length === 1 ? data[keys[0]] : data;
-  return [{ lang: langFromPath(file), strings: toStrings(source, root) }];
+  return [{ lang: langFromPath(file), strings: toStrings(source, root), keys: keysOf(root) }];
 }

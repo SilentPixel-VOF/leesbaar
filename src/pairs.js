@@ -59,7 +59,8 @@ const wordCount = (/** @type {string} */ text) =>
 
 /**
  * @typedef {{ file: string, lang: string,
- *   units: { text: string, line: number, key: string | null }[], issues: object[] }} StringsDoc
+ *   units: { text: string, line: number, key: string | null }[], keys?: string[],
+ *   issues: object[] }} StringsDoc
  */
 
 /**
@@ -81,31 +82,37 @@ export function addPairIssues(docs) {
     const source = set.find((d) => d.lang === 'en') ?? set[0];
     const byKey = (/** @type {StringsDoc} */ d) =>
       new Map(d.units.filter((u) => u.key).map((u) => [u.key, u]));
+    // Every key a file has, text or not ("{count}" alone has no words to read): the reader's
+    // list where it gives one.
+    const keys = (/** @type {StringsDoc} */ d) =>
+      new Set(d.keys ?? d.units.flatMap((u) => (u.key ? [u.key] : [])));
     const from = byKey(source);
+    const fromKeys = keys(source);
     for (const doc of set) {
       if (doc === source) continue;
       const to = byKey(doc);
-      for (const [key, unit] of from)
-        if (!to.has(key))
+      const toKeys = keys(doc);
+      for (const key of fromKeys)
+        if (!toKeys.has(key))
           doc.issues.push({
             rule: 'missing-key',
             message: `"${key}" is in ${source.lang} but not in ${doc.lang}`,
             line: 0,
             key,
-            text: unit.text,
+            text: from.get(key)?.text ?? '',
           });
-      for (const [key, unit] of to) {
-        const original = from.get(key);
-        if (!original) {
+      for (const key of toKeys)
+        if (!fromKeys.has(key))
           source.issues.push({
             rule: 'missing-key',
             message: `"${key}" is in ${doc.lang} but not in ${source.lang}`,
             line: 0,
             key,
-            text: unit.text,
+            text: to.get(key)?.text ?? '',
           });
-          continue;
-        }
+      for (const [key, unit] of to) {
+        const original = from.get(key);
+        if (!original) continue; // missing, reported above, or there with no text to compare
         const at = { line: unit.line, key, text: unit.text };
         const [a, b] = [holes(original.text), holes(unit.text)];
         if (a.join(' ') !== b.join(' '))
