@@ -650,3 +650,30 @@ export const PASSIVE = {
     'ongedaan',
   ],
 };
+
+/**
+ * Abbreviations most readers know without an explanation, in Dutch and English text alike (the
+ * abbreviation hint, rules.js). A project adds its own with "abbreviations" in the config.
+ */
+export const KNOWN_ABBREVIATIONS = [
+  'EU',
+  'NL',
+  'VS',
+  'UK',
+  'USA',
+  'AI',
+  'QR',
+  'CEO',
+  'PDF',
+  'OK',
+  'USB',
+  'GPS',
+  'SMS',
+  'TV',
+  'PC',
+  'ID',
+  'CV',
+  'FAQ',
+  'BTW',
+  'KVK',
+];

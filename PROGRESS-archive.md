@@ -344,3 +344,4 @@ Finished work rolled off the board, oldest first.
 - Step 4: `--write-baseline`, `--github` annotations and `action.yml`, 41 tests (2026-11-17).
 - Step 5, first part: Flutter `.arb` and Android `strings.xml` readers, 47 tests (2026-11-17).
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
+- Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).

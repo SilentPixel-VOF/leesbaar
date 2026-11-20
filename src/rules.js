@@ -5,7 +5,15 @@
 // Matching is by word, not by substring, so "doch" is not found in "dochter". A term with several
 // words matches them in a row; a final "*" matches any ending (lists.js).
 
-import { ADDRESS, ERROR_KEY, HARD_WORDS, NEXT_STEP, PASSIVE, PRONOUN } from './lists.js';
+import {
+  ADDRESS,
+  ERROR_KEY,
+  HARD_WORDS,
+  KNOWN_ABBREVIATIONS,
+  NEXT_STEP,
+  PASSIVE,
+  PRONOUN,
+} from './lists.js';
 import { sentences } from './text.js';
 
 /** @typedef {import('./config.js').Config} Config */
@@ -68,6 +76,10 @@ export function rulesFor(lang, config = {}) {
     nextStep: config.errorMessages === false ? null : (NEXT_STEP[lang] ?? null),
     pronouns: lang === 'nl' && config.pronouns !== false,
     passive: lang === 'nl' && config.passive === true,
+    abbreviations:
+      config.abbreviations === false
+        ? null
+        : new Set([...KNOWN_ABBREVIATIONS, ...(config.abbreviations ?? [])]),
   };
 }
 
@@ -369,6 +381,53 @@ export function passiveIssues(sentence) {
       issues.push({
         rule: 'passive',
         message: `"${found}" is passive: say who does it, if that helps the reader`,
+        hint: true,
+      });
+  }
+  return issues;
+}
+
+/** A word in capitals: two or more, perhaps a digit, perhaps a plural s ("APIs", "MP3"). */
+const CAPITALS = /(?<![\p{L}\d])(\p{Lu}{2,}\d?)s?(?![\p{L}\d]|-\d)/gu;
+
+/**
+ * The abbreviations in a sentence, each with whether it is explained right there: "Algemene
+ * verordening gegevensbescherming (AVG)" or "AVG (Algemene verordening ...)". Left out: Roman
+ * numerals, a Dutch postcode's letters ("3842 LS"), a code ("WW-0148"), and a sentence in
+ * capitals for emphasis (half its words or more).
+ * @param {string} sentence @returns {{ abbr: string, explained: boolean }[]}
+ */
+export function abbreviations(sentence) {
+  const found = [...sentence.matchAll(CAPITALS)];
+  const total = sentence.split(/\s+/).filter(Boolean).length;
+  if (found.length >= 3 && found.length * 2 >= total) return [];
+  return found
+    .filter((m) => !/^[IVXLCDM]+$/.test(m[1]))
+    .filter((m) => !/\d{4}\s?$/.test(sentence.slice(0, m.index)))
+    .map((m) => ({
+      abbr: m[1],
+      explained:
+        sentence[(m.index ?? 0) - 1] === '(' ||
+        /^\s*\(/.test(sentence.slice((m.index ?? 0) + m[0].length)),
+    }));
+}
+
+/**
+ * An abbreviation at its first use in a document with no explanation (HAN's checklist item 16,
+ * WCAG 3.1.4). A hint: the reader may know it, and the project can say so in its config. `seen`
+ * holds the document's abbreviations so far: only the first use counts.
+ * @param {string} sentence @param {Rules} rules @param {Set<string>} seen @returns {Issue[]}
+ */
+export function abbreviationIssues(sentence, rules, seen) {
+  if (!rules.abbreviations) return [];
+  const issues = [];
+  for (const { abbr, explained } of abbreviations(sentence)) {
+    if (seen.has(abbr) || rules.abbreviations.has(abbr)) continue;
+    seen.add(abbr);
+    if (!explained)
+      issues.push({
+        rule: 'abbreviation',
+        message: `"${abbr}" is not spelled out at its first use: explain it, or list it under "abbreviations" in the config`,
         hint: true,
       });
   }

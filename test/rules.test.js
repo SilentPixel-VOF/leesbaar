@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { pattern } from '../src/config.js';
-import { errorIssue, find, isErrorKey, rulesFor, sentenceIssues, tokens } from '../src/rules.js';
+import {
+  abbreviationIssues,
+  errorIssue,
+  find,
+  isErrorKey,
+  rulesFor,
+  sentenceIssues,
+  tokens,
+} from '../src/rules.js';
 
 const rules = (/** @type {string} */ s) => sentenceIssues(s, rulesFor('nl'));
 
@@ -226,4 +234,48 @@ test('the passive voice is an opt-in hint, in Dutch only', () => {
     sentenceIssues('Your account is deleted.', rulesFor('en', { passive: true })),
     [],
   );
+});
+
+test('an abbreviation is a hint at its first use in a document, unless explained or known', () => {
+  const nl = rulesFor('nl');
+  const hints = (/** @type {string[]} */ ss, rules = nl) => {
+    const seen = new Set();
+    return ss
+      .flatMap((s) => abbreviationIssues(s, rules, seen))
+      .map((i) => i.message.split('"')[1]);
+  };
+  // silentpixel-site's pages, 2026-11-20.
+  assert.deepEqual(hints(['Een goed beschreven API is snel gekoppeld.', 'De API is klaar.']), [
+    'API',
+  ]);
+  assert.deepEqual(hints(['Waarom de meeste MVP’s te veel bevatten']), ['MVP']);
+  assert.deepEqual(hints(['De ICP-opgaaf moet kloppen.']), ['ICP']);
+  assert.deepEqual(hints(['Accessibility to WCAG 2.2 AA']), ['WCAG', 'AA']);
+  // Explained at first use, either way round; later uses then pass.
+  assert.deepEqual(
+    hints([
+      'waaronder de Algemene verordening gegevensbescherming (AVG).',
+      'De AVG geldt.',
+      'Een CRM (customer relationship manager) helpt.',
+    ]),
+    [],
+  );
+  // Known to most readers, a postcode, a code, a number, Roman numerals, shouting.
+  assert.deepEqual(
+    hints([
+      'De EU en de KVK vragen een PDF.',
+      'Jan Luykenlaan 332, 3842 LS Harderwijk',
+      'Offerte WW-0148 is goedgekeurd.',
+      'Btw NL870150911B01',
+      'Hoofdstuk III gaat verder.',
+      'LET OP: NIET WEGGOOIEN.',
+    ]),
+    [],
+  );
+  // A project adds its own, or turns the hint off.
+  assert.deepEqual(hints(['De API en de UX.'], rulesFor('nl', { abbreviations: ['API'] })), ['UX']);
+  assert.deepEqual(hints(['De API.'], rulesFor('nl', { abbreviations: false })), []);
+  const [issue] = abbreviationIssues('De API.', nl, new Set());
+  assert.equal(issue.rule, 'abbreviation');
+  assert.equal(issue.hint, true);
 });

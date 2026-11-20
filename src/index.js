@@ -14,7 +14,7 @@ import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
 import { readHtml } from './html.js';
 import { readMarkdown } from './markdown.js';
 import { lintScores } from './lint.js';
-import { errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
+import { abbreviationIssues, errorIssue, isErrorKey, rulesFor, sentenceIssues } from './rules.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
 
@@ -213,6 +213,8 @@ export async function check(paths, options = {}) {
     const rule = /** @type {ReturnType<typeof rulesFor>} */ (rules.get(lang));
 
     const seen = new Set();
+    /** @type {Set<string>} */
+    const abbrs = new Set();
     const all = [];
     /** @type {{ sentence: string, line: number, key: string | null }[]} */
     const places = [];
@@ -232,7 +234,10 @@ export async function check(paths, options = {}) {
         if (lang === 'nl' && isProse(sentence)) places.push({ sentence, ...at });
         const count = words(sentence).length;
         if (count > maxWords) long.push({ sentence, words: count, ...at });
-        for (const issue of sentenceIssues(sentence, rule))
+        for (const issue of [
+          ...sentenceIssues(sentence, rule),
+          ...abbreviationIssues(sentence, rule, abbrs),
+        ])
           issues.push({ ...issue, ...at, text: sentence });
       }
       if (unit.paragraph && paragraph) {

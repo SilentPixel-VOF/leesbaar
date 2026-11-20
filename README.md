@@ -65,6 +65,11 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch for English.
 - **Hard words** with a plainer one ("middels": "met", "via"), from a starter list you can extend
   or turn off.
+- **Abbreviations not spelled out** at their first use on a page or in a file, a hint (HAN's
+  checklist item 16, WCAG 3.1.4): "API" with no "(...)" after it and no "(API)" after its full
+  name. Abbreviations most readers know (EU, PDF, KVK and a few more, in `src/lists.js`) pass,
+  and a project adds its own with `"abbreviations"`. On SilentPixel's site: 73 hints over 50
+  pages, all real ones (API, UX, CRM, MVP, CSV), which one config line clears.
 - **Your glossary**: the term to use and the terms to avoid ("accu", not "batterij").
 - **Je or u**: the form of address the project chose, for all Dutch text.
 - **Error messages** that state a problem without saying what to do ("Ongeldig e-mailadres.").
@@ -196,6 +201,7 @@ turns a check off.
   "errorMessages": true,
   "pronouns": true,
   "passive": false,
+  "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
   "ignoreKeys": ["legal.**"]
@@ -215,6 +221,8 @@ turns a check off.
   `Error` must say what to do next: start a sentence with a command ("Kies", "Try") or state the
   rule ("hooguit 50 tekens", "up to"). `false` turns this off.
 - `pronouns`: `false` turns off the hint for ["ze" or "haar" for a thing](#ze-or-haar-for-a-thing).
+- `abbreviations`: abbreviations your readers know without an explanation, added to the
+  starter list. `false` turns the hint off.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
