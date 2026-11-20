@@ -12,7 +12,8 @@
 # the findings a project already had. It installs leesbaar's one dependency from its lockfile,
 # the only network use; the check itself makes none. --lint needs the Python helper and is not
 # set up here: use the Docker image for that. GitHub shows the first 10 warnings and 10 errors of a
-# step as annotations; the log has every finding.
+# step as annotations; the log has every finding, and the run page a table of the counts per rule
+# and per file.
 name: leesbaar
 description: Report text that is hard to read, in Dutch and English, on the pull request's lines.
 inputs:

@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const BIN = fileURLToPath(new URL('../bin/leesbaar.js', import.meta.url));
-const run = (...args) => spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });
+// Without the CI's own $GITHUB_STEP_SUMMARY, so a test never writes on the real run page.
+const ENV = { ...process.env, GITHUB_STEP_SUMMARY: '' };
+const run = (...args) =>
+  spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', env: ENV });
 
 const LONG =
   'Dit is een heel lange zin met veel te veel woorden erin, zodat hij ruim over de grens van achttien woorden gaat.';
@@ -73,7 +76,7 @@ writeFileSync(
 const configure = (/** @type {object} */ config) =>
   writeFileSync(join(app, 'leesbaar.config.json'), JSON.stringify(config));
 const runIn = (/** @type {string[]} */ ...args) =>
-  spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', cwd: app });
+  spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', cwd: app, env: ENV });
 
 test('the config names the paths, their language and the rules', () => {
   configure({
@@ -122,4 +125,24 @@ test('a hint is shown, a notice under --github, and never fails --strict', () =>
   assert.match(run(page, '--github').stdout, /^::notice file=.*title=leesbaar%3A thing-pronoun::/m);
   const [result] = JSON.parse(run(page, '--json').stdout).results;
   assert.equal(result.issues[0].hint, true);
+});
+
+test('--github writes counts per rule and per file to the step summary', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'leesbaar-summary-')), 'summary.md');
+  writeFileSync(file, '# Earlier step\n');
+  const out = spawnSync(process.execPath, [BIN, site, '--github'], {
+    encoding: 'utf8',
+    env: { ...ENV, GITHUB_STEP_SUMMARY: file },
+  });
+  assert.equal(out.status, 0, out.stderr);
+  const md = readFileSync(file, 'utf8');
+  assert.match(md, /^# Earlier step\n## leesbaar\n/); // appended, not overwritten
+  assert.match(md, /2 document\(s\) checked, 1 with something to look at: 1 finding\(s\)/);
+  assert.match(md, /\| long sentence \(over 18 words\) \| 1 \| 0 \|/);
+  assert.match(md, /nl\/index\.html \| nl \| Flesch-Douma \d+ \| 1 \| 0 \| 0 \|/);
+  assert.doesNotMatch(md, /index\.html \| en/); // a file with nothing to look at is left out
+  // Not without --github.
+  writeFileSync(file, '');
+  spawnSync(process.execPath, [BIN, site], { env: { ...ENV, GITHUB_STEP_SUMMARY: file } });
+  assert.equal(readFileSync(file, 'utf8'), '');
 });

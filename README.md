@@ -253,6 +253,8 @@ Pin the action to a tag or a full commit SHA, never a branch. Each finding becom
 on its file and line in the pull request: a warning, or an error when the run fails. GitHub shows
 the first 10 of each per step; the log has all of them. For a strings file the line is in the
 diff; for a built page it is in the build, so the annotation shows in the run's summary. The
+run page also gets a table of every finding and hint, counted per rule and per file (the files
+with something to look at, the first 100), written to `$GITHUB_STEP_SUMMARY` under `--github`. The
 action needs Node 22 or later and installs leesbaar's one dependency from its lockfile; `--lint`
 is not set up there. Elsewhere, `--github` alone prints the same workflow commands; in another CI,
 use `--strict`, or `--json` for your own report.

@@ -14,7 +14,8 @@
 //   leesbaar out/ --lint                   also a LiNT score for Dutch (the Python helper)
 //   leesbaar out/ --write-baseline         write today's findings to leesbaar.baseline.json
 //   leesbaar out/ --baseline file          another baseline file
-//   leesbaar out/ --github                 findings as GitHub annotations, in a workflow
+//   leesbaar out/ --github                 findings as GitHub annotations, in a workflow, and a
+//                                          table on the run page ($GITHUB_STEP_SUMMARY)
 //
 // It warns by default: an existing site has long sentences an owner may choose to keep. The
 // config's "fail": true does what --strict does. A hint (a finding with hint: true, such as "ze"
@@ -23,6 +24,7 @@
 // A baseline (src/baseline.js), found next to the config or in the current folder, hides the
 // findings it lists, so --strict fails only on new ones.
 
+import { appendFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 import {
@@ -33,6 +35,7 @@ import {
   writeBaseline,
 } from '../src/baseline.js';
 import { check, findConfig, loadConfig, MAX_WORDS } from '../src/index.js';
+import { summary } from '../src/summary.js';
 
 const USAGE = `usage: leesbaar [file or folder]... [--only nl|en] [--lang nl|en] [--max-words n]
                 [--config file] [--lint] [--json | --github] [--strict]
@@ -197,4 +200,7 @@ if (options.json) {
         'checked); --write-baseline drops them.',
     );
 }
+// On GitHub, the counts per rule and per file on the run page as well.
+if (options.github && process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(results, { maxWords, baseline }));
 if (failing && longCount + issueCount > 0) process.exit(1);

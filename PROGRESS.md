@@ -30,7 +30,6 @@ _Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 t
 
 Chosen by the owners on 2026-11-20, in this order:
 
-- A summary table in `$GITHUB_STEP_SUMMARY`.
 - Dutch: naamwoordstijl hint.
 
 ## 📌 Standing facts
@@ -39,7 +38,6 @@ Chosen by the owners on 2026-11-20, in this order:
 
 ## ✅ Done
 
-- The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
@@ -51,6 +49,7 @@ Chosen by the owners on 2026-11-20, in this order:
 - A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
 - Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
+- Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 

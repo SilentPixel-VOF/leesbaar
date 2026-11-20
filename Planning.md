@@ -179,8 +179,9 @@ Output:
 
 * ⬜ SARIF, so findings show in GitHub code scanning. **Done when:** `--sarif` output passes the
   SARIF 2.1.0 schema and uploads in a workflow.
-* ⬜ A summary table on the run page (`$GITHUB_STEP_SUMMARY`) next to the annotations. **Done
-  when:** the action writes counts per file and rule there.
+* ✅ A summary table on the run page (`$GITHUB_STEP_SUMMARY`) next to the annotations. Built
+  (2026-11-20): under `--github` leesbaar appends the counts per rule and per file there, so the
+  action does too.
 
 The hints already built:
 
