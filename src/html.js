@@ -66,7 +66,7 @@ function split(node) {
  * are not, and neither are the pieces of a split one.
  * Links are kept apart, each with its accessible name, for the link-text check: in <main> (or
  * <body>), like the blocks.
- * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[],
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean, heading?: number }[],
  *   links: { text: string, line: number }[] }}
  */
 export function readHtml(source) {
@@ -80,17 +80,22 @@ export function readHtml(source) {
     if (node.tagName && isHidden(node)) return;
     if (BLOCK.has(node.tagName) && !hasBlockInside(node)) {
       const parts = split(node);
-      found.push(...parts.map((n) => ({ node: n, paragraph: n === node && node.tagName === 'p' })));
+      // A heading's level, kept for its pieces too: the subheading check reads where they are.
+      const heading = Number(/^h([1-6])$/.exec(node.tagName)?.[1] ?? 0);
+      found.push(
+        ...parts.map((n) => ({ node: n, heading, paragraph: n === node && node.tagName === 'p' })),
+      );
       return;
     }
     for (const child of elements(node)) walk(child);
   })(root);
 
   const blocks = found
-    .map(({ node, paragraph }) => ({
+    .map(({ node, heading, paragraph }) => ({
       text: textOf(node).replace(/\s+/g, ' ').trim(),
       line: node.sourceCodeLocation?.startLine ?? 0,
       ...(paragraph ? { paragraph } : {}),
+      ...(heading ? { heading } : {}),
     }))
     .filter((b) => b.text);
 

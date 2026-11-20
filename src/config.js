@@ -5,6 +5,7 @@
 //     "paths": { "nl": ["messages/nl.json"], "en": ["messages/en.json"] },
 //     "maxWords": 18,
 //     "paragraph": { "words": 100, "sentences": 5 },
+//     "subheadings": { "words": 300 },
 //     "fail": false,
 //     "address": "je",
 //     "words": { "nl": { "middels": "met", "echter": null } },
@@ -24,10 +25,14 @@
 // Every field is optional. "paths" is what to check when the command names nothing; given per
 // language, it also says the language of a file that does not say so itself. "words" adds hard
 // words to the starter list, or drops one with null; "glossary" maps the term to use onto the ones
-// to avoid. "paragraph" sets the limits of the long-paragraph hint (100 words by
-// default, no sentence limit), or false turns it off. "pronouns": false turns off the hint for "ze" or "haar" for a thing, and "passive": true turns on the hint for the passive voice. "nominal": false turns off the naamwoordstijl hint, "linkText": false the vague-link hint. "abbreviations" adds to the
-// abbreviations a reader knows unexplained, or false turns that hint off. "lint" is --lint: a LiNT score for Dutch from the Python helper. Paths and "ignore" are relative to the config file's folder. An unknown field is an
-// error, so a typo never silently turns a check off.
+// to avoid. "paragraph" sets the limits of the long-paragraph hint (100 words by default, no
+// sentence limit) and "subheadings" those of the hint for a long run without a subheading (300
+// words); false turns either off. "pronouns": false turns off the hint for "ze" or "haar" for a
+// thing, and "passive": true turns on the hint for the passive voice. "nominal": false turns off
+// the naamwoordstijl hint, "linkText": false the vague-link hint. "abbreviations" adds to the
+// abbreviations a reader knows unexplained, or false turns that hint off. "lint" is --lint: a
+// LiNT score for Dutch from the Python helper. Paths and "ignore" are relative to the config
+// file's folder. An unknown field is an error, so a typo never silently turns a check off.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -37,6 +42,7 @@ import { dirname, resolve } from 'node:path';
  *   paths?: string[] | Record<string, string[]>,
  *   maxWords?: number,
  *   paragraph?: false | { words?: number, sentences?: number },
+ *   subheadings?: false | { words?: number },
  *   fail?: boolean,
  *   address?: 'je' | 'u',
  *   words?: Record<string, Record<string, string | null>>,
@@ -79,6 +85,13 @@ const FIELDS = {
           ([k, n]) => ['words', 'sentences'].includes(k) && Number.isInteger(n) && n > 0,
         )),
     'false, or words and sentences as whole numbers above 0',
+  ],
+  subheadings: [
+    (v) =>
+      v === false ||
+      (isObject(v) &&
+        Object.entries(v).every(([k, n]) => k === 'words' && Number.isInteger(n) && n > 0)),
+    'false, or words as a whole number above 0',
   ],
   fail: [(v) => typeof v === 'boolean', 'true or false'],
   address: [(v) => v === 'je' || v === 'u', '"je" or "u"'],

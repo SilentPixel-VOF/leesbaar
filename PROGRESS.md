@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Five step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Six step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text, subheadings). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -17,17 +17,17 @@ _Last updated: 2026-11-20. Five step 6 items built (paragraphs, abbreviations, s
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
 - Step 6 candidates (`Planning.md`) the owners have not chosen, each with its "Done when" there:
 - Dutch: tangconstructies from the LiNT helper's parse, under `--lint` (HAN 19).
-- A list in running text that could be bullets (HAN 20).
-- Dutch: double negatives.
 - Rare words from a frequency list; read its licence first.
 - Two spellings of one term in a project (HAN 18).
-- Pages: a long page with no subheadings (HAN 9).
 - Language files that match (keys, placeholders, untranslated, length); owners decide the scope.
-- `--sarif` output for GitHub code scanning.
 
 ## 🔨 In Progress
 
-_Nothing yet._
+Chosen by the owners on 2026-11-20, in this order:
+
+- Dutch: double negatives.
+- A list in running text that could be bullets (HAN 20).
+- `--sarif` output for GitHub code scanning.
 
 ## 📌 Standing facts
 
@@ -35,7 +35,6 @@ _Nothing yet._
 
 ## ✅ Done
 
-- README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
@@ -47,11 +46,10 @@ _Nothing yet._
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
+- Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-16 · Step 3 paused: LiNT-II's code is EUPL, but its score needs SUBTLEX-NL (CC BY-NC-SA)
-  and an RBN-based noun list, neither usable commercially. The owners choose a way on.
 - 2026-11-16 · Owners chose alletaal-lint. Its 1.1.0 inverts the LiNT formula, so plain sentences
   score as hardest; unreversed, it ranks them right. Owners decide whether leesbaar unreverses it.
 - 2026-11-16 · Unreversed, by the owners. LiNT scores only sentences of 3+ words, per sentence in
@@ -75,6 +73,8 @@ _Nothing yet._
   summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
 - 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
   carry its purpose.
+- 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
+  longest run between headings over 300 words, a hint (5 of 48 site pages).
 
 _None yet._
 

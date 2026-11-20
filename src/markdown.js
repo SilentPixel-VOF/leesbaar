@@ -70,15 +70,15 @@ function frontLang(/** @type {string[]} */ lines) {
  * Reads a Markdown or MDX file. The language is the front matter's lang, else the name
  * (about.nl.md), else a folder named for it (content/nl/).
  * Links come apart, with their text, for the link-text check.
- * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean }[],
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean, heading?: number }[],
  *   links: { text: string, line: number }[] }}
  */
 export function readMarkdown(/** @type {string} */ file) {
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-  /** @type {{ text: string, line: number, paragraph?: boolean }[]} */
+  /** @type {{ text: string, line: number, paragraph?: boolean, heading?: number }[]} */
   const blocks = [];
   let lang = '';
-  /** @type {{ parts: string[], line: number, paragraph?: boolean } | null} */
+  /** @type {{ parts: string[], line: number, paragraph?: boolean, heading?: number } | null} */
   let open = null;
   /** @type {{ text: string, line: number }[]} */
   const links = [];
@@ -87,7 +87,8 @@ export function readMarkdown(/** @type {string} */ file) {
       const raw = open.parts.join(' ');
       const text = plainInline(raw);
       const paragraph = open.paragraph ? { paragraph: true } : {};
-      if (/\p{L}/u.test(text)) blocks.push({ text, line: open.line, ...paragraph });
+      const heading = open.heading ? { heading: open.heading } : {};
+      if (/\p{L}/u.test(text)) blocks.push({ text, line: open.line, ...paragraph, ...heading });
       // Links, [text](url) and [text][ref], not images: the line is the block's.
       for (const m of raw.matchAll(/(?<!!)\[((?:[^\][]|\[[^\]]*\])*)\](?:\([^)]*\)|\[[^\]]*\])/g)) {
         const name = plainInline(m[1]);
@@ -96,9 +97,9 @@ export function readMarkdown(/** @type {string} */ file) {
     }
     open = null;
   };
-  const block = (/** @type {string} */ text, /** @type {number} */ line) => {
+  const block = (/** @type {string} */ text, /** @type {number} */ line, heading = 0) => {
     close();
-    open = { parts: [text], line };
+    open = { parts: [text], line, ...(heading ? { heading } : {}) };
     close();
   };
   const add = (/** @type {string} */ text, /** @type {number} */ line) => {
@@ -171,13 +172,16 @@ export function readMarkdown(/** @type {string} */ file) {
     // Thematic break, or the underline of a setext heading.
     if (/^([-*_=])(\s*\1){2,}$/.test(line)) {
       // Under text, --- or === makes that text a heading, not a paragraph.
-      if (open && /^[-=]/.test(line)) open.paragraph = false;
+      if (open && /^[-=]/.test(line)) {
+        open.paragraph = false;
+        open.heading = line.startsWith('=') ? 1 : 2;
+      }
       close();
       continue;
     }
-    const heading = /^#{1,6}\s+(.*?)(\s+#+)?$/.exec(line);
+    const heading = /^(#{1,6})\s+(.*?)(\s+#+)?$/.exec(line);
     if (heading) {
-      block(heading[1], at);
+      block(heading[2], at, heading[1].length);
       continue;
     }
     // A table row: each cell a block; the |---| row says nothing.

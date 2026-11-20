@@ -62,6 +62,9 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   set one (`"paragraph"` in the config). Only paragraphs count: a list item, a heading, a table
   cell or an app string never does. On SilentPixel's site it flagged 11 of about 1,300 paragraphs;
   a five-sentence limit would have flagged 51, mostly Dutch written in short sentences.
+- **Long text without a subheading** on a page, a hint (HAN's checklist item 9): the longest run
+  between two headings, over 300 words by default (`"subheadings"`), reported once per page where
+  the run starts. On SilentPixel's site: 5 of 48 pages, the longest the terms at 529 words.
 - **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch for English.
 - **Hard words** with a plainer one ("middels": "met", "via"), from a starter list you can extend
   or turn off.
@@ -204,6 +207,7 @@ turns a check off.
   "paths": { "nl": ["messages/nl.json"], "en": ["messages/en.json"] },
   "maxWords": 18,
   "paragraph": { "words": 100 },
+  "subheadings": { "words": 300 },
   "fail": false,
   "address": "je",
   "words": { "nl": { "middels": "met", "echter": null } },
@@ -225,6 +229,8 @@ turns a check off.
   language of a file that does not say. Paths are relative to the config file.
 - `paragraph`: the limits of the long-paragraph hint, `words` (100 by default) and `sentences`
   (none by default; Waalwijk's style guide says five). `false` turns it off.
+- `subheadings`: `words`, the longest run of a page's text between headings before a hint (300 by
+  default). `false` turns it off.
 - `fail`: what `--strict` does. Options on the command line win over the config.
 - `address`: `"je"` or `"u"` for all Dutch text.
 - `words`: hard words and a plainer word, added to the starter list in `src/lists.js`; `null`

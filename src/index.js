@@ -42,6 +42,43 @@ export const MAX_WORDS = 18;
  */
 export const PARAGRAPH = { words: 100 };
 
+/**
+ * The default run of text without a subheading: 300 words, a hint (HAN's checklist, item 9). On
+ * silentpixel-site the longest runs were 529 words (the terms) and about 300 on the longest
+ * articles, so it points at 6 of 48 pages.
+ */
+export const SUBHEADINGS = { words: 300 };
+
+/**
+ * The longest run of a page's text without a heading between, when it is over the limit: one hint
+ * per page, where the run starts. Headings do not count as words. A page whose only heading is
+ * its title is one run.
+ * @param {{ text: string, line: number, heading?: number }[]} units
+ * @param {number} limit
+ */
+export function subheadingIssue(units, limit) {
+  let best = { words: 0, start: -1 };
+  let run = { words: 0, start: -1 };
+  for (const [k, unit] of units.entries()) {
+    if (unit.heading) {
+      run = { words: 0, start: -1 };
+      continue;
+    }
+    if (run.start < 0) run.start = k;
+    run.words += words(unit.text).length;
+    if (run.words > best.words) best = { ...run };
+  }
+  if (best.words <= limit) return null;
+  const first = units[best.start];
+  return {
+    rule: 'subheadings',
+    message: `${best.words} words without a subheading (limit ${limit}): add one where the topic changes`,
+    hint: true,
+    line: first.line,
+    text: sentences(first.text)[0] ?? first.text,
+  };
+}
+
 const WALKED = new Set(['.html', '.json', '.arb', '.xcstrings', '.po', '.pot', '.md', '.mdx']);
 /** A repository's own Markdown, not a product's text: read only when named directly. */
 const REPO_FILES =
@@ -120,7 +157,8 @@ export function paragraphIssue(text, limit) {
 
 /**
  * @typedef {{ kind: 'page' | 'strings', lang: string,
- *   units: { text: string, line: number, key: string | null, paragraph?: boolean }[],
+ *   units: { text: string, line: number, key: string | null, paragraph?: boolean,
+ *     heading?: number }[],
  *   links?: { text: string, line: number }[] }} Doc
  */
 
@@ -193,6 +231,8 @@ export async function check(paths, options = {}) {
     throw new Error('leesbaar: name a file or folder, or "paths" in the config');
   /** @type {{ words?: number, sentences?: number } | null} */
   const paragraph = config.paragraph === false ? null : { ...PARAGRAPH, ...config.paragraph };
+  const subheadings =
+    config.subheadings === false ? null : { ...SUBHEADINGS, ...config.subheadings };
   const ignore = (config.ignore ?? []).map((g) => pattern(g, '/'));
   const ignoreKey = (config.ignoreKeys ?? []).map((g) => pattern(g, '.'));
   /** @type {Map<string, ReturnType<typeof rulesFor>>} */
@@ -256,6 +296,13 @@ export async function check(paths, options = {}) {
         const issue = errorIssue(unit.text, rule);
         if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
+    }
+    if (doc.kind === 'page' && subheadings) {
+      const units = doc.units.filter(
+        (u) => !(u.key && ignoreKey.some((re) => re.test(u.key ?? ''))),
+      );
+      const issue = subheadingIssue(units, subheadings.words);
+      if (issue) issues.push({ ...issue, key: null });
     }
     for (const link of doc.links ?? []) {
       const issue = linkIssue(link.text, rule);

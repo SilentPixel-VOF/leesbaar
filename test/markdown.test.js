@@ -52,7 +52,7 @@ test('blocks with their lines: headings, paragraphs, items, quotes and table cel
     '[ref]: https://example.com',
   ]);
   assert.deepEqual(readMarkdown(file).blocks, [
-    { text: 'A title', line: 1 },
+    { text: 'A title', line: 1, heading: 1 },
     { text: 'A paragraph that runs over two lines.', line: 3, paragraph: true },
     { text: 'First item. More of the first item.', line: 6 },
     { text: 'A done task.', line: 8 },
@@ -61,7 +61,7 @@ test('blocks with their lines: headings, paragraphs, items, quotes and table cel
     { text: 'Can wait', line: 12 },
     { text: 'How records are named', line: 14 },
     { text: 'The polish', line: 14 },
-    { text: 'Setext heading', line: 16 },
+    { text: 'Setext heading', line: 16, heading: 2 },
   ]);
 });
 

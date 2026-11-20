@@ -167,8 +167,9 @@ Rules for pages:
   since 2.4.4 lets the sentence around a link carry its purpose: the HTML and Markdown readers keep
   links with their accessible name, and a Dutch and English list is matched whole. None on
   silentpixel-site or Nearwell; the cases are in `test/links.test.js`.
-* ⬜ A long page with no subheadings (HAN 9). **Done when:** a page over a set number of words
-  without an `h2` or `h3` is reported once.
+* ✅ A long page with no subheadings (HAN 9). Built (2026-11-20) as a hint for the longest run
+  of a page's text between headings, over 300 words by default, reported once per page; a page
+  with no subheading is one run. On silentpixel-site, 5 of 48 pages.
 
 Translation files:
 

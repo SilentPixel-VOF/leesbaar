@@ -6,6 +6,14 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Subheadings, double negatives, lists as bullets and SARIF chosen; subheadings as a hint.**
+  - The owners chose these four next, in this order.
+  - Subheadings (HAN 9): measured as the longest run of a page's text between two headings, which
+    also covers a page with none. On silentpixel-site's build the longest runs were 529 words (the
+    terms) and about 300 on the longest articles, so the default is 300 words: 5 of 48 pages.
+    Any heading breaks a run, the title too, so a label above the title does not join the text
+    below it. A hint, once per page; "subheadings" sets the limit or turns it off.
+
 - **2026-11-20 · Vague link text: chosen next by the owners, built as a hint.**
   - WCAG 2.4.4 (level A) passes a link whose purpose follows from its sentence or paragraph, so
     "Lees meer" after an article summary can be fine; leesbaar does not read that context. So it is
@@ -358,3 +366,4 @@ Finished work rolled off the board, oldest first.
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
 - The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
+- README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
