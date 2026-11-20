@@ -6,6 +6,35 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Rare words only under `--lint`, from the helper's wordfreq; nothing bundled.**
+  - The owners chose rare words next, and only under `--lint`. wordfreq's code is Apache-2.0, but
+    its data is CC BY-SA 4.0 with attribution (SUBTLEX, OpenSubtitles, Google Books, Wikipedia,
+    ParaCrawl, Leeds; read in the installed package's METADATA). Bundling a list from it would put
+    share-alike data in leesbaar's MIT package, so the Python helper, which already installs
+    wordfreq for alletaal-lint, answers which words are rare, and leesbaar holds none of the data.
+  - A word is rare below Zipf 2.0. Only lower-case words of three letters or more, at their first
+    use in a document; addresses, URLs and words ending in a hyphen are left out. A Dutch word is
+    known when a form of it is common (endings, a ge- participle) or it splits into parts of Zipf
+    3.0 or more, with a linking s or e, and a verb stem as the first part ("inlogmail").
+  - Measured on the site's build and Nearwell: 1482 hints at first, most of them from Dutch legal
+    text read as English (see the next entry), 132 after the language split, 80 after addresses,
+    cut-off compounds and Dutch stems, 67 with verb-stem compounds, in about 50 documents. What
+    is left is mostly jargon worth explaining ("idempotency", "keystore", "onregistreerbaar"). A
+    hint, never failing `--strict`; `"rareWords": false` keeps the score without them.
+  - No new dependency: wordfreq was already in the helper's requirements, so the Docker image is
+    unchanged.
+
+- **2026-11-20 · A part of a page with its own `lang` is a document of its own.**
+  - Found while measuring rare words: the site's terms page is `<html lang="en">` with the Dutch
+    text in `<div lang="nl">`, so the Dutch was scored with Flesch and English word lists. That
+    is the cause of the old note that the Dutch legal pages needed `paths` per language.
+  - The HTML reader now passes `lang` down; a block or link in another language is split into a
+    document of that language for the same file. terms.html gives English (Flesch) and Dutch
+    (Flesch-Douma, hard words) parts. On silentpixel-site this adds 33 Dutch hard words in its
+    terms, so its baseline needs `--write-baseline` when it moves its pinned leesbaar commit.
+  - Also: `<br>` is a space between words (it glued them), and the starter word `verstrek*`
+    became `verstrek`, `verstrekk*`, `verstrekt*`, as it matched "verstreken".
+
 - **2026-11-20 · Language files that match: keys and placeholders are errors, the rest hints.**
   - The owners chose it as the next step 6 item, with this scope. Files are a set when their paths
     differ only by the language (name, folder, Android's `values`/`values-nl`, or one
@@ -426,3 +455,5 @@ Finished work rolled off the board, oldest first.
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
 - Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).
+- "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
+- A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).

@@ -171,10 +171,10 @@ Dutch strings, 23 hints, all passives. Use it when you rewrite a text, not as a 
 | Option | What it does |
 | --- | --- |
 | `--only nl` | Only documents in that language. |
-| `--lang nl` | The language for files that do not say (default `en`). A page says it with `<html lang>`, a strings file with its name (`nl.json`, `messages.nl.json`) or folder (`locales/nl/common.json`). |
+| `--lang nl` | The language for files that do not say (default `en`). A page says it with `<html lang>`, and a part of a page in another language with its own (`<div lang="nl">`), which makes that part a document of its own; a strings file with its name (`nl.json`, `messages.nl.json`) or folder (`locales/nl/common.json`). |
 | `--max-words 20` | The sentence limit (default 18). |
 | `--config file` | Another config file (default: `leesbaar.config.json` in the current folder, if there is one). |
-| `--lint` | Also a LiNT score for Dutch, from the optional Python helper. |
+| `--lint` | Also a LiNT score for Dutch and rare words in Dutch and English, from the optional Python helper. |
 | `--json` | The results as JSON. |
 | `--strict` | Exit 1 on any finding but a hint. Without it, leesbaar only warns. |
 | `--write-baseline` | Write today's findings to `leesbaar.baseline.json`, so later runs show only new ones. |
@@ -275,6 +275,7 @@ turns a check off.
 - `lists`: `false` turns off the hint for a list in running text.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
+- `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
@@ -330,6 +331,16 @@ in a Python helper, `python/leesbaar_lint.py`, with two things to know:
 Only running text is scored: a sentence of three words or more that ends in `.`, `!` or `?`. A
 label such as "Opslaan" is no sentence, and the parser reads a lone capitalised word as a name.
 When the helper cannot run, leesbaar says so and reports Flesch-Douma only.
+
+**Rare words**, in Dutch and English, come with `--lint` too: a hint where a document first uses a
+word below Zipf 2.0 in `wordfreq` (about once in ten million words), such as "idempotency",
+"keystore" or "onregistreerbaar". Words that start with a capital (names, abbreviations) and
+addresses are left out. A Dutch compound counts as known when its parts are common
+("klantportaal", "inlogmail"), and so does a form of a common word ("navigeert", "gemailde").
+On SilentPixel's site and Nearwell: 67 hints in 50 documents. `"rareWords": false` keeps the
+LiNT score without them. They come only from the helper because `wordfreq`'s data is CC BY-SA
+4.0 with attribution (its README names SUBTLEX, OpenSubtitles and Google Books): leesbaar's own
+package stays MIT and holds none of it.
 
 Setting it up, with Python 3.11 to 3.13 (about 330 MB):
 

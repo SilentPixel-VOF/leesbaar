@@ -25,17 +25,20 @@ export function python(env = process.env) {
 /**
  * @typedef {{ score: number, level: number }} Score
  * @typedef {{ engine: string, documents: { id: string, score: number | null, level: number | null,
- *   sentences: Score[] }[] }} LintReply
+ *   sentences: Score[] }[], rare?: Record<string, Record<string, number>> }} LintReply
  */
 
 /**
- * Scores documents' sentences with the helper. Rejects with what went wrong and how to install it.
+ * Scores documents' sentences with the helper, and with `words` asks which of each language's
+ * words are rare (the reply's `rare`: word to Zipf frequency). Rejects with what went wrong and
+ * how to install it.
  * @param {{ id: string, sentences: string[] }[]} documents
  * @param {{ command?: string, helper?: string }} how which Python and script; the tests run a
  *   stand-in under Node, so CI needs no Python
+ * @param {Record<string, string[]>} [words] candidate words per language
  * @returns {Promise<LintReply>}
  */
-export function lintScores(documents, how = {}) {
+export function lintScores(documents, how = {}, words) {
   const command = how.command ?? python();
   const helper = how.helper ?? HELPER;
   return new Promise((resolve, reject) => {
@@ -61,6 +64,6 @@ export function lintScores(documents, how = {}) {
       }
     });
     child.stdin.on('error', () => {}); // a helper that died early is reported by 'close'
-    child.stdin.end(JSON.stringify({ documents }));
+    child.stdin.end(JSON.stringify(words ? { documents, words } : { documents }));
   });
 }

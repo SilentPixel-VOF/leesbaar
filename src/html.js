@@ -34,6 +34,21 @@ const elements = (node) => (node.childNodes ?? []).filter((n) => n.tagName);
 const isHidden = (node) =>
   SKIP.has(node.tagName) || attr(node, 'aria-hidden') === 'true' || attr(node, 'hidden') != null;
 
+/** The language an element is in: its own lang, else the nearest one above it. */
+const langOf = (/** @type {any} */ node, /** @type {string} */ above) =>
+  (attr(node, 'lang') ?? '').trim() || above;
+
+/** The first element with a tag, and the language it is in. */
+function findWithLang(/** @type {any} */ node, /** @type {string} */ tag, lang = '') {
+  const own = node.tagName ? langOf(node, lang) : lang;
+  if (node.tagName === tag) return { node, lang: own };
+  for (const child of node.childNodes ?? []) {
+    const hit = findWithLang(child, tag, own);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 function find(node, tag) {
   if (node.tagName === tag) return node;
   for (const child of node.childNodes ?? []) {
@@ -68,53 +83,67 @@ function split(node) {
  * are not, and neither are the pieces of a split one.
  * Links are kept apart, each with its accessible name, for the link-text check: in <main> (or
  * <body>), like the blocks.
- * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean, heading?: number }[],
- *   links: { text: string, line: number }[] }}
+ * A block or link in another language than the page's (an element's lang) carries it as `lang`.
+ * @returns {{ lang: string, blocks: { text: string, line: number, paragraph?: boolean, heading?: number,
+ *   lang?: string }[], links: { text: string, line: number, lang?: string }[] }}
  */
 export function readHtml(source) {
   const doc = parse(source, { sourceCodeLocationInfo: true });
   const html = find(doc, 'html');
   const lang = (html && attr(html, 'lang')) || '';
-  const root = find(doc, 'main') ?? find(doc, 'body') ?? doc;
+  const start = findWithLang(doc, 'main') ?? findWithLang(doc, 'body') ?? { node: doc, lang };
+  const root = start.node;
+  // A part in another language (<div lang="nl"> on an English page, as silentpixel-site's terms
+  // are) keeps its own: a block or link carries `lang` when it differs from the page's.
+  const other = (/** @type {string} */ l) => (l && l !== lang ? { lang: l } : {});
 
   const found = [];
-  (function walk(node) {
+  (function walk(node, /** @type {string} */ at) {
     if (node.tagName && isHidden(node)) return;
+    const here = node.tagName ? langOf(node, at) : at;
     if (BLOCK.has(node.tagName) && !hasBlockInside(node)) {
       const parts = split(node);
       // A heading's level, kept for its pieces too: the subheading check reads where they are.
       const heading = Number(/^h([1-6])$/.exec(node.tagName)?.[1] ?? 0);
       found.push(
-        ...parts.map((n) => ({ node: n, heading, paragraph: n === node && node.tagName === 'p' })),
+        ...parts.map((n) => ({
+          node: n,
+          heading,
+          paragraph: n === node && node.tagName === 'p',
+          lang: langOf(n, here),
+        })),
       );
       return;
     }
-    for (const child of elements(node)) walk(child);
-  })(root);
+    for (const child of elements(node)) walk(child, here);
+  })(root, start.lang);
 
   const blocks = found
-    .map(({ node, heading, paragraph }) => ({
+    .map(({ node, heading, paragraph, lang: l }) => ({
       text: textOf(node).replace(/\s+/g, ' ').trim(),
       line: node.sourceCodeLocation?.startLine ?? 0,
       ...(paragraph ? { paragraph } : {}),
       ...(heading ? { heading } : {}),
+      ...other(l),
     }))
     .filter((b) => b.text);
 
-  /** @type {{ text: string, line: number }[]} */
+  /** @type {{ text: string, line: number, lang?: string }[]} */
   const links = [];
-  (function walk(node) {
+  (function walk(node, /** @type {string} */ at) {
     if (node.tagName && isHidden(node)) return;
+    const here = node.tagName ? langOf(node, at) : at;
     if (node.tagName === 'a' && attr(node, 'href') != null) {
       // aria-labelledby names it from elsewhere on the page: not read here, so not judged.
       if (attr(node, 'aria-labelledby') == null) {
         const text = linkName(node);
-        if (text) links.push({ text, line: node.sourceCodeLocation?.startLine ?? 0 });
+        if (text)
+          links.push({ text, line: node.sourceCodeLocation?.startLine ?? 0, ...other(here) });
       }
       return;
     }
-    for (const child of elements(node)) walk(child);
-  })(root);
+    for (const child of elements(node)) walk(child, here);
+  })(root, start.lang);
   return { lang, blocks, links };
 }
 

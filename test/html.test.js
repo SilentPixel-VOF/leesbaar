@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { readHtml } from '../src/html.js';
+import { check } from '../src/index.js';
 
 const page = (main, lang = 'nl') => `<!doctype html>
 <html lang="${lang}">
@@ -70,4 +75,50 @@ test('a block with its own text is not split', () => {
 test('a page without <main> is read from <body>', () => {
   const html = '<html lang="en"><body><p>Only body.</p></body></html>';
   assert.deepEqual(texts(html), ['Only body.']);
+});
+
+test('a part in another language keeps it, and a page splits into one document per language', async () => {
+  // silentpixel-site's terms, 2026-11-20: an English page with the Dutch terms in <div lang="nl">.
+  const html = page(
+    `<h1>Terms</h1>
+<p>These terms apply.</p>
+<div lang="nl"><h2>Voorwaarden</h2><p>Indien je wilt, kan dat. <a href="/a">Lees meer</a></p></div>
+<p lang="en-GB">Back in English.</p>
+<p><a href="/nl" lang="nl">NL</a></p>`,
+    'en',
+  );
+  const { blocks, links } = readHtml(html);
+  assert.deepEqual(
+    blocks.map((b) => [b.text, b.lang ?? '']),
+    [
+      ['Terms', ''],
+      ['These terms apply.', ''],
+      ['Voorwaarden', 'nl'],
+      ['Indien je wilt, kan dat. Lees meer', 'nl'],
+      ['Back in English.', 'en-GB'],
+      ['NL', ''],
+    ],
+  );
+  assert.deepEqual(
+    links.map((l) => [l.text, l.lang ?? '']),
+    [
+      ['Lees meer', 'nl'],
+      ['NL', 'nl'],
+    ],
+  );
+
+  const dir = mkdtempSync(join(tmpdir(), 'leesbaar-html-'));
+  const file = join(dir, 'terms.html');
+  writeFileSync(file, html);
+  const results = await check([file], { cwd: dir });
+  assert.deepEqual(
+    results.map((r) => [r.file, r.lang, r.formula, r.sentences]),
+    [
+      ['terms.html', 'en', 'Flesch', 4],
+      ['terms.html', 'nl', 'Flesch-Douma', 3],
+    ],
+  );
+  // The Dutch part gets the Dutch rules and its own links.
+  const nl = results[1].issues.map((/** @type {any} */ i) => i.rule);
+  assert.ok(nl.includes('hard-word') && nl.includes('link-text'), nl.join());
 });

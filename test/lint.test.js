@@ -89,3 +89,66 @@ test(
     assert.equal(plain.score, 88.21);
   },
 );
+
+test('under --lint a rare word is a hint where a document first uses it, Dutch and English', async () => {
+  const nlRare = join(dir, 'rare.nl.json');
+  writeFileSync(
+    nlRare,
+    JSON.stringify({
+      a: 'Wij bewaren niets onversleuteld.',
+      b: 'Ook hier niets onversleuteld.',
+      c: 'Mail hello@onversleuteld.nl of lees de opzeggings- en Onversleuteld-regels.',
+    }),
+  );
+  const enRare = join(dir, 'rare.en.json');
+  writeFileSync(enRare, JSON.stringify({ a: 'Signing needs a keystore.' }));
+  const results = await check([nlRare, enRare], { lint: true, lintWith: node });
+  const hints = results.flatMap((r) =>
+    r.issues
+      .filter((/** @type {any} */ i) => i.rule === 'rare-word')
+      .map((/** @type {any} */ i) => [r.lang, i.key, i.hint, i.message]),
+  );
+  assert.deepEqual(hints, [
+    [
+      'nl',
+      'a',
+      true,
+      '"onversleuteld" is a rare word (Zipf 1.4): explain it, or use a more common one',
+    ],
+    ['en', 'a', true, '"keystore" is a rare word (Zipf 1.3): explain it, or use a more common one'],
+  ]);
+  // Without --lint, or with "rareWords": false, there are none.
+  const plain = await check([nlRare, enRare]);
+  assert.ok(plain.every((r) => r.issues.every((/** @type {any} */ i) => i.rule !== 'rare-word')));
+  const off = await check([nlRare, enRare], {
+    lint: true,
+    lintWith: node,
+    config: { rareWords: false },
+  });
+  assert.ok(off.every((r) => r.issues.every((/** @type {any} */ i) => i.rule !== 'rare-word')));
+});
+
+test('a rare-word candidate is a word in lower case, not in an address or cut short', async () => {
+  const { rareCandidates } = await import('../src/index.js');
+  assert.deepEqual(
+    rareCandidates(
+      'zie hello@silentpixel.net of silentpixel.nl over opzeggings- en opschortingsrechten.',
+    ),
+    ['zie', 'over', 'opschortingsrechten'],
+  );
+});
+
+test(
+  'the real helper knows Dutch compounds and word forms, and finds rare words',
+  { skip: !ready && 'helper not installed' },
+  async () => {
+    const reply = await lintScores([], undefined, {
+      // silentpixel-site and Nearwell, 2026-11-20: compounds and forms a list has not seen.
+      nl: ['klantportaal', 'inlogmail', 'lanceerdag', 'navigeert', 'gemailde', 'echts', 'huis'],
+      en: ['house', 'keystore', 'idempotency'],
+    });
+    assert.deepEqual(reply.rare, { nl: {}, en: { keystore: 1.3, idempotency: 0 } });
+    const rare = await lintScores([], undefined, { nl: ['onversleuteld', 'onregistreerbaar'] });
+    assert.deepEqual(Object.keys(rare.rare?.nl ?? {}), ['onversleuteld', 'onregistreerbaar']);
+  },
+);

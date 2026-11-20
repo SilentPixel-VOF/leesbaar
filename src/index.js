@@ -171,10 +171,28 @@ export function paragraphIssue(text, limit) {
  */
 async function read(/** @type {string} */ file) {
   const ext = extname(file);
-  if (ext === '.html' || ext === '.md' || ext === '.mdx') {
-    const { lang, blocks, links } =
-      ext === '.html' ? readHtml(readFileSync(file, 'utf8')) : readMarkdown(file);
+  if (ext === '.md' || ext === '.mdx') {
+    const { lang, blocks, links } = readMarkdown(file);
     return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })), links }];
+  }
+  if (ext === '.html') {
+    const { lang, blocks, links } = readHtml(readFileSync(file, 'utf8'));
+    // A part in another language (<div lang="nl"> on an English page) is a document of its own,
+    // read with that language's formula and rules, as an .xcstrings file gives one per language.
+    // The page's own language comes first; a part with no blocks (a "NL" switch link) is not one.
+    // Parts are keyed by language code, so "en-GB" on an "en" page is the same document.
+    /** @type {Map<string, Doc>} */
+    const parts = new Map();
+    const key = (/** @type {string | undefined} */ l) => langCode(l ?? lang) || lang;
+    const part = (/** @type {string} */ k) => {
+      if (!parts.has(k)) parts.set(k, { kind: 'page', lang: k, units: [], links: [] });
+      return /** @type {Doc} */ (parts.get(k));
+    };
+    part(key(lang)).lang = lang;
+    for (const { lang: l, ...b } of blocks) part(key(l)).units.push({ ...b, key: null });
+    for (const { lang: l, ...link } of links)
+      (parts.get(key(l))?.units.length ? part(key(l)) : part(key(lang))).links?.push(link);
+    return [...parts.values()].filter((d, i) => i === 0 || d.units.length > 0);
   }
   if (ext === '.xcstrings')
     return readXcstrings(file).map(({ lang, strings }) => ({
@@ -207,6 +225,23 @@ function configPaths(config, dir) {
     /** @type {string[]} */ (list).map((p) => ({ lang: String(lang), path: resolve(dir, p) })),
   );
 }
+
+/**
+ * The words in a sentence a frequency list can judge, for the rare-word hint under --lint: those
+ * that start in lower case. A capital starts a name, a sentence or an abbreviation, which the list
+ * would call rare or the abbreviation hint already reads.
+ */
+export const rareCandidates = (/** @type {string} */ sentence) =>
+  // Not in an address ("hello@silentpixel.net"), and not the first half of a compound cut short
+  // ("opzeggings- en opschortingsrechten"): neither is a word as a reader meets it.
+  [
+    ...sentence
+      .replace(/\S+@\S+|\b(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:nl|com|net|org|io|eu)\b\S*/g, ' ')
+      .matchAll(/\p{L}+(?:-\p{L}+)*-?/gu),
+  ]
+    .map((m) => m[0])
+    .filter((w) => w.length >= 3 && /^\p{Ll}/u.test(w) && !w.endsWith('-'))
+    .map((w) => w.toLowerCase());
 
 /** A sentence as LiNT expects one: three words or more, ending in a full stop, ! or ?. */
 export const isProse = (/** @type {string} */ sentence) =>
@@ -249,6 +284,10 @@ export async function check(paths, options = {}) {
   /** Every strings file, to compare its languages. */
   /** @type {import('./pairs.js').StringsDoc[]} */
   const stringsDocs = [];
+  /** Under --lint, each document's words with where each is first used, for the rare-word hint. */
+  /** @type {{ lang: string, first: Map<string, { line: number, key: string | null, text: string }>, issues: object[] }[]} */
+  const wordDocs = [];
+  const rareWords = !!options.lint && config.rareWords !== false;
   /** @type {{ file: string, doc: Doc }[]} */
   const docs = [];
   for (const file of collect(paths)) {
@@ -277,6 +316,9 @@ export async function check(paths, options = {}) {
     const long = [];
     const issues = [];
     const shown = relative(cwd, file).split(sep).join('/');
+    /** @type {Map<string, { line: number, key: string | null, text: string }>} */
+    const first = new Map();
+    const judgeWords = rareWords && (lang === 'nl' || lang === 'en');
     for (const unit of doc.units) {
       const key = unit.key;
       if (key && ignoreKey.some((re) => re.test(key))) continue;
@@ -306,6 +348,9 @@ export async function check(paths, options = {}) {
               place: { ...at, text: sentence },
               issues,
             });
+        if (judgeWords)
+          for (const word of rareCandidates(sentence))
+            if (!first.has(word)) first.set(word, { ...at, text: sentence });
       }
       if (unit.paragraph && paragraph) {
         const issue = paragraphIssue(unit.text, paragraph);
@@ -340,6 +385,7 @@ export async function check(paths, options = {}) {
     };
     results.push(result);
     if (lang === 'nl' && places.length > 0) dutch.set(result, places);
+    if (first.size > 0) wordDocs.push({ lang, first, issues });
     if (doc.kind === 'strings')
       stringsDocs.push({
         file,
@@ -351,13 +397,32 @@ export async function check(paths, options = {}) {
   addSpellingIssues(spellings);
   if (config.languageFiles !== false) addPairIssues(stringsDocs);
 
-  if (options.lint && dutch.size > 0) {
+  if (options.lint && (dutch.size > 0 || wordDocs.length > 0)) {
     const entries = [...dutch.entries()];
+    /** @type {Record<string, Set<string>>} */
+    const asked = {};
+    for (const { lang, first } of wordDocs)
+      for (const word of first.keys()) (asked[lang] ??= new Set()).add(word);
     try {
       const reply = await lintScores(
         entries.map(([r, ps]) => ({ id: r.file, sentences: ps.map((p) => p.sentence) })),
         options.lintWith,
+        wordDocs.length > 0
+          ? Object.fromEntries(Object.entries(asked).map(([l, s]) => [l, [...s]]))
+          : undefined,
       );
+      // A rare word is a hint where a document first uses it: a reader may not know it.
+      for (const { lang, first, issues } of wordDocs)
+        for (const [word, place] of first) {
+          const zipf = reply.rare?.[lang]?.[word];
+          if (zipf !== undefined)
+            issues.push({
+              rule: 'rare-word',
+              message: `"${word}" is a rare word (Zipf ${zipf}): explain it, or use a more common one`,
+              hint: true,
+              ...place,
+            });
+        }
       entries.forEach(([result, ps], i) => {
         const scored = reply.documents[i];
         // Per sentence only in the JSON: the approximation's sentence scores are rough (the small

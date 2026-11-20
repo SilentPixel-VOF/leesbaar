@@ -3,7 +3,8 @@
 // leesbaar.config.json.
 //
 // A term is lower case. Several words are a phrase, matched word by word. A final "*" matches any
-// ending, so one entry covers a verb's forms ("verstrek*": verstrekt, verstrekken) and compounds.
+// ending, so one entry covers a verb's forms ("optimaliser*": optimaliseren, optimaliseert) and
+// compounds; it must not also cover another word ("verstrek*" would take "verstreken").
 // Written for leesbaar on 2026-11-16 from the plain-language advice both languages share (Dutch
 // B1 guidance and the US plainlanguage.gov word list): the formal word a writer reaches for, and
 // the everyday one a reader knows. Only words that are rarely the right choice in an interface are
@@ -46,7 +47,10 @@ export const HARD_WORDS = {
     'tracht*': 'proberen',
     'verifieer*': 'controleren',
     'verifiër*': 'controleren',
-    'verstrek*': 'geven',
+    // Not "verstrek*": "verstreken" (elapsed) is another word (silentpixel-site's terms, 2026-11-20).
+    verstrek: 'geven',
+    'verstrekk*': 'geven',
+    'verstrekt*': 'geven',
     'vigerend*': 'geldend',
     voornemens: 'van plan',
     wederom: 'weer, opnieuw',

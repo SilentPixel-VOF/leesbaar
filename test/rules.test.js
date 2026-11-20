@@ -30,6 +30,11 @@ test('a hard word is reported with its plainer word, in Dutch and English', () =
     { rule: 'hard-word', message: '"indien" has a plainer word: als' },
   ]);
   assert.deepEqual(rules('Als je wilt, kan dat.'), []);
+  // "verstrekt" and "verstrekking" are hard; "verstreken" (elapsed) is another word (the site's
+  // Dutch terms, 2026-11-20).
+  for (const s of ['Wij verstrekken gegevens.', 'Hij verstrekt ze.', 'De verstrekking.'])
+    assert.equal(rules(s)[0]?.message.split(':')[1], ' geven', s);
+  assert.deepEqual(rules('Nadat de termijn is verstreken.'), []);
   const en = sentenceIssues('Please utilize the form prior to Friday.', rulesFor('en'));
   assert.deepEqual(
     en.map((i) => i.message),

@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Ten step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl, link text, subheadings, double negatives, lists, spellings, language files); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Eleven step 6 items built (paragraphs to language files, and rare words under `--lint`); SARIF waits for publishing. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -19,7 +19,6 @@ _Last updated: 2026-11-20. Ten step 6 items built (paragraphs, abbreviations, st
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
 - Step 6 candidates (`Planning.md`) the owners have not chosen, each with its "Done when" there:
 - Dutch: tangconstructies from the LiNT helper's parse, under `--lint` (HAN 19).
-- Rare words from a frequency list; read its licence first.
 
 ## 🔨 In Progress
 
@@ -31,8 +30,6 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
 
 ## ✅ Done
 
-- "Haar" hint finds "Haar opslaan zou" and the possessive "haar plek" ("zijn") (2026-11-20).
-- A folder named for a language gives Markdown and strings theirs (`content/nl/`) (2026-11-20).
 - Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
@@ -43,13 +40,11 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
+- A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
+- Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-17 · A file can hold several documents: an `.xcstrings` gives one per language. `.po`
-  checked on mintty's translations; `.xcstrings` on fixtures only. Text-keys cut at 60 characters.
-- 2026-11-17 · Markdown and MDX read line by line, without a parser (MDX parsing would be several
-  dependencies). Component props named title, caption, name, label, description count as text.
 - 2026-11-17 · MIT, by the owners, for adoption: anyone can add it to CI without a legal review. The
   LiNT helper and Docker image keep their parts' own licences (alletaal-lint EUPL-1.2).
 - 2026-11-19 · "Ze"/"haar" for a thing is a new severity, a hint: shown, `::notice` under
@@ -71,6 +66,8 @@ _Nothing; the owners choose the next step 6 candidate from the Backlog._
   a hyphen, and a space in Dutch only; prefixes left out (different words on the site).
 - 2026-11-20 · Language files that match, by the owners: a missing key and different placeholders
   are errors, the same string (3+ words) and over 1.5 times as long are hints.
+- 2026-11-20 · Rare words only under `--lint`, from the helper: wordfreq's data is CC BY-SA 4.0,
+  so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
 
 _None yet._
 

@@ -26,6 +26,19 @@ from HTML. Sentences are parsed in one batch (nlp.pipe), and scored with alletaa
 Sentence methods, so the arithmetic stays theirs.
 
     python leesbaar_lint.py --check   prints the engine and exits 0 when everything loads
+
+Rare words. The request may also carry words per language, which the reply returns with their
+Zipf frequency when they are rare (below RARE: about once in ten million words or less):
+
+    {"documents": [...], "words": {"nl": ["onversleuteld", ...], "en": ["keystore", ...]}}
+    {"engine": ..., "documents": [...], "rare": {"nl": {"onversleuteld": 0.0}, "en": {"keystore": 1.3}}}
+
+The frequencies are wordfreq's, whose data is CC BY-SA 4.0 with attribution (wordfreq's README:
+SUBTLEX, OpenSubtitles, Google Books and others). leesbaar uses it only here, under --lint, so none
+of that data is part of leesbaar's own MIT package (decided by the owners, 2026-11-20). A Dutch
+compound counts as known when it splits into common parts ("klantportaal" is "klant" and
+"portaal", with a linking s or e allowed): Dutch writes compounds as one word, which a frequency
+list has mostly never seen (211 rare words on SilentPixel's pages without splitting, 41 with).
 """
 
 import json
@@ -34,9 +47,76 @@ from importlib.metadata import version
 
 import spacy
 from alletaal_lint.core import LintScorer, Sentence, WordStats
+from wordfreq import zipf_frequency
 
 MODEL = "nl_core_news_sm"  # the model alletaal-lint itself loads
 ENGINE = f"alletaal-lint {version('alletaal-lint')}, unreversed"
+RARE = 2.0  # a word below this Zipf frequency is rare
+PART = 3.0  # each part of a Dutch compound must be at least this common
+
+
+def verb(stem):
+    """The infinitives a Dutch verb stem may come from: "inlog" from "inloggen", "afreken" from
+    "afrekenen", "lanceer" from "lanceren", "streef" from "streven". A compound often starts
+    with one ("inlogmail", "lanceerdag", "streefdata")."""
+    out = {stem + "en", stem + stem[-1] + "en"}
+    if len(stem) >= 3 and stem[-2] == stem[-3] and stem[-2] in "aeou":  # a long vowel written once
+        last = {"f": "v", "s": "z"}.get(stem[-1], stem[-1])
+        out.add(stem[:-2] + last + "en")
+    return out
+
+
+def compound(word, depth=0):
+    """Whether a Dutch word splits into common parts, with a linking s or e allowed, and a verb
+    stem as the first part."""
+    if depth > 2:
+        return False
+    for i in range(3, len(word) - 2):
+        head, tail = word[:i], word[i:]
+        heads = [head, head[:-1]] if head.endswith(("s", "e")) else [head]
+        heads += list(verb(head))
+        if any(zipf_frequency(h, "nl") >= PART for h in heads) and (
+            zipf_frequency(tail, "nl") >= PART or compound(tail, depth + 1)
+        ):
+            return True
+    return False
+
+
+def stems(word):
+    """A Dutch word and the forms it may be inflected from: "navigeert" from "navigeren",
+    "gemailde" from "mailen", "echts" ("iets echts") from "echt". Rough, as a frequency list only
+    needs one of them to be common."""
+    out = {word}
+    for end in ("t", "s", "e", "de", "te", "en", "ste", "st"):
+        if word.endswith(end) and len(word) - len(end) >= 3:
+            stem = word[: -len(end)]
+            out |= {stem, stem + "en"}
+            if len(stem) >= 2 and stem[-1] == stem[-2]:  # "aanvinkt" fine, "zet" -> "zetten"
+                out.add(stem[:-1] + "en")
+    if word.startswith("ge") and len(word) > 5:  # a participle: "gemailde" from "mailen"
+        out |= stems(word[2:])
+    return out
+
+
+def known_nl(part):
+    """A Dutch word is known when it, a stem of it, or its parts as a compound are common."""
+    return any(zipf_frequency(s, "nl") >= RARE or compound(s) for s in stems(part))
+
+
+def rare(words):
+    """{lang: {word: zipf}} for the words that are rare, per language."""
+    out = {}
+    for lang, wordlist in words.items():
+        found = {}
+        for word in wordlist:
+            zipf = zipf_frequency(word, lang)
+            if zipf >= RARE:
+                continue
+            if lang == "nl" and all(known_nl(p) for p in word.split("-")):
+                continue
+            found[word] = round(zipf, 1)
+        out[lang] = found
+    return out
 
 
 def unreversed(score):
@@ -82,7 +162,10 @@ def main():
                 "sentences": [{"score": s, "level": lv} for s, lv in own],
             }
         )
-    reply = json.dumps({"engine": ENGINE, "documents": result}, ensure_ascii=False)
+    reply = {"engine": ENGINE, "documents": result}
+    if request.get("words"):
+        reply["rare"] = rare(request["words"])
+    reply = json.dumps(reply, ensure_ascii=False)
     sys.stdout.buffer.write(reply.encode("utf-8"))
 
 
