@@ -105,6 +105,13 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   beside one written together ("met een", "meteen") and prefixes ("e-bike", "bike") are left
   alone, and in English so are words apart beside a hyphenated one ("sign in", "sign-in").
   `"spellings": false` turns it off.
+- **Language files that match**: strings files that differ only by their language
+  (`messages/en.json` and `messages/nl.json`, `locales/nl/`, `res/values-nl/`, one `.xcstrings`)
+  are compared with English, or with the first language when there is none. A key in one and not
+  the other, and placeholders that differ (`{name}` in one, not the other), are errors: the app
+  would show a key or a broken string. A string the same in both (three words or more, so
+  "Feedback" passes) and a translation over 1.5 times as long are hints. On Nearwell: none of
+  the errors, 5 long Dutch strings. `"languageFiles": false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
@@ -237,6 +244,7 @@ turns a check off.
   "doubleNegatives": true,
   "lists": true,
   "spellings": true,
+  "languageFiles": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -266,6 +274,7 @@ turns a check off.
 - `doubleNegatives`: `false` turns off the Dutch double-negative hint.
 - `lists`: `false` turns off the hint for a list in running text.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
+- `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.

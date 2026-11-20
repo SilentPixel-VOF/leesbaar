@@ -19,6 +19,7 @@
 //     "doubleNegatives": true,
 //     "lists": true,
 //     "spellings": true,
+//     "languageFiles": true,
 //     "abbreviations": ["ICP", "WCAG"],
 //     "lint": false,
 //     "ignore": ["out/nl/privacy/**"],
@@ -34,7 +35,8 @@
 // thing, and "passive": true turns on the hint for the passive voice. "nominal": false turns off
 // the naamwoordstijl hint, "linkText": false the vague-link hint, "doubleNegatives": false the
 // Dutch double-negative hint, "lists": false the hint for a list in running text, "spellings":
-// false the hint for one word spelled two ways in a run. "abbreviations"
+// false the hint for one word spelled two ways in a run, "languageFiles": false the comparison of
+// a project's strings across languages. "abbreviations"
 // adds to the abbreviations a reader knows unexplained, or false turns that hint off. "lint" is
 // --lint: a LiNT score for Dutch from the Python helper. Paths and "ignore" are relative to the config
 // file's folder. An unknown field is an error, so a typo never silently turns a check off.
@@ -61,6 +63,7 @@ import { dirname, resolve } from 'node:path';
  *   doubleNegatives?: boolean,
  *   lists?: boolean,
  *   spellings?: boolean,
+ *   languageFiles?: boolean,
  *   abbreviations?: false | string[],
  *   lint?: boolean,
  *   ignore?: string[],
@@ -117,6 +120,7 @@ const FIELDS = {
   doubleNegatives: [(v) => typeof v === 'boolean', 'true or false'],
   lists: [(v) => typeof v === 'boolean', 'true or false'],
   spellings: [(v) => typeof v === 'boolean', 'true or false'],
+  languageFiles: [(v) => typeof v === 'boolean', 'true or false'],
   abbreviations: [(v) => v === false || isStrings(v), 'false, or a list of abbreviations'],
   lint: [(v) => typeof v === 'boolean', 'true or false'],
   ignore: [isStrings, 'a list of paths or patterns'],

@@ -1,0 +1,135 @@
+// Language files that match: a project's strings in one language beside the same strings in
+// another (messages/en.json and messages/nl.json, locales/nl/common.json, one .xcstrings file).
+// Unlike the other rules this compares documents, so it runs once the whole run is read.
+//
+// Files are a set when their paths are the same but for the language: in the file's name
+// (en.json, nl.json, messages.nl.json) or a folder (locales/en/, res/values-nl/), or one file
+// holding every language (.xcstrings). Each language is compared with English when the set has
+// it, else with the first language read.
+//
+// Four checks. A key in one language and not the other, and placeholders that differ ("{name}"
+// in one, not the other), are errors: the app shows a key or a broken string. A string the same in
+// both (three words or more, so "Feedback" and "LinkedIn" pass) and a translation far longer than
+// its source (it may not fit where the source does) are hints. Measured on Nearwell's messages,
+// 2026-11-20: 494 keys each, no key or placeholder off, 11 strings the same (all a word or a
+// name), 5 over 1.5 times as long.
+
+import { basename, dirname, join } from 'node:path';
+
+import { langCode } from './text.js';
+
+/** A string the same in both languages is a hint from this many words, placeholders aside. */
+const SAME_WORDS = 3;
+/** A translation is a hint when it is more than this many times as long as its source, */
+const LONGER = 1.5;
+/** and its source is at least this many characters (a short label grows easily). */
+const LONGER_FROM = 15;
+
+/**
+ * The set a strings file belongs to: its path with the language in its name or a folder made
+ * "*". A path without the language is its own set, so an .xcstrings file's languages are one set.
+ * @param {string} file @param {string} lang
+ */
+export function setId(file, lang) {
+  if (!lang) return file;
+  const name = basename(file)
+    .split('.')
+    .map((part, i, parts) => (i < parts.length - 1 && langCode(part) === lang ? '*' : part))
+    .join('.');
+  // Android's default strings are in res/values/, a translation in res/values-nl/.
+  const isLang = (/** @type {string} */ f) =>
+    f === 'values' ||
+    (/^(values-)?[a-z]{2}([-_][a-z]{2,4})?$/i.test(f) &&
+      langCode(f.replace(/^values-/, '')) === lang);
+  const folders = dirname(file)
+    .split(/[\\/]/)
+    .map((f) => (isLang(f) ? '*' : f));
+  return join(...folders, name);
+}
+
+/** The placeholders in a string as leesbaar reads it ({name}, and {x} for %s), sorted. */
+const holes = (/** @type {string} */ text) => (text.match(/\{[^{}]*\}/g) ?? []).sort();
+
+/** Words with a letter, placeholders aside. */
+const wordCount = (/** @type {string} */ text) =>
+  text
+    .replace(/\{[^{}]*\}/g, ' ')
+    .split(/\s+/)
+    .filter((w) => /\p{L}/u.test(w)).length;
+
+/**
+ * @typedef {{ file: string, lang: string,
+ *   units: { text: string, line: number, key: string | null }[], issues: object[] }} StringsDoc
+ */
+
+/**
+ * Compares each set of strings files across its languages and adds the findings to the
+ * documents they are in. A key missing from a file is reported in that file, without a line.
+ * @param {StringsDoc[]} docs
+ */
+export function addPairIssues(docs) {
+  /** @type {Map<string, StringsDoc[]>} */
+  const sets = new Map();
+  for (const doc of docs) {
+    const id = setId(doc.file, doc.lang);
+    if (!sets.has(id)) sets.set(id, []);
+    sets.get(id)?.push(doc);
+  }
+  for (const set of sets.values()) {
+    const langs = new Set(set.map((d) => d.lang));
+    if (langs.size < 2 || langs.size !== set.length) continue;
+    const source = set.find((d) => d.lang === 'en') ?? set[0];
+    const byKey = (/** @type {StringsDoc} */ d) =>
+      new Map(d.units.filter((u) => u.key).map((u) => [u.key, u]));
+    const from = byKey(source);
+    for (const doc of set) {
+      if (doc === source) continue;
+      const to = byKey(doc);
+      for (const [key, unit] of from)
+        if (!to.has(key))
+          doc.issues.push({
+            rule: 'missing-key',
+            message: `"${key}" is in ${source.lang} but not in ${doc.lang}`,
+            line: 0,
+            key,
+            text: unit.text,
+          });
+      for (const [key, unit] of to) {
+        const original = from.get(key);
+        if (!original) {
+          source.issues.push({
+            rule: 'missing-key',
+            message: `"${key}" is in ${doc.lang} but not in ${source.lang}`,
+            line: 0,
+            key,
+            text: unit.text,
+          });
+          continue;
+        }
+        const at = { line: unit.line, key, text: unit.text };
+        const [a, b] = [holes(original.text), holes(unit.text)];
+        if (a.join(' ') !== b.join(' '))
+          doc.issues.push({
+            rule: 'placeholders',
+            message: `placeholders ${b.join(' ') || 'none'} where ${source.lang} has ${a.join(' ') || 'none'}`,
+            ...at,
+          });
+        if (unit.text === original.text && wordCount(unit.text) >= SAME_WORDS)
+          doc.issues.push({
+            rule: 'untranslated',
+            message: `the same as in ${source.lang}: not translated?`,
+            hint: true,
+            ...at,
+          });
+        const ratio = unit.text.length / original.text.length;
+        if (original.text.length >= LONGER_FROM && ratio > LONGER)
+          doc.issues.push({
+            rule: 'longer',
+            message: `${ratio.toFixed(1)} times as long as in ${source.lang}: check that it fits`,
+            hint: true,
+            ...at,
+          });
+      }
+    }
+  }
+}

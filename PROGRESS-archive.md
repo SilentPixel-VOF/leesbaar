@@ -6,6 +6,19 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · Language files that match: keys and placeholders are errors, the rest hints.**
+  - The owners chose it as the next step 6 item, with this scope. Files are a set when their paths
+    differ only by the language (name, folder, Android's `values`/`values-nl`, or one
+    `.xcstrings`); each language is compared with English, else the first language read.
+  - A missing key or different placeholders break what the app shows, so they are errors and fail
+    `--strict`. A missing key is reported in the file that lacks it, without a line.
+  - Measured on Nearwell's `messages/`: 494 keys in each, no key or placeholder off. 11 strings
+    the same in both, all a word or a name ("Feedback", "LinkedIn", "Open {app}: {url}"), so the
+    same string is a hint only from three words, placeholders aside. Over 1.5 times as long: 5
+    Dutch strings (1.3 would give 33 of 292), from a source of 15 characters.
+  - A copy with one key deleted, a placeholder dropped and an English string pasted into `nl.json`
+    showed each, and `--strict` exited 1. `"languageFiles": false` turns it off. No dependency.
+
 - **2026-11-20 · SARIF moved to after publishing; two spellings of one word built instead.**
   - GitHub's code-scanning API on SilentPixel-VOF/leesbaar (private) answers 403, "Advanced
     Security must be enabled for this repository to use code scanning". A `--sarif` file would
@@ -412,3 +425,4 @@ Finished work rolled off the board, oldest first.
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
 - Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).
 - Opt-in hint for the Dutch passive: 120 of 120 right on the site, 60 tests (2026-11-19).
+- Passive hint quotes the verb's participle, finds "ongedaan kan worden" (2026-11-20).

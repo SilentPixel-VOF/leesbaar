@@ -176,11 +176,13 @@ Rules for pages:
 
 Translation files:
 
-* ⬜ Language files that match: keys missing in one language, placeholders that differ, a Dutch
+* ✅ Language files that match: keys missing in one language, placeholders that differ, a Dutch
   string equal to the English one (not translated), a Dutch string much longer than the English
   (may not fit). leesbaar already reads both files with their keys, in six formats. **Done when:**
   the owners decide it belongs in a readability tool, and on Nearwell's `messages/` each kind is
-  shown or none is found.
+  shown or none is found. Built (2026-11-20), chosen by the owners: keys and placeholders are
+  errors, the same string (3+ words) and over 1.5 times as long are hints. Nearwell: 5 long
+  strings, none of the rest; each kind shown on a copy with one of each broken.
 
 Output:
 

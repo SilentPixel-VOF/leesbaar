@@ -22,6 +22,7 @@ import {
   rulesFor,
   sentenceIssues,
 } from './rules.js';
+import { addPairIssues } from './pairs.js';
 import { addSpellingIssues, spellingForms } from './spellings.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
@@ -245,6 +246,9 @@ export async function check(paths, options = {}) {
   /** Every word's spelling in the run, for the hint for one word spelled two ways. */
   /** @type {import('./spellings.js').Occurrence[]} */
   const spellings = [];
+  /** Every strings file, to compare its languages. */
+  /** @type {import('./pairs.js').StringsDoc[]} */
+  const stringsDocs = [];
   /** @type {{ file: string, doc: Doc }[]} */
   const docs = [];
   for (const file of collect(paths)) {
@@ -336,8 +340,16 @@ export async function check(paths, options = {}) {
     };
     results.push(result);
     if (lang === 'nl' && places.length > 0) dutch.set(result, places);
+    if (doc.kind === 'strings')
+      stringsDocs.push({
+        file,
+        lang,
+        units: doc.units.filter((u) => !(u.key && ignoreKey.some((re) => re.test(u.key ?? '')))),
+        issues,
+      });
   }
   addSpellingIssues(spellings);
+  if (config.languageFiles !== false) addPairIssues(stringsDocs);
 
   if (options.lint && dutch.size > 0) {
     const entries = [...dutch.entries()];
