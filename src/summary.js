@@ -7,14 +7,17 @@
 export const MAX_FILES = 100;
 
 /** A table cell: a pipe or a line break would end the cell. */
-const cell = (/** @type {unknown} */ v) => String(v).replace(/\|/g, '\|').replace(/\s+/g, ' ');
+const cell = (/** @type {unknown} */ v) => String(v).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 
 /**
  * @param {any[]} results check()'s results, after the baseline
- * @param {{ maxWords: number, baseline?: { file?: string, known?: number, fixed?: number } }} run
+ * @param {{ maxWords: number, failing?: boolean,
+ *   baseline?: { file?: string, known?: number, fixed?: number } }} run
+ *   failing: whether findings fail the run (--strict or "fail": true). The line it gives tells
+ *   two runs in one job apart, such as a warning run and a --strict one.
  * @returns {string}
  */
-export function summary(results, { maxWords, baseline }) {
+export function summary(results, { maxWords, failing = false, baseline }) {
   const isHint = (/** @type {any} */ f) => f.hint === true;
   /** @type {Map<string, { findings: number, hints: number }>} */
   const rules = new Map();
@@ -39,6 +42,11 @@ export function summary(results, { maxWords, baseline }) {
   );
   if (baseline?.known)
     out.push(`${baseline.known} finding(s) known from the baseline not counted.`);
+  // Hints never fail a run, so only findings decide.
+  if (!failing) out.push('', 'Does not fail the run: warnings only (no `--strict`).');
+  else if (findings > 0)
+    out.push('', `**Fails the run**: ${findings} finding(s) under \`--strict\`.`);
+  else out.push('', 'Passes under `--strict`: no findings.');
   if (rules.size > 0) {
     out.push('', '| Rule | Findings | Hints |', '| --- | ---: | ---: |');
     for (const [rule, r] of [...rules].sort(

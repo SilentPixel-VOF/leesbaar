@@ -39,9 +39,28 @@ test('the summary counts per rule, busiest first, and per file, hints apart', ()
     '| long sentence (over 18 words) | 2 | 0 |',
     '| abbreviation | 0 | 2 |',
     '| hard-word | 1 | 0 |',
-    '| a\|b.html | nl | Flesch-Douma 70 | 2 | 1 | 1 |',
+    // A pipe in a name is escaped, or GitHub would read it as a new cell.
+    '| a\\|b.html | nl | Flesch-Douma 70 | 2 | 1 | 1 |',
     '| c.html | nl | Flesch-Douma 70 | 0 | 0 | 1 |',
   ]);
+});
+
+test('the summary says whether the run fails, so two runs in one job differ', () => {
+  const found = [result('a.html', [], 1), result('b.html', [{ rule: 'x', hint: true }])];
+  const hintsOnly = [result('b.html', [{ rule: 'x', hint: true }])];
+  assert.match(
+    summary(found, { maxWords: 18 }),
+    /Does not fail the run: warnings only \(no `--strict`\)\./,
+  );
+  assert.match(
+    summary(found, { maxWords: 18, failing: true }),
+    /\*\*Fails the run\*\*: 1 finding\(s\) under `--strict`\./,
+  );
+  // A hint never fails a run.
+  assert.match(
+    summary(hintsOnly, { maxWords: 18, failing: true }),
+    /Passes under `--strict`: no findings\./,
+  );
 });
 
 test('a clean run says so with no tables, and a long run lists the first files', () => {

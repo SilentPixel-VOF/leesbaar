@@ -202,5 +202,8 @@ if (options.json) {
 }
 // On GitHub, the counts per rule and per file on the run page as well.
 if (options.github && process.env.GITHUB_STEP_SUMMARY)
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary(results, { maxWords, baseline }));
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    summary(results, { maxWords, failing, baseline }),
+  );
 if (failing && longCount + issueCount > 0) process.exit(1);
