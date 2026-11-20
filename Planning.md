@@ -132,10 +132,11 @@ in `PROGRESS-archive.md`. A new Dutch rule starts as a hint; one that fires ofte
 
 Rules for Dutch text:
 
-* ⬜ Naamwoordstijl: a verb made into a noun ("het terugsturen van", "de uitvoering van"), the
-  second most common check in the Dutch tools. **Done when:** cases from our own text are flagged
-  and plain nouns ending in -ing ("de woning") are not, with the precision on silentpixel-site in
-  the README.
+* ✅ Naamwoordstijl: a verb made into a noun ("het terugsturen van", "de uitvoering van"), the
+  second most common check in the Dutch tools. Built (2026-11-20) as a hint on by default, for
+  "het" + a word in -en and a determiner + a word in -ing, each before "van", with nouns for things
+  on a list. On silentpixel-site, 7 hints on the pages and 22 in the terms, all naamwoordstijl;
+  none on Nearwell's strings. Precision in the README.
 * ✅ Abbreviations with no explanation (HAN 16, WCAG 3.1.4): a word in capitals not on an allow
   list (`API`, `EU`) and not spelled out at its first use. Built (2026-11-20) as a hint, once per
   document; `"abbreviations"` extends the list or turns it off. On the site's build, 73 hints, all

@@ -677,3 +677,48 @@ export const KNOWN_ABBREVIATIONS = [
   'BTW',
   'KVK',
 ];
+
+/** Words for the Dutch naamwoordstijl hint (rules.js, `nominalIssues`). */
+export const NOMINAL = {
+  /** Words before "van" that open the pattern: "de uitvoering van", "het terugsturen van". */
+  determiners: ['de', 'het', 'een', 'deze', 'die', 'elke'],
+  /**
+   * Nouns in -ing that name a thing, not an action: "de woning van", "de oplossing van". Matched
+   * as an ending too, so "privacyverklaring" is covered by "verklaring".
+   */
+  things: [
+    'woning',
+    'rekening',
+    'regering',
+    'vergadering',
+    'opleiding',
+    'richting',
+    'omgeving',
+    'ervaring',
+    'mening',
+    'verzekering',
+    'vereniging',
+    'afdeling',
+    'instelling',
+    'uitnodiging',
+    'aanbieding',
+    'tekening',
+    'kleding',
+    'verpakking',
+    'beschrijving',
+    'oplossing',
+    'leiding',
+    'briefing',
+    'verklaring',
+    'koning',
+    'aflevering',
+    'bijeenkomst',
+    'stichting',
+    'beweging',
+    'uitzondering',
+    'voorwaarde',
+    'toelichting',
+  ],
+  /** Nouns in -en after "het" that are no verb: "het leven van", "het gegeven van". */
+  hetNouns: ['gegeven', 'wezen', 'gebeuren'],
+};

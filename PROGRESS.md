@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
+_Last updated: 2026-11-20. Four step 6 items built (paragraphs, abbreviations, step summary, naamwoordstijl). Steps 1 to 5 built and tested on silentpixel-site and Nearwell; silentpixel-site checks its build with the action in CI; not published._
 
 ---
 
@@ -28,9 +28,7 @@ _Last updated: 2026-11-20. Both hint fixes and language folders built. Steps 1 t
 
 ## 🔨 In Progress
 
-Chosen by the owners on 2026-11-20, in this order:
-
-- Dutch: naamwoordstijl hint.
+_Nothing yet._
 
 ## 📌 Standing facts
 
@@ -38,7 +36,6 @@ Chosen by the owners on 2026-11-20, in this order:
 
 ## ✅ Done
 
-- The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
@@ -50,6 +47,7 @@ Chosen by the owners on 2026-11-20, in this order:
 - Long paragraphs: a hint over 100 words, sentence limit optional, 62 tests (2026-11-20).
 - Abbreviations not spelled out: a hint at first use, 73 on the site, 63 tests (2026-11-20).
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
+- Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 
 ## 📝 Notes & Decisions
 

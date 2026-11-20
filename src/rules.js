@@ -11,6 +11,7 @@ import {
   HARD_WORDS,
   KNOWN_ABBREVIATIONS,
   NEXT_STEP,
+  NOMINAL,
   PASSIVE,
   PRONOUN,
 } from './lists.js';
@@ -76,6 +77,7 @@ export function rulesFor(lang, config = {}) {
     nextStep: config.errorMessages === false ? null : (NEXT_STEP[lang] ?? null),
     pronouns: lang === 'nl' && config.pronouns !== false,
     passive: lang === 'nl' && config.passive === true,
+    nominal: lang === 'nl' && config.nominal !== false,
     abbreviations:
       config.abbreviations === false
         ? null
@@ -110,6 +112,7 @@ export function sentenceIssues(sentence, rules) {
     });
   if (rules.pronouns) issues.push(...pronounIssues(sentence));
   if (rules.passive) issues.push(...passiveIssues(sentence));
+  if (rules.nominal) issues.push(...nominalIssues(sentence));
   return issues;
 }
 
@@ -428,6 +431,43 @@ export function abbreviationIssues(sentence, rules, seen) {
       issues.push({
         rule: 'abbreviation',
         message: `"${abbr}" is not spelled out at its first use: explain it, or list it under "abbreviations" in the config`,
+        hint: true,
+      });
+  }
+  return issues;
+}
+
+const NOMINAL_DET = new Set(NOMINAL.determiners);
+const NOMINAL_HET_NOUNS = new Set([...NOMINAL.hetNouns, ...PRONOUN.nounsInEn]);
+
+/**
+ * Naamwoordstijl: a verb made into a noun and tied on with "van" ("het terugsturen van de
+ * bestelling", "de uitvoering van de opdracht"), the second most common check in Dutch writing
+ * tools. The verb itself reads easier ("de bestelling terugsturen"). A hint: some of these are
+ * the clearest way to say it, and an -ing word is often a plain noun ("de woning van"), so nouns
+ * for things are on a list (lists.js). On by default for Dutch; "nominal": false turns it off.
+ * @param {string} sentence @returns {Issue[]}
+ */
+export function nominalIssues(sentence) {
+  const w = tokens(sentence);
+  const issues = [];
+  for (let i = 0; i + 2 < w.length; i++) {
+    if (w[i + 2] !== 'van' || !NOMINAL_DET.has(w[i])) continue;
+    const word = w[i + 1];
+    let verb = null;
+    if (w[i] === 'het' && word.length >= 5 && word.endsWith('en') && !NOMINAL_HET_NOUNS.has(word))
+      verb = word;
+    else if (
+      w[i] !== 'het' &&
+      word.length >= 6 &&
+      word.endsWith('ing') &&
+      !NOMINAL.things.some((t) => word.endsWith(t))
+    )
+      verb = `${word.slice(0, -3)}en`;
+    if (verb)
+      issues.push({
+        rule: 'nominal',
+        message: `"${w[i]} ${word} van" is naamwoordstijl: the verb ("${verb}") often reads easier`,
         hint: true,
       });
   }

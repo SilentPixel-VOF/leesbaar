@@ -346,3 +346,4 @@ Finished work rolled off the board, oldest first.
 - Step 5, second part: iOS `.xcstrings` and gettext `.po` readers, 52 tests (2026-11-17).
 - Step 5 done: Markdown and MDX, matching the built site sentence for sentence, 57 tests (2026-11-17).
 - The action run by GitHub on a sample page, `action.yml` workflow (2026-11-17).
+- The action reachable from the organization's repositories: Actions access set by an owner (2026-11-17).

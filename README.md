@@ -75,6 +75,12 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **Error messages** that state a problem without saying what to do ("Ongeldig e-mailadres.").
 - **"Ze" or "haar" for a thing**, a hint for Dutch text translated from English
   ([below](#ze-or-haar-for-a-thing)).
+- **Naamwoordstijl** in Dutch, a hint: a verb made into a noun and tied on with "van" ("het
+  bijwerken van bibliotheken", "de uitvoering van de overeenkomst"), where the verb reads easier.
+  Nouns for things ("de woning van", "de privacyverklaring van") are on a list and left alone.
+  On SilentPixel's Dutch pages: 7 hints, and 22 in its legal terms, all naamwoordstijl; a few read
+  fine as they are ("het sluiten van de overeenkomst"), which is why it is a hint. `"nominal":
+  false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
@@ -201,6 +207,7 @@ turns a check off.
   "errorMessages": true,
   "pronouns": true,
   "passive": false,
+  "nominal": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -223,6 +230,7 @@ turns a check off.
 - `pronouns`: `false` turns off the hint for ["ze" or "haar" for a thing](#ze-or-haar-for-a-thing).
 - `abbreviations`: abbreviations your readers know without an explanation, added to the
   starter list. `false` turns the hint off.
+- `nominal`: `false` turns off the naamwoordstijl hint.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.

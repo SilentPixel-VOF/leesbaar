@@ -279,3 +279,35 @@ test('an abbreviation is a hint at its first use in a document, unless explained
   assert.equal(issue.rule, 'abbreviation');
   assert.equal(issue.hint, true);
 });
+
+test('naamwoordstijl is a hint, in Dutch only, and a noun for a thing is left alone', () => {
+  const nl = rulesFor('nl');
+  const found = (/** @type {string} */ s, rules = nl) =>
+    sentenceIssues(s, rules)
+      .filter((i) => i.rule === 'nominal')
+      .map((i) => i.message.split('"').slice(1, 4).join('"'));
+  // silentpixel-site's pages and terms, 2026-11-20.
+  assert.deepEqual(found('Dat geldt ook voor back-ups en het bijwerken van bibliotheken.'), [
+    'het bijwerken van" is naamwoordstijl: the verb ("bijwerken',
+  ]);
+  assert.deepEqual(
+    found('Zij gebruiken deze uitsluitend voor de uitvoering van de overeenkomst.'),
+    ['de uitvoering van" is naamwoordstijl: the verb ("uitvoeren'],
+  );
+  assert.deepEqual(found('Het wissen van de gegevens loopt via een aparte verbinding.'), [
+    'het wissen van" is naamwoordstijl: the verb ("wissen',
+  ]);
+  for (const s of [
+    'De woning van mijn ouders.',
+    'Lees de privacyverklaring van Nearwell.',
+    'Dat is de oplossing van het probleem.',
+    'Het leven van een accu is lang.',
+    'Een gegeven van de markt.',
+    'Wij werken aan het verbeteren.',
+  ])
+    assert.deepEqual(found(s), [], s);
+  const [issue] = sentenceIssues('Het wissen van de gegevens.', nl);
+  assert.equal(issue.hint, true);
+  assert.deepEqual(found('Het wissen van de gegevens.', rulesFor('nl', { nominal: false })), []);
+  assert.deepEqual(sentenceIssues('The deleting of the data.', rulesFor('en')), []);
+});
