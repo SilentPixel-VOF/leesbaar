@@ -6,6 +6,19 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-20 · A list in running text: a hint from five items, not four; amends Planning.md.**
+  - Items are the short parts (at most five words) between commas, ending in a part with "en" or
+    "of" ("and", "or"). A part that opens with a word that starts a clause ("die", "omdat",
+    "zoals", "which") is not an item, so commas around a clause make no list.
+  - At four items, as HAN 20 and the spec had it: 208 hints on the site's build, its old Dutch
+    terms and Nearwell, most of them short lists that read fine ("snel, helder, toegankelijk en
+    betrouwbaar"). Four items with phrases of two words or more on average still gave 124, and
+    the average was skewed when a sentence's opening words fell into the run.
+  - At five: 60 on the site's build (both languages, legal pages included), 2 in Nearwell, 17 in
+    the old Dutch terms, all real enumerations ("De pilot is gepland met één importeur, één
+    fietsmerk, drie dealers, ...").
+  - A hint, on for Dutch and English; `"lists": false` turns it off. No dependency.
+
 - **2026-11-20 · Dutch double negatives as a hint, on by default.**
   - "niet", "geen" or "nooit", at most one word such as "helemaal" or "zo" between, then a word in
     on- that negates another word, or "niet/nooit zonder". Words in on- are recognised by shape;
@@ -379,3 +392,4 @@ Finished work rolled off the board, oldest first.
 - silentpixel-site's CI runs the action on `out/` with a 674-finding baseline; `check:reading` gone (2026-11-17).
 - README rewritten for strangers: why, install from a clone, real sample output, privacy (2026-11-17).
 - MIT licence: `LICENSE`, `package.json`, README (2026-11-17).
+- Hint for Dutch "ze"/"haar" for a thing: 38 of 38 right on the site's old text, 59 tests (2026-11-19).

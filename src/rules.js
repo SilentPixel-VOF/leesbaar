@@ -11,6 +11,7 @@ import {
   ERROR_KEY,
   HARD_WORDS,
   KNOWN_ABBREVIATIONS,
+  LIST_WORDS,
   NEXT_STEP,
   NOMINAL,
   VAGUE_LINKS,
@@ -82,6 +83,7 @@ export function rulesFor(lang, config = {}) {
     nominal: lang === 'nl' && config.nominal !== false,
     linkText: config.linkText !== false,
     doubleNegatives: lang === 'nl' && config.doubleNegatives !== false,
+    lists: config.lists === false ? null : (LIST_WORDS[lang] ?? null),
     abbreviations:
       config.abbreviations === false
         ? null
@@ -118,6 +120,8 @@ export function sentenceIssues(sentence, rules) {
   if (rules.passive) issues.push(...passiveIssues(sentence));
   if (rules.nominal) issues.push(...nominalIssues(sentence));
   if (rules.doubleNegatives) issues.push(...doubleNegativeIssues(sentence));
+  const list = listIssue(sentence, rules);
+  if (list) issues.push(list);
   return issues;
 }
 
@@ -440,6 +444,51 @@ export function abbreviationIssues(sentence, rules, seen) {
       });
   }
   return issues;
+}
+
+/** The longest item, in words, that still counts as one item of a list. */
+const LIST_ITEM_WORDS = 5;
+/**
+ * The fewest items that make a hint. Four, as HAN 20 has it, gave 208 hints on SilentPixel's
+ * site and terms, most of them short lists that read fine ("snel, helder, toegankelijk en
+ * betrouwbaar"); five gives the long ones.
+ */
+const LIST_ITEMS = 5;
+
+/**
+ * A list in running text (HAN 20): five or more items joined by commas and a last "en" or "of"
+ * ("and", "or") that could be bullets. Items are short parts between commas; a part that opens
+ * with a word that starts a clause ("die", "omdat", "which") is a clause, not an item, so commas
+ * around a clause do not make a list. A hint: a list of short words often reads fine in a
+ * sentence. "lists": false turns it off.
+ * @param {string} sentence @param {Rules} rules @returns {Issue | null}
+ */
+export function listIssue(sentence, rules) {
+  const words = rules.lists;
+  if (!words) return null;
+  const parts = sentence.split(/,\s+/).map((p) => tokens(p));
+  const isItem = (/** @type {string[]} */ p) =>
+    p.length >= 1 && p.length <= LIST_ITEM_WORDS && !words.clause.includes(p[0]);
+  for (let k = 1; k < parts.length; k++) {
+    const at = parts[k].findIndex((w) => words.joiners.includes(w));
+    if (at < 0 || at > LIST_ITEM_WORDS) continue;
+    if (at > 0 && !isItem(parts[k].slice(0, at))) continue;
+    let j = k - 1;
+    while (j >= 0 && isItem(parts[j])) j--;
+    const middle = k - 1 - j;
+    if (middle === 0) continue;
+    // The part before the run ends in the first item ("Wij bouwen websites, apps, ..."), unless
+    // it is a clause ("Als we dat afspreken, ...").
+    const lead = j >= 0 && !words.clause.includes(parts[j][0]) ? 1 : 0;
+    const items = middle + (at > 0 ? 2 : 1) + lead;
+    if (items >= LIST_ITEMS)
+      return {
+        rule: 'list',
+        message: `${items} items in one sentence: a bulleted list may read easier`,
+        hint: true,
+      };
+  }
+  return null;
 }
 
 const NOMINAL_DET = new Set(NOMINAL.determiners);

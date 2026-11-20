@@ -148,9 +148,10 @@ Rules for Dutch text:
   in sentences or words. Built (2026-11-20) as a hint over 100 words, with a sentence limit a
   project can set (`"paragraph"`); only an HTML `<p>` or Markdown running text counts. Five
   sentences flagged 51 of the site's paragraphs, 100 words 11.
-* ⬜ A list in running text (HAN 20): a sentence of four or more items joined by commas and "en"
-  that could be bullets. **Done when:** cases from our pages are flagged and a sentence with
-  commas around a clause is not.
+* ✅ A list in running text (HAN 20): a sentence of five or more items joined by commas and "en"
+  that could be bullets (four flagged 208 sentences, mostly fine; decision log 2026-11-20).
+  **Done when:** cases from our pages are flagged and a sentence with commas around a clause is
+  not.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ⬜ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already

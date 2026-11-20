@@ -346,3 +346,50 @@ test('a double negative is a hint in Dutch, and "niet" with a plain word is not'
   );
   assert.deepEqual(sentenceIssues('That is not impossible.', rulesFor('en')), []);
 });
+
+test('a list of five or more items in a sentence is a hint; commas around a clause are not', () => {
+  const found = (/** @type {string} */ s, lang = 'nl', config = {}) =>
+    sentenceIssues(s, rulesFor(lang, config))
+      .filter((i) => i.rule === 'list')
+      .map((i) => i.message);
+  // silentpixel-site's pages, 2026-11-20.
+  assert.deepEqual(
+    found(
+      'De pilot is gepland met één importeur, één fietsmerk, drie dealers, twee reparatiewerkplaatsen en een recycler of revisiebedrijf.',
+    ),
+    ['5 items in one sentence: a bulleted list may read easier'],
+  );
+  assert.deepEqual(
+    found(
+      'Wat je wist, staat in de contacten van je telefoon, op LinkedIn, in je inbox, in je agenda en in losse notities.',
+    ),
+    ['5 items in one sentence: a bulleted list may read easier'],
+  );
+  assert.deepEqual(
+    found(
+      'Contacten, gesprekken, relaties, taken, inzicht in je netwerk, een AI-assistent, kansen en koppelingen.',
+    ),
+    ['8 items in one sentence: a bulleted list may read easier'],
+  );
+  assert.deepEqual(
+    found(
+      'No GPS tracking, no ride statistics, no remote locking, no firmware updates, no marketplace and no blockchain.',
+      'en',
+    ),
+    ['6 items in one sentence: a bulleted list may read easier'],
+  );
+  for (const s of [
+    // Four items read fine in a sentence.
+    'De delen die er zijn, moeten zo goed zijn als je ze kunt maken: snel, helder, toegankelijk en betrouwbaar.',
+    // Commas around a clause.
+    'Als je wilt, kun je, zoals gezegd, ook bellen en mailen.',
+    'De app, die we in 2024 bouwden, werkt snel, veilig en goed.',
+    'Als we dat afspreken, zorgen we voor onderhoud, updates en verdere ontwikkeling.',
+    'Een sterke zin zonder komma en zonder opsomming.',
+  ])
+    assert.deepEqual(found(s), [], s);
+  const list = 'Naam, bedrijf, functie, e-mail, telefoon, links en labels.';
+  assert.equal(sentenceIssues(list, rulesFor('nl')).find((i) => i.rule === 'list')?.hint, true);
+  assert.deepEqual(found(list, 'nl', { lists: false }), []);
+  assert.deepEqual(found(list, 'de'), []);
+});

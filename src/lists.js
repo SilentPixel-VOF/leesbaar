@@ -678,6 +678,74 @@ export const KNOWN_ABBREVIATIONS = [
   'KVK',
 ];
 
+/**
+ * Words for the hint for a list in running text (rules.js, `listIssue`): the words that join the
+ * last item, and words that open a clause, so that a part starting with one is not an item.
+ * @type {Record<string, { joiners: string[], clause: string[] }>}
+ */
+export const LIST_WORDS = {
+  nl: {
+    joiners: ['en', 'of'],
+    clause: [
+      'die',
+      'dat',
+      'wat',
+      'waar',
+      'waarin',
+      'waarmee',
+      'als',
+      'omdat',
+      'zodat',
+      'zoals',
+      'wanneer',
+      'terwijl',
+      'maar',
+      'want',
+      'dus',
+      'tenzij',
+      'hoewel',
+      'nadat',
+      'voordat',
+      'zodra',
+      'indien',
+      'mits',
+      'welke',
+      'wie',
+      'dan',
+      'en',
+      'of',
+    ],
+  },
+  en: {
+    joiners: ['and', 'or'],
+    clause: [
+      'which',
+      'that',
+      'who',
+      'whom',
+      'whose',
+      'where',
+      'when',
+      'while',
+      'if',
+      'unless',
+      'because',
+      'so',
+      'but',
+      'although',
+      'though',
+      'since',
+      'as',
+      'after',
+      'before',
+      'once',
+      'then',
+      'and',
+      'or',
+    ],
+  },
+};
+
 /** Words for the Dutch double-negative hint (rules.js, `doubleNegativeIssues`). */
 export const DOUBLE_NEGATIVE = {
   /** A negation that opens the pattern: "niet onmogelijk", "geen onbekende", "nooit ongeldig". */

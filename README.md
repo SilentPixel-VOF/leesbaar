@@ -94,6 +94,11 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   onmiddellijk", "niet ongedaan", "onderzoek") and the idiom "niet zonder meer" are left alone.
   On SilentPixel's Dutch pages and legal terms: 5 hints, all double negatives.
   `"doubleNegatives": false` turns it off.
+- **A list in running text**, a hint: five or more items joined by commas and a last "en" or "of"
+  ("and", "or"), which may read easier as bullets. Commas around a clause ("die", "omdat",
+  "which") do not make a list. Four items, as the HAN guide has it, flagged 208 sentences on
+  SilentPixel's site and terms, mostly short lists that read fine; five flags the long ones.
+  `"lists": false` turns it off.
 - **Optionally, the passive voice** in Dutch, a hint you turn on ([below](#the-passive-voice-optional)).
 - **Optionally, a LiNT score** for Dutch, from a Python helper ([below](#a-lint-score-for-dutch-optional)).
 
@@ -224,6 +229,7 @@ turns a check off.
   "nominal": true,
   "linkText": true,
   "doubleNegatives": true,
+  "lists": true,
   "abbreviations": ["API", "UX"],
   "lint": false,
   "ignore": ["out/nl/privacy/**"],
@@ -251,6 +257,7 @@ turns a check off.
 - `nominal`: `false` turns off the naamwoordstijl hint.
 - `linkText`: `false` turns off the vague-link hint.
 - `doubleNegatives`: `false` turns off the Dutch double-negative hint.
+- `lists`: `false` turns off the hint for a list in running text.
 - `passive`: `true` turns on the hint for [the passive voice](#the-passive-voice-optional).
 - `ignore`, `ignoreKeys`: files and keys to leave out. `*` is any run within one part, `**` across
   parts, and a pattern without a wildcard covers everything below it.
