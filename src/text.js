@@ -8,12 +8,13 @@
 // trend between versions of a text, not a grade.
 
 /**
- * Splits a block into sentences: at . ! ? … followed by a space and a capital, digit, quote or a
- * placeholder ("{app} remembers").
+ * Splits a block into sentences: at . ! ? … (and any closing quotes after it, as in „Klaar?”)
+ * followed by a space and a capital, digit, opening quote (the Dutch „ too) or a placeholder
+ * ("{app} remembers").
  */
 export function sentences(block) {
   return block
-    .split(/(?<=[.!?…])\s+(?=[\p{Lu}\d‘“"'({])/u)
+    .split(/(?<=[.!?…][”’"']*)\s+(?=[\p{Lu}\d‘“„"'({])/u)
     .map((s) => s.trim())
     .filter(Boolean);
 }

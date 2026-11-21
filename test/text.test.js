@@ -15,6 +15,34 @@ test('splits sentences at a full stop before a capital, not inside a name or a n
   assert.deepEqual(sentences('Saved. {app} remembers it.'), ['Saved.', '{app} remembers it.']);
 });
 
+test('a sentence may open with the Dutch low quote „', () => {
+  assert.deepEqual(
+    sentences(
+      'Dat neemt meer verwarring weg. „Factuur naar klant sturen” is langer dan „Verzenden”.',
+    ),
+    ['Dat neemt meer verwarring weg.', '„Factuur naar klant sturen” is langer dan „Verzenden”.'],
+  );
+  assert.deepEqual(sentences('It starts with a sentence. “What if?” is a question.'), [
+    'It starts with a sentence.',
+    '“What if?” is a question.',
+  ]);
+});
+
+test('a sentence ends after a closing quote that follows its ? or .', () => {
+  assert.deepEqual(
+    sentences('Een zin. „Wat als dealers het konden zien?” Daarna volgen vooral besluiten.'),
+    ['Een zin.', '„Wat als dealers het konden zien?”', 'Daarna volgen vooral besluiten.'],
+  );
+  assert.deepEqual(sentences('He said “stop.” Then he left. ‘Why?’ Nobody knew.'), [
+    'He said “stop.”',
+    'Then he left.',
+    '‘Why?’',
+    'Nobody knew.',
+  ]);
+  // A quote inside a sentence, not after its end, still does not split it.
+  assert.deepEqual(sentences('Kies „Verzenden” Daarna niets.'), ['Kies „Verzenden” Daarna niets.']);
+});
+
 test('counts words, not punctuation', () => {
   assert.equal(words('Van idee tot lancering: we bouwen het.').length, 7);
   assert.equal(words('Zo – of anders · niet').length, 4);
