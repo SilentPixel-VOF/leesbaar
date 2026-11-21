@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-20. v0.2.2 in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
+_Last updated: 2026-11-21. v0.2.3 (Dutch quotes split sentences) released; v0.2.2 in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
 
 ---
 
@@ -17,6 +17,8 @@ _Last updated: 2026-11-20. v0.2.2 in CI on silentpixel-site, Nearwell, unhook, a
 - **After publishing**: `--sarif` for GitHub code scanning. Code scanning needs Advanced Security
   on a private repository (403 on leesbaar, 2026-11-20); it is free on public ones.
 - **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
+  Provenance needs a public `repository` (npm docs, 2026-11-20), so the repository goes public
+  first; trusted publishing (OIDC) needs no token. `leesbaar` still free on npm on 2026-11-20.
 
 ## 🔨 In Progress
 
@@ -28,7 +30,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
@@ -40,6 +41,7 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
+- A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
 
 ## 📝 Notes & Decisions
 
