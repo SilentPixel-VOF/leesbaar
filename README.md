@@ -105,10 +105,10 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   with a question word (how, what, which, where, when, whether, who, why; hoe, wat, welke, waar,
   wanneer, wie, waarom) and a second one opens a clause after a comma or "and"/"en". It names
   what a page covers instead of saying something, and readers now take it as text a language
-  model wrote. A real question ("...?") passes, and so do "hoe meer, hoe beter" and ", which" (a
-  relative clause). A list of what a privacy statement holds can be one on purpose: the
-  baseline keeps it. On SilentPixel's apps it found 12 in Marnu, 29 in Battery Passport (most
-  of them its legal pages and placeholders) and 2 in Nearwell. `"questionLists": false` turns
+  model wrote. A real question ("...?") passes, and so do "hoe meer, hoe beter", ", which" (a
+  relative clause) and a first clause that is not an item ("When you join, it receives..."). A list of what a privacy statement holds can be one on purpose: the
+  baseline keeps it. On SilentPixel's repositories it found 11 in Marnu, 4 in Nearwell, 16 in
+  Battery Passport (its legal pages and placeholders) and 17 on the studio site. `"questionLists": false` turns
   it off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,

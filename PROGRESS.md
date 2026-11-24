@@ -41,7 +41,7 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
-- A list of questions where a statement belongs: a finding, 43 in three apps, 99 tests (2026-11-24).
+- A list of questions where a statement belongs: a finding, 48 in four repos, 99 tests (2026-11-24).
 
 ## 📝 Notes & Decisions
 

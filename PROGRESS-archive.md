@@ -14,7 +14,8 @@ on the board has no write-up here.
     is. Where it is the content (what a privacy statement holds, a placeholder that prompts what to
     write), the project's baseline keeps it.
   - Text before and after a colon counts apart; ", which" and "welk(e)" after a comma do not count
-    (relative clauses); "hoe meer, hoe beter" passes. Not caught: a statement with a question
+    (relative clauses); "hoe meer, hoe beter" passes, and so does a first clause the next one
+    does not continue ("When you join, it receives..."). Not caught: a statement with a question
     clause as its subject ("What we keep, and why, is in the policy"), left to the baseline.
 
 - **2026-11-20 · A key set to `null` is there, not missing.**

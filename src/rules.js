@@ -154,6 +154,14 @@ export function questionListIssue(sentence, rules) {
     if (!words.start.includes(first)) continue;
     // "Hoe lager, hoe meer": a comparison, not two questions.
     if (words.comparative && /er$/.test(bare(raw[1] ?? ''))) continue;
+    // A clause after the first comma that opens with no question word makes the first one a
+    // subordinate clause, not an item: "When you join, it receives...", "Wie erop tikt, opent...".
+    const comma = raw.findIndex((w) => /,$/.test(w));
+    if (comma >= 0) {
+      let next = bare(raw[comma + 1] ?? '');
+      if (words.joiners.includes(next)) next = bare(raw[comma + 2] ?? '');
+      if (!words.start.includes(next) && !words.joined.includes(next)) continue;
+    }
     const found = [first];
     for (let i = 1; i < raw.length; i++) {
       const w = bare(raw[i]);

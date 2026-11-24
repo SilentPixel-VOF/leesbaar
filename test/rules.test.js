@@ -431,6 +431,14 @@ test('a list of questions where a statement belongs is a finding', () => {
   ])
     assert.equal(flagged(s), undefined, s);
   assert.equal(flagged('Hoe lager, hoe meer er van elke euro overblijft.', 'nl'), undefined);
+  assert.equal(
+    flagged('When you join, it receives the name you show and when you join and leave.'),
+    undefined,
+  );
+  assert.equal(
+    flagged('Wie erop tikt, opent de meldingen in de app, waar de details staan.', 'nl'),
+    undefined,
+  );
   assert.equal(flagged('Wie wat ziet, en waar het staat.', 'nl')?.rule, 'question-list');
   const off = sentenceIssues(
     'What is public and what is restricted.',
