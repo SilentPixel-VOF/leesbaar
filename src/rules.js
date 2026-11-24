@@ -17,6 +17,7 @@ import {
   VAGUE_LINKS,
   PASSIVE,
   PRONOUN,
+  QUESTION_WORDS,
 } from './lists.js';
 import { sentences } from './text.js';
 
@@ -84,6 +85,7 @@ export function rulesFor(lang, config = {}) {
     linkText: config.linkText !== false,
     doubleNegatives: lang === 'nl' && config.doubleNegatives !== false,
     lists: config.lists === false ? null : (LIST_WORDS[lang] ?? null),
+    questionLists: config.questionLists === false ? null : (QUESTION_WORDS[lang] ?? null),
     abbreviations:
       config.abbreviations === false
         ? null
@@ -122,7 +124,58 @@ export function sentenceIssues(sentence, rules) {
   if (rules.doubleNegatives) issues.push(...doubleNegativeIssues(sentence));
   const list = listIssue(sentence, rules);
   if (list) issues.push(list);
+  const questions = questionListIssue(sentence, rules);
+  if (questions) issues.push(questions);
   return issues;
+}
+
+const bare = (/** @type {string} */ w) =>
+  w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '').toLowerCase();
+
+/**
+ * A list of questions where a statement belongs: "How invoices are numbered and what they say.",
+ * "What you charged, what you can reclaim, what you owe.", "Privacy lessons: who sees what, what
+ * leaves the system, and where data lives." The sentence, or the part after its first colon,
+ * opens with a question word, and a second one opens a clause after a comma or "and". It names
+ * what a page covers instead of saying anything about it, and readers now take it as text a
+ * language model wrote. A real question (ending in "?") passes. A finding, not a hint: write the
+ * fact itself, or drop the line. A list of the data a privacy statement covers can be such a list
+ * on purpose; the baseline keeps it. "questionLists": false turns it off.
+ * @param {string} sentence @param {Rules} rules @returns {Issue | null}
+ */
+export function questionListIssue(sentence, rules) {
+  const words = rules.questionLists;
+  if (!words || /\?\s*["'’”)]*\s*$/.test(sentence)) return null;
+  // The parts before and after a colon count apart: "What stays is a record: the address and
+  // whether it arrived" opens with a question word but lists nothing.
+  for (const part of sentence.split(/:\s+/)) {
+    const raw = part.split(/\s+/).filter(Boolean);
+    const first = bare(raw[0] ?? '');
+    if (!words.start.includes(first)) continue;
+    // "Hoe lager, hoe meer": a comparison, not two questions.
+    if (words.comparative && /er$/.test(bare(raw[1] ?? ''))) continue;
+    // A clause after the first comma that opens with no question word makes the first one a
+    // subordinate clause, not an item: "When you join, it receives...", "Wie erop tikt, opent...".
+    const comma = raw.findIndex((w) => /,$/.test(w));
+    if (comma >= 0) {
+      let next = bare(raw[comma + 1] ?? '');
+      if (words.joiners.includes(next)) next = bare(raw[comma + 2] ?? '');
+      if (!words.start.includes(next) && !words.joined.includes(next)) continue;
+    }
+    const found = [first];
+    for (let i = 1; i < raw.length; i++) {
+      const w = bare(raw[i]);
+      if (!words.joined.includes(w)) continue;
+      const before = raw[i - 1];
+      if (/,$/.test(before) || words.joiners.includes(bare(before))) found.push(w);
+    }
+    if (found.length >= 2)
+      return {
+        rule: 'question-list',
+        message: `a list of questions ("${found[0]} ..., ${found[1]} ...") where a statement belongs: say the fact itself`,
+      };
+  }
+  return null;
 }
 
 /** Whether a string's key marks it as an error message: one part is "errors", "fout", "...Error". */

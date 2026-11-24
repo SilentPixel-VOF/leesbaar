@@ -683,6 +683,28 @@ export const KNOWN_ABBREVIATIONS = [
 ];
 
 /**
+ * Words for a list of questions where a statement belongs (rules.js, `questionListIssue`): the
+ * question words that open the sentence, the ones that open a later clause after a comma or a
+ * joiner, and the joiners. "which" and "welk(e)" are left out of the later ones, where they mostly
+ * open a relative clause ("..., which may be long before today").
+ * "comparative" leaves "hoe meer, hoe beter" alone.
+ * @type {Record<string, { start: string[], joined: string[], joiners: string[], comparative?: boolean }>}
+ */
+export const QUESTION_WORDS = {
+  en: {
+    start: ['how', 'what', 'which', 'where', 'when', 'whether', 'who', 'why'],
+    joined: ['how', 'what', 'where', 'when', 'whether', 'who', 'why'],
+    joiners: ['and', 'or'],
+  },
+  nl: {
+    start: ['hoe', 'wat', 'welke', 'welk', 'waar', 'wanneer', 'wie', 'waarom'],
+    joined: ['hoe', 'wat', 'waar', 'wanneer', 'wie', 'waarom', 'of'],
+    joiners: ['en'],
+    comparative: true,
+  },
+};
+
+/**
  * Words for the hint for a list in running text (rules.js, `listIssue`): the words that join the
  * last item, and words that open a clause, so that a part starting with one is not an item.
  * @type {Record<string, { joiners: string[], clause: string[] }>}
