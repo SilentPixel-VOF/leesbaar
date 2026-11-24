@@ -160,6 +160,10 @@ Rules for Dutch text:
   that could be bullets (four flagged 208 sentences, mostly fine; decision log 2026-11-20).
   **Done when:** cases from our pages are flagged and a sentence with commas around a clause is
   not.
+* ✅ A list of questions where a statement belongs ("How X, what Y, and whether Z."), a
+  finding, not a hint (decision log 2026-11-24). **Done when:** the captions rewritten in Marnu,
+  Battery Passport and the site on 2026-11-24 are flagged, and a real question, "hoe meer, hoe
+  beter" and ", which" are not.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ✅ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already

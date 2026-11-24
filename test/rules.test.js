@@ -398,3 +398,46 @@ test('a list of five or more items in a sentence is a hint; commas around a clau
   assert.deepEqual(found(list, 'nl', { lists: false }), []);
   assert.deepEqual(found(list, 'de'), []);
 });
+
+test('a list of questions where a statement belongs is a finding', () => {
+  const flagged = (/** @type {string} */ s, lang = 'en') =>
+    sentenceIssues(s, rulesFor(lang)).find((i) => i.rule === 'question-list');
+  for (const s of [
+    'How one track blends into the next, and whether the gap between them is removed.',
+    'How the queue is built, what is allowed into it, and what comes back when Cider restarts.',
+    'What you charged, what you can reclaim, what you owe.',
+    'How invoices are numbered and what they say.',
+    'What is public and what is restricted.',
+    'Where it went, and what came back',
+    'Privacy lessons from our own products: who sees what, what leaves the system, and where data lives.',
+  ])
+    assert.ok(flagged(s), s);
+  for (const s of [
+    'Wat je rekende, wat je terugvraagt, wat je moet betalen.',
+    'Welke terugroepactie, wanneer die is verstuurd en of die u heeft bereikt.',
+    'Hoe facturen worden genummerd en wat erop staat.',
+  ])
+    assert.ok(flagged(s, 'nl'), s);
+  const finding = flagged('What is public and what is restricted.');
+  assert.equal(finding?.hint, undefined);
+  for (const s of [
+    'What did you do, and what happened?',
+    'When it happened in the world, which may be long before today.',
+    'What it is still worth when written off. Usually 0.',
+    'When you buy a service from a business abroad, you charge yourself the Dutch VAT.',
+    'The VAT you charged minus the VAT you can reclaim.',
+    'How it works',
+    'What stays is a delivery record: the address, the subject and whether it was delivered.',
+  ])
+    assert.equal(flagged(s), undefined, s);
+  assert.equal(flagged('Hoe lager, hoe meer er van elke euro overblijft.', 'nl'), undefined);
+  assert.equal(flagged('Wie wat ziet, en waar het staat.', 'nl')?.rule, 'question-list');
+  const off = sentenceIssues(
+    'What is public and what is restricted.',
+    rulesFor('en', { questionLists: false }),
+  );
+  assert.equal(
+    off.find((i) => i.rule === 'question-list'),
+    undefined,
+  );
+});

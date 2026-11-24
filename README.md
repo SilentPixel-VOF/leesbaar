@@ -99,6 +99,17 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   "which") do not make a list. Four items, as the HAN guide has it, flagged 208 sentences on
   SilentPixel's site and terms, mostly short lists that read fine; five flags the long ones.
   `"lists": false` turns it off.
+- **A list of questions where a statement belongs**, a finding: "How invoices are numbered and
+  what they say.", "What you charged, what you can reclaim, what you owe.", "Privacy lessons: who
+  sees what, and where data lives." The sentence, or a part of it before or after a colon, opens
+  with a question word (how, what, which, where, when, whether, who, why; hoe, wat, welke, waar,
+  wanneer, wie, waarom) and a second one opens a clause after a comma or "and"/"en". It names
+  what a page covers instead of saying something, and readers now take it as text a language
+  model wrote. A real question ("...?") passes, and so do "hoe meer, hoe beter" and ", which" (a
+  relative clause). A list of what a privacy statement holds can be one on purpose: the
+  baseline keeps it. On SilentPixel's apps it found 12 in Marnu, 29 in Battery Passport (most
+  of them its legal pages and placeholders) and 2 in Nearwell. `"questionLists": false` turns
+  it off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
   how often it is used and in which files, at the first place of the least used one. Words apart
@@ -283,6 +294,8 @@ turns a check off.
 - `linkText`: `false` turns off the vague-link hint.
 - `doubleNegatives`: `false` turns off the Dutch double-negative hint.
 - `lists`: `false` turns off the hint for a list in running text.
+- `questionLists`: `false` turns off the finding for a list of questions where a statement
+  belongs.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).

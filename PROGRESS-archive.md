@@ -6,6 +6,17 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-24 · A list of questions where a statement belongs: a finding.**
+  - A post about another app's settings ("How one track blends into the next, and whether the gap
+    between them is removed.") named the pattern as the mark of copy a language model wrote. A
+    sweep found it in Marnu, Battery Passport and the site, rewritten by hand the same day.
+  - A finding, so `--strict` fails on a new one: unlike a long list, it never reads better as it
+    is. Where it is the content (what a privacy statement holds, a placeholder that prompts what to
+    write), the project's baseline keeps it.
+  - Text before and after a colon counts apart; ", which" and "welk(e)" after a comma do not count
+    (relative clauses); "hoe meer, hoe beter" passes. Not caught: a statement with a question
+    clause as its subject ("What we keep, and why, is in the policy"), left to the baseline.
+
 - **2026-11-20 · A key set to `null` is there, not missing.**
   - Battery Passport's English `inABrowser.languageNote` is `null` on purpose: the note says the
     screens are in English, which an English reader needs no telling. The Dutch has the text, so
@@ -514,3 +525,4 @@ Finished work rolled off the board, oldest first.
 - Step summary: counts per rule and file on the run page under `--github`, 66 tests (2026-11-20).
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
+- Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).

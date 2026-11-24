@@ -30,7 +30,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
@@ -42,11 +41,10 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
+- A list of questions where a statement belongs: a finding, 43 in three apps, 99 tests (2026-11-24).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-19 · The passive voice is an opt-in hint (`"passive": true`): first of the checks the
-  research found in every Dutch writing tool, but one sentence in twenty on the site is passive.
 - 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
   summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
 - 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
@@ -69,6 +67,8 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
   that language on purpose (Battery Passport's English `languageNote`).
 - 2026-11-20 · Copy modules: one document per language from an export keyed by language or a
   function from a language; made strings read with `{x}`; a Node resolve hook, no dependency.
+- 2026-11-24 · "How X, what Y, and whether Z" is a finding, not a hint: it says nothing and reads
+  as machine-written; rewritten by hand in three repos that day. The baseline keeps legal lists.
 
 _None yet._
 
