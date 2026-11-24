@@ -7,6 +7,7 @@
 
 import {
   ADDRESS,
+  CONTRAST,
   DOUBLE_NEGATIVE,
   ERROR_KEY,
   HARD_WORDS,
@@ -86,6 +87,7 @@ export function rulesFor(lang, config = {}) {
     doubleNegatives: lang === 'nl' && config.doubleNegatives !== false,
     lists: config.lists === false ? null : (LIST_WORDS[lang] ?? null),
     questionLists: config.questionLists === false ? null : (QUESTION_WORDS[lang] ?? null),
+    contrast: config.contrast === false ? null : (CONTRAST[lang] ?? null),
     abbreviations:
       config.abbreviations === false
         ? null
@@ -126,7 +128,27 @@ export function sentenceIssues(sentence, rules) {
   if (list) issues.push(list);
   const questions = questionListIssue(sentence, rules);
   if (questions) issues.push(questions);
+  const contrast = contrastIssue(sentence, rules);
+  if (contrast) issues.push(contrast);
   return issues;
+}
+
+/**
+ * "Not just X, but Y", "more than just", "niet alleen X, maar Y": a contrast set up against
+ * something nobody claimed, a habit of text a language model wrote. A hint: "Write down why, not
+ * just what" can be the point of a sentence. "contrast": false turns it off.
+ * @param {string} sentence @param {Rules} rules @returns {Issue | null}
+ */
+export function contrastIssue(sentence, rules) {
+  const patterns = rules.contrast;
+  if (!patterns) return null;
+  const hit = patterns.map((re) => sentence.match(re)).find(Boolean);
+  if (!hit) return null;
+  return {
+    rule: 'contrast',
+    message: `"${hit[0].trim()}" sets up a contrast nobody asked for: say the point directly`,
+    hint: true,
+  };
 }
 
 const bare = (/** @type {string} */ w) =>

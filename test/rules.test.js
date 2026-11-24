@@ -449,3 +449,32 @@ test('a list of questions where a statement belongs is a finding', () => {
     undefined,
   );
 });
+
+test('"not just X" is a hint in English and Dutch', () => {
+  const hint = (/** @type {string} */ s, lang = 'en') =>
+    sentenceIssues(s, rulesFor(lang)).find((i) => i.rule === 'contrast');
+  for (const s of [
+    'Write down why, not just what.',
+    'It is more than just a list.',
+    'It is not only fast but also safe.',
+    "It isn't just a tracker.",
+  ])
+    assert.equal(hint(s)?.hint, true, s);
+  assert.equal(hint('Niet alleen sneller, maar ook veiliger.', 'nl')?.hint, true);
+  assert.equal(hint('Je staat er niet alleen voor.', 'nl'), undefined);
+  assert.equal(hint('Just add the receipt.'), undefined);
+  assert.equal(
+    sentenceIssues('Write down why, not just what.', rulesFor('en', { contrast: false })).find(
+      (i) => i.rule === 'contrast',
+    ),
+    undefined,
+  );
+});
+
+test('"is simply" is not a contrast', () => {
+  const issues = sentenceIssues('Some was calculated, and some is simply missing.', rulesFor('en'));
+  assert.equal(
+    issues.find((i) => i.rule === 'contrast'),
+    undefined,
+  );
+});

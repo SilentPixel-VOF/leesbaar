@@ -110,6 +110,19 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   baseline keeps it. On SilentPixel's repositories it found 11 in Marnu, 4 in Nearwell, 16 in
   Battery Passport (its legal pages and placeholders) and 17 on the studio site. `"questionLists": false` turns
   it off.
+- **A description that repeats its label**, a finding, in strings files: "Select audio output
+  device" over "Select the audio output device for playback." A label and its description are
+  siblings (`title` or `label` beside `description`, `summary`, `hint`, `help` or
+  `subtitle`), a key and the same key with a description suffix (`terms`, `termsHint`), or an
+  Android pair (`gapless_title`, `gapless_summary`). It repeats the label when it holds every
+  content word of the label and adds at most two of its own, fewer than the label has. A
+  description that adds a fact ("Saved on this device only") passes, and so does a table
+  `caption`. On SilentPixel's repositories: none. `"labelEcho": false` turns it off.
+- **Contrast framing**, a hint: "not just X", "more than just", "not only X but Y"; in Dutch
+  "niet alleen X, maar Y" and "meer dan alleen". A contrast against something nobody claimed is a
+  habit of text a language model wrote, but "Write down why, not just what" can be the point, so
+  it is a hint. "Niet alleen" with no "maar" ("je staat er niet alleen voor") passes. On
+  SilentPixel's site: 2, both headings that mean it. `"contrast": false` turns it off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
   how often it is used and in which files, at the first place of the least used one. Words apart
@@ -296,6 +309,8 @@ turns a check off.
 - `lists`: `false` turns off the hint for a list in running text.
 - `questionLists`: `false` turns off the finding for a list of questions where a statement
   belongs.
+- `labelEcho`: `false` turns off the finding for a description that repeats its label.
+- `contrast`: `false` turns off the hint for "not just X".
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).

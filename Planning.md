@@ -164,6 +164,10 @@ Rules for Dutch text:
   finding, not a hint (decision log 2026-11-24). **Done when:** the captions rewritten in Marnu,
   Battery Passport and the site on 2026-11-24 are flagged, and a real question, "hoe meer, hoe
   beter" and ", which" are not.
+* ✅ A description that repeats its label, a finding in strings files, and contrast framing ("not
+  just X"), a hint (decision log 2026-11-24). **Done when:** the Cider pair ("Select audio output
+  device" / "Select the audio output device for playback.") is flagged and a description with a
+  fact of its own is not; "is simply" and "niet alleen" without "maar" are no contrast.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ✅ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already
