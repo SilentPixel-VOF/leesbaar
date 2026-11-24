@@ -19,6 +19,8 @@
 //     "doubleNegatives": true,
 //     "lists": true,
 //     "questionLists": true,
+//     "labelEcho": true,
+//     "contrast": true,
 //     "spellings": true,
 //     "languageFiles": true,
 //     "rareWords": true,
@@ -38,7 +40,9 @@
 // thing, and "passive": true turns on the hint for the passive voice. "nominal": false turns off
 // the naamwoordstijl hint, "linkText": false the vague-link hint, "doubleNegatives": false the
 // Dutch double-negative hint, "lists": false the hint for a list in running text, "questionLists":
-// false the check for a list of questions where a statement belongs, "spellings":
+// false the check for a list of questions where a statement belongs, "labelEcho": false the
+// check for a description that repeats its label, "contrast": false the hint for "not just X",
+// "spellings":
 // false the hint for one word spelled two ways in a run, "languageFiles": false the comparison of
 // a project's strings across languages. "abbreviations" adds to the abbreviations a reader knows
 // unexplained, or false turns that hint off. "lint" is --lint: a LiNT score for Dutch and rare
@@ -68,6 +72,8 @@ import { dirname, resolve } from 'node:path';
  *   doubleNegatives?: boolean,
  *   lists?: boolean,
  *   questionLists?: boolean,
+ *   labelEcho?: boolean,
+ *   contrast?: boolean,
  *   spellings?: boolean,
  *   languageFiles?: boolean,
  *   rareWords?: boolean,
@@ -128,6 +134,8 @@ const FIELDS = {
   doubleNegatives: [(v) => typeof v === 'boolean', 'true or false'],
   lists: [(v) => typeof v === 'boolean', 'true or false'],
   questionLists: [(v) => typeof v === 'boolean', 'true or false'],
+  labelEcho: [(v) => typeof v === 'boolean', 'true or false'],
+  contrast: [(v) => typeof v === 'boolean', 'true or false'],
   spellings: [(v) => typeof v === 'boolean', 'true or false'],
   languageFiles: [(v) => typeof v === 'boolean', 'true or false'],
   rareWords: [(v) => typeof v === 'boolean', 'true or false'],

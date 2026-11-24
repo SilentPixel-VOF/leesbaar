@@ -6,6 +6,18 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-11-24 · A description that repeats its label, and contrast framing.**
+  - Both from the same post as the question lists: Cider's "Select audio output device" over
+    "Select the audio output device for playback.", and the "not just X" habit of model text.
+  - Label echo is a finding: a description that only repeats its label never helps a reader. It
+    needs the keys that tie the two, so it runs on strings files, not pages. Every content word of
+    the label in the description, and at most two new ones, fewer than the label has. A table
+    `caption` is left out: it names the table for a screen reader beside its own title (Marnu's
+    VAT boxes). None found in six repositories, where the hand sweep had found none either.
+  - Contrast framing is a hint: "Write down why, not just what" can be the point of a heading.
+    "is simply" is no contrast (2 false hits on the site before it was narrowed), and Dutch
+    "niet alleen" counts only with a "maar" after it.
+
 - **2026-11-24 · A list of questions where a statement belongs: a finding.**
   - A post about another app's settings ("How one track blends into the next, and whether the gap
     between them is removed.") named the pattern as the mark of copy a language model wrote. A
@@ -527,3 +539,4 @@ Finished work rolled off the board, oldest first.
 - Naamwoordstijl hint: 7 on the site's pages, 22 in its terms, all right, 67 tests (2026-11-20).
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
+- Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).

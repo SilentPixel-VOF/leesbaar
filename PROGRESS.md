@@ -30,7 +30,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
@@ -42,11 +41,10 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
 - A list of questions where a statement belongs: a finding, 48 in four repos, 99 tests (2026-11-24).
+- A description that repeats its label (finding) and "not just X" (hint): 0 and 2 hits, 103 tests (2026-11-24).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-20 · Owners chose four step 6 candidates: long paragraphs, abbreviations, a step
-  summary, naamwoordstijl. Long paragraphs is a hint over 100 words (5 sentences flagged 51).
 - 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
   carry its purpose.
 - 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
@@ -69,6 +67,8 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
   function from a language; made strings read with `{x}`; a Node resolve hook, no dependency.
 - 2026-11-24 · "How X, what Y, and whether Z" is a finding, not a hint: it says nothing and reads
   as machine-written; rewritten by hand in three repos that day. The baseline keeps legal lists.
+- 2026-11-24 · Label echo is a finding (it never helps), contrast framing a hint (it can be the
+  point). Echo pairs by key, so strings files only; a table `caption` is not a description.
 
 _None yet._
 

@@ -11,6 +11,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { pattern } from './config.js';
 
 import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
+import { echoIssues } from './echo.js';
 import { readHtml } from './html.js';
 import { readMarkdown } from './markdown.js';
 import { lintScores } from './lint.js';
@@ -419,6 +420,12 @@ export async function check(paths, options = {}) {
         if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
     }
+    if (doc.kind === 'strings' && config.labelEcho !== false)
+      issues.push(
+        ...echoIssues(
+          doc.units.filter((u) => !(u.key && ignoreKey.some((re) => re.test(u.key ?? '')))),
+        ),
+      );
     if (doc.kind === 'page' && subheadings) {
       const units = doc.units.filter(
         (u) => !(u.key && ignoreKey.some((re) => re.test(u.key ?? ''))),

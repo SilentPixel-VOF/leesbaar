@@ -683,6 +683,21 @@ export const KNOWN_ABBREVIATIONS = [
 ];
 
 /**
+ * Contrast framing (rules.js, `contrastIssue`): "not just X", "more than just", "not only X but
+ * Y"; in Dutch "niet alleen X, maar" and "meer dan alleen". "niet alleen" without a "maar" after
+ * it is ordinary Dutch ("je staat er niet alleen voor") and passes.
+ * @type {Record<string, RegExp[]>}
+ */
+export const CONTRAST = {
+  en: [
+    /\b(?:not|isn['’]t|aren['’]t)\s+(?:just|merely)\b/i,
+    /\bmore than (?:just|merely)\b/i,
+    /\bnot only\b.*\bbut\b/i,
+  ],
+  nl: [/\bniet (?:alleen|slechts|zomaar)\b.*\bmaar\b/i, /\bmeer dan (?:alleen|zomaar)\b/i],
+};
+
+/**
  * Words for a list of questions where a statement belongs (rules.js, `questionListIssue`): the
  * question words that open the sentence, the ones that open a later clause after a comma or a
  * joiner, and the joiners. "which" and "welk(e)" are left out of the later ones, where they mostly
