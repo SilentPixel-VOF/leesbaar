@@ -34,10 +34,15 @@ with a reason on the board first.
 
 ## Branches
 
-Work on `dev`; `main` moves to what is released, and each release is tagged. GitHub does not
-protect `main` on a private repository on this plan, so this rule is the only thing that holds it.
-Commit verified work in small logical commits and never end a session with uncommitted work: usage
-can run out mid-task, so every stopping point stays green and resumable.
+Work on `dev`; `main` is what is released. A release tags the commit its build came from, and `main`
+is fast-forwarded to that tag; never merge `dev` into `main`. Each release is tagged `v<version>`,
+or `release-YYYY-MM-DD` where there is no version number. GitHub does not protect `main` on a
+private repository on this plan, so this rule is the only thing that holds it. Commit verified work
+in small logical commits and push `dev` freely: CI runs only on `main` and pull requests, so a push
+to `dev` costs nothing. Never end a session with uncommitted work: usage can run out mid-task, so
+every stopping point stays green and resumable. Anything that moves `main`, makes a tag or releases
+waits until the user asks for that release; Claude then runs it only after CI has passed on that
+exact commit, and checks the result where it went live.
 
 ## Commands
 
