@@ -62,6 +62,8 @@ cases that matter. That line is what gets checked before the marker turns ✅.
 * ✅ Hard words with plainer ones, a starter list per language plus the project's own. **Done
   when:** a starter word is reported with its plainer word, a project's word is added and a
   dropped one is not reported, and a word inside another ("doch" in "dochter") is not found.
+  Inflated words and phrases for "is" added 2026-12-07 (decision log): "seamless" and "serve as"
+  on the site are flagged, "crucial" and "underscore" are not.
 * ✅ A glossary: one term for one thing ("accu", never "batterij"). **Done when:** an avoided term,
   including its forms through a final `*`, names the term to use.
 * ✅ Form of address: "je" or "u" for a whole project. **Done when:** the other form is reported in

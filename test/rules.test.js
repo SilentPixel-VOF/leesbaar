@@ -47,6 +47,31 @@ test('a hard word is reported with its plainer word, in Dutch and English', () =
   );
 });
 
+test('inflated words and phrases for "is" are hard words, in English and Dutch', () => {
+  const found = (/** @type {string} */ s, lang = 'en') =>
+    sentenceIssues(s, rulesFor(lang))
+      .filter((i) => i.rule === 'hard-word')
+      .map((i) => i.message.match(/^"(.*?)"/)?.[1]);
+  // The site's about page and terms, 2026-12-07.
+  assert.deepEqual(found('Clarity, performance and a seamless user experience.'), ['seamless']);
+  assert.deepEqual(found('Examples serve as explanation.'), ['serve as']);
+  assert.deepEqual(found('It plays a pivotal role and showcases our work.'), [
+    'pivotal',
+    'showcases',
+  ]);
+  assert.deepEqual(found('It is important to note that the app is free.'), [
+    'it is important to note that',
+  ]);
+  assert.deepEqual(found('Een naadloze ervaring die als brug fungeert.', 'nl'), [
+    'naadloze',
+    'fungeert',
+  ]);
+  assert.deepEqual(found('Til je werk naar een hoger niveau.', 'nl'), ['naar een hoger niveau']);
+  // Often the right word, or another word altogether: not listed.
+  assert.deepEqual(found('A crucial step: name files with an underscore.'), []);
+  assert.deepEqual(found('Het Oude Testament.', 'nl'), []);
+});
+
 test("the project's own words add to the starter list or drop from it", () => {
   const own = rulesFor('nl', { words: { nl: { echter: 'maar', indien: null } } });
   assert.deepEqual(

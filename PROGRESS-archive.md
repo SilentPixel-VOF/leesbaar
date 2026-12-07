@@ -6,6 +6,19 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-12-07 · Inflated words and phrases for "is" join the hard-word starter lists.**
+  - The next candidates from Wikipedia's "Signs of AI writing" after the leftovers: "pivotal",
+    "seamless", "showcase", "leverage", "delve", "tapestry", "testament to", "meticulous",
+    "garner", "realm", "embark on", the phrases "serves as", "stands as", "boasts" for "is" or
+    "has", and "it is important to note that". In Dutch "naadloos", "baanbrekend", "ontzorgen",
+    "fungeert als", "cruciale rol", "getuigt van", "naar een hoger niveau".
+  - Starter-list entries, not a new rule: a hard word is already a finding with a plainer word,
+    and the list's bar holds (rarely the right choice in an interface). Left out: "crucial",
+    "essential", "robust", "valuable" (often right) and "underscore" (also the `_` character).
+  - Measured on the site's build, personal-crm, Battery Passport, unhook, amplify and Fino: 2, both
+    on the site and both right ("a seamless user experience" on the about page, "serve as
+    explanation" in the terms). The site fixes or baselines them when it takes this version.
+
 - **2026-12-07 · Leftovers: placeholder text, chatbot text and unrendered Markdown.**
   - From Wikipedia's "Signs of AI writing" (read 2026-12-07), compared with what leesbaar already
     checks: label echo and contrast framing were built from it in all but name. Of the rest, these
@@ -564,3 +577,4 @@ Finished work rolled off the board, oldest first.
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
+- One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).

@@ -67,7 +67,9 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   the run starts. On SilentPixel's site: 5 of 48 pages, the longest the terms at 529 words.
 - **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch for English.
 - **Hard words** with a plainer one ("middels": "met", "via"), from a starter list you can extend
-  or turn off.
+  or turn off. It holds the inflated words and the phrases for "is" that model text reaches for
+  ("pivotal", "seamless", "serves as"; "naadloos", "fungeert als"), but not "crucial" or
+  "essential", which are often the right word. On SilentPixel's site they found 2.
 - **Abbreviations not spelled out** at their first use on a page or in a file, a hint (HAN's
   checklist item 16, WCAG 3.1.4): "API" with no "(...)" after it and no "(API)" after its full
   name. Abbreviations most readers know (EU, PDF, KVK and a few more, in `src/lists.js`) pass,
