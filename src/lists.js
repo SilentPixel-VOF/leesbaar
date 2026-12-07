@@ -716,7 +716,11 @@ export const KNOWN_ABBREVIATIONS = [
 /**
  * Contrast framing (rules.js, `contrastIssue`): "not just X", "more than just", "not only X but
  * Y"; in Dutch "niet alleen X, maar" and "meer dan alleen". "niet alleen" without a "maar" after
- * it is ordinary Dutch ("je staat er niet alleen voor") and passes.
+ * it is ordinary Dutch ("je staat er niet alleen voor") and passes. Since 2026-12-07 also "It's
+ * not X, it's Y", "not a X but a Y" and "No X, no Y, just Z" ("Het is geen X, het is Y", "Geen X,
+ * geen Y, alleen Z"). Not "rather than" or "in plaats van": over 50 hits in SilentPixel's copy,
+ * nearly all a plain instruction ("scan a code rather than type a serial number"). Not Dutch "geen
+ * X maar Y" either, which is ordinary Dutch.
  * @type {Record<string, RegExp[]>}
  */
 export const CONTRAST = {
@@ -724,8 +728,17 @@ export const CONTRAST = {
     /\b(?:not|isn['’]t|aren['’]t)\s+(?:just|merely)\b/i,
     /\bmore than (?:just|merely)\b/i,
     /\bnot only\b.*\bbut\b/i,
+    /\b(?:it|this|that|they)(?:['’]s| is| are|['’]re) not\b[^.;]{1,40}?,\s*(?:it|this|that|they)(?:['’]s| is| are|['’]re)\b/i,
+    /\b(?:it|this|that|they) (?:isn['’]t|aren['’]t)\b[^.;]{1,40}?,\s*(?:it|this|that|they)(?:['’]s| is| are|['’]re)\b/i,
+    /\bnot (?:a|an|the) [^.,;]{1,30}?,? but (?:a|an|the)\b/i,
+    /\bno [^.,;]{1,20}, no [^.,;]{1,20}[,.]? (?:just|only)\b/i,
   ],
-  nl: [/\bniet (?:alleen|slechts|zomaar)\b.*\bmaar\b/i, /\bmeer dan (?:alleen|zomaar)\b/i],
+  nl: [
+    /\bniet (?:alleen|slechts|zomaar)\b.*\bmaar\b/i,
+    /\bmeer dan (?:alleen|zomaar)\b/i,
+    /\b(?:het|dit|dat|ze) (?:is|zijn) geen\b[^.;]{1,40}?,\s*(?:het|dit|dat|ze) (?:is|zijn)\b/i,
+    /\bgeen [^.,;]{1,20}, geen [^.,;]{1,20}[,.]? (?:alleen|gewoon|enkel|maar)\b/i,
+  ],
 };
 
 /**

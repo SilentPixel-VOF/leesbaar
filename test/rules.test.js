@@ -496,6 +496,37 @@ test('"not just X" is a hint in English and Dutch', () => {
   );
 });
 
+test('"It\'s not X, it\'s Y", "not a X but a Y" and "No X, no Y, just Z" are contrasts too', () => {
+  const hint = (/** @type {string} */ s, lang = 'en') =>
+    sentenceIssues(s, rulesFor(lang)).find((i) => i.rule === 'contrast')?.message;
+  for (const s of [
+    "It's not a to-do list, it's a plan.",
+    "This isn't a tracker, it's a coach.",
+    'They are not features, they are promises.',
+    // The site's "What custom software costs", 2026-12-07.
+    'Most of the work is not the screens but the rules behind them.',
+    'No ads, no tracking, just your notes.',
+  ])
+    assert.ok(hint(s), s);
+  for (const s of [
+    'Het is geen app, het is een gewoonte.',
+    'Geen reclame, geen tracking, alleen je notities.',
+  ])
+    assert.ok(hint(s, 'nl'), s);
+  // A plain instruction or ordinary Dutch is no contrast (over 50 on SilentPixel's copy).
+  for (const s of [
+    'Workshops scan a code rather than type a serial number.',
+    "It's not ready yet, so try again later.",
+    'No account is needed.',
+  ])
+    assert.equal(hint(s), undefined, s);
+  for (const s of [
+    'Log in met je vingerafdruk in plaats van een wachtwoord.',
+    'Dat kost geen geld maar wel tijd.',
+  ])
+    assert.equal(hint(s, 'nl'), undefined, s);
+});
+
 test('"is simply" is not a contrast', () => {
   const issues = sentenceIssues('Some was calculated, and some is simply missing.', rulesFor('en'));
   assert.equal(

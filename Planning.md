@@ -170,6 +170,8 @@ Rules for Dutch text:
   just X"), a hint (decision log 2026-11-24). **Done when:** the Cider pair ("Select audio output
   device" / "Select the audio output device for playback.") is flagged and a description with a
   fact of its own is not; "is simply" and "niet alleen" without "maar" are no contrast.
+  Widened 2026-12-07 (decision log): "It's not X, it's Y", "not a X but a Y", "No X, no Y, just
+  Z" and their Dutch forms are flagged; "rather than", "in plaats van" and "geen X maar Y" are not.
 * ✅ Leftovers: placeholder text, a chat assistant's own words and Markdown shown as typed, a
   finding (decision log 2026-12-07, from Wikipedia's "Signs of AI writing"). **Done when:**
   "TODO", "[Describe ...]", "I hope this helps" and `## ` at the start of a string are flagged;

@@ -6,6 +6,17 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-12-07 · Contrast framing widened, without "rather than".**
+  - The negative parallelisms on Wikipedia's "Signs of AI writing" beyond "not just X": "It's not
+    X, it's Y" (and "isn't X, it's Y"), "not a X but a Y", "No X, no Y, just Z"; in Dutch "Het is
+    geen X, het is Y" and "Geen X, geen Y, alleen Z". Still a hint, under `"contrast"`.
+  - "Y rather than X" and "in plaats van" were tried and dropped: 54 hits across the site,
+    personal-crm, Battery Passport and Fino, nearly all a plain instruction ("Workshops will scan a
+    code rather than type a serial number", "in plaats van een wachtwoord"). Dutch "geen X maar Y"
+    is ordinary Dutch and was never in.
+  - With the new shapes: 1 new hint in six repositories, the site's "Most of the work is not the
+    screens but the rules behind them", the shape exactly; nothing else changed.
+
 - **2026-12-07 · Title case in a heading: a hint, Dutch always, English against sentence case.**
   - The last style sign from Wikipedia's "Signs of AI writing" that fits leesbaar. Dutch never
     writes headings in title case, so each one is a hint; English can have it as a house style
@@ -592,3 +603,4 @@ Finished work rolled off the board, oldest first.
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
+- A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).

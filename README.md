@@ -124,7 +124,11 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   "niet alleen X, maar Y" and "meer dan alleen". A contrast against something nobody claimed is a
   habit of text a language model wrote, but "Write down why, not just what" can be the point, so
   it is a hint. "Niet alleen" with no "maar" ("je staat er niet alleen voor") passes. On
-  SilentPixel's site: 2, both headings that mean it. `"contrast": false` turns it off.
+  SilentPixel's site: 2, both headings that mean it. Also "It's not X, it's Y", "not a X but a
+  Y" and "No X, no Y, just Z"; in Dutch "Het is geen X, het is Y" and "Geen X, geen Y, alleen Z".
+  "Rather than" and "in plaats van" are not looked for: in SilentPixel's copy they were nearly
+  always a plain instruction ("scan a code rather than type a serial number"), and neither is
+  Dutch "geen X maar Y". `"contrast": false` turns it off.
 - **Leftovers**, a finding: text that should never have shipped. Placeholder text ("TODO",
   "FIXME", "[Describe the feature]", "Lorem ipsum", "2025-XX-XX", "INSERT_SOURCE_URL"), a chat
   assistant talking to its user ("I hope this helps", "Certainly! Here is", "As an AI language
