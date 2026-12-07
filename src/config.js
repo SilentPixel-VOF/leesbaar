@@ -22,6 +22,7 @@
 //     "labelEcho": true,
 //     "contrast": true,
 //     "leftovers": true,
+//     "titleCase": true,
 //     "spellings": true,
 //     "languageFiles": true,
 //     "rareWords": true,
@@ -44,6 +45,7 @@
 // false the check for a list of questions where a statement belongs, "labelEcho": false the
 // check for a description that repeats its label, "contrast": false the hint for "not just X",
 // "leftovers": false the check for placeholder, chat-assistant and unrendered Markdown text,
+// "titleCase": false the hint for a heading in title case,
 // "spellings":
 // false the hint for one word spelled two ways in a run, "languageFiles": false the comparison of
 // a project's strings across languages. "abbreviations" adds to the abbreviations a reader knows
@@ -77,6 +79,7 @@ import { dirname, resolve } from 'node:path';
  *   labelEcho?: boolean,
  *   contrast?: boolean,
  *   leftovers?: boolean,
+ *   titleCase?: boolean,
  *   spellings?: boolean,
  *   languageFiles?: boolean,
  *   rareWords?: boolean,
@@ -140,6 +143,7 @@ const FIELDS = {
   labelEcho: [(v) => typeof v === 'boolean', 'true or false'],
   contrast: [(v) => typeof v === 'boolean', 'true or false'],
   leftovers: [(v) => typeof v === 'boolean', 'true or false'],
+  titleCase: [(v) => typeof v === 'boolean', 'true or false'],
   spellings: [(v) => typeof v === 'boolean', 'true or false'],
   languageFiles: [(v) => typeof v === 'boolean', 'true or false'],
   rareWords: [(v) => typeof v === 'boolean', 'true or false'],

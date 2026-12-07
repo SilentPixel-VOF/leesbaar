@@ -174,6 +174,10 @@ Rules for Dutch text:
   finding (decision log 2026-12-07, from Wikipedia's "Signs of AI writing"). **Done when:**
   "TODO", "[Describe ...]", "I hope this helps" and `## ` at the start of a string are flagged;
   "To do", "Sure!", "als AI je helpt" and `**bold**` in a Markdown source are not.
+* ✅ Title case in a heading, a hint: every Dutch one, an English one where most headings are in
+  sentence case (decision log 2026-12-07). **Done when:** "Over Ons Team" and "How To Save Your
+  Work" among sentence-case headings are flagged; "E-Bike Battery Passport", a name the site's
+  text uses mid-sentence, and an English project mostly in title case are not.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ✅ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already

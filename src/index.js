@@ -26,6 +26,7 @@ import {
 } from './rules.js';
 import { addPairIssues } from './pairs.js';
 import { addSpellingIssues, spellingForms } from './spellings.js';
+import { addTitleCaseIssues, isHeadingKey, nameWords } from './titlecase.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
 
@@ -348,6 +349,12 @@ export async function check(paths, options = {}) {
   /** @type {{ lang: string, first: Map<string, { line: number, key: string | null, text: string }>, issues: object[] }[]} */
   const wordDocs = [];
   const rareWords = !!options.lint && config.rareWords !== false;
+  /** Headings, and the words the run writes as names, for the title-case hint. */
+  const titleCase = config.titleCase !== false;
+  /** @type {import('./titlecase.js').Heading[]} */
+  const headings = [];
+  /** @type {Map<string, Set<string>>} */
+  const names = new Map();
   /** @type {{ file: string, doc: Doc }[]} */
   const docs = [];
   for (const file of collect(paths)) {
@@ -388,7 +395,12 @@ export async function check(paths, options = {}) {
       const key = unit.key;
       if (key && ignoreKey.some((re) => re.test(key))) continue;
       const at = { line: unit.line, key: unit.key };
+      const isHeading = !!unit.heading || (doc.kind === 'strings' && isHeadingKey(unit.key));
+      if (titleCase && isHeading) headings.push({ lang, text: unit.text, ...at, issues });
+      if (titleCase && !names.has(lang)) names.set(lang, new Set());
       for (const sentence of sentences(unit.text)) {
+        if (titleCase && !isHeading)
+          for (const name of nameWords(sentence)) names.get(lang)?.add(name);
         // A sentence shown twice (a step in a list and again in its detail) counts once.
         if (seen.has(sentence)) continue;
         seen.add(sentence);
@@ -482,6 +494,7 @@ export async function check(paths, options = {}) {
       });
   }
   addSpellingIssues(spellings);
+  if (titleCase) addTitleCaseIssues(headings, names);
   if (config.languageFiles !== false) addPairIssues(stringsDocs);
 
   if (options.lint && (dutch.size > 0 || wordDocs.length > 0)) {

@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-07. Leftovers and inflated words built on `dev`, not released. v0.4.0 (label echo a finding, "not just X" a hint) released and in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
+_Last updated: 2026-12-07. Leftovers, inflated words and title case built on `dev`, not released. v0.4.0 (label echo a finding, "not just X" a hint) released and in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
 
 ---
 
@@ -30,7 +30,6 @@ _Nothing; SARIF waits for publishing._
 
 ## ✅ Done
 
-- Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
 - Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
 - Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
@@ -42,11 +41,10 @@ _Nothing; SARIF waits for publishing._
 - A description that repeats its label (finding) and "not just X" (hint): 0 and 2 hits, 103 tests (2026-11-24).
 - Leftovers (placeholder, chat-assistant, unrendered Markdown text): a finding, 0 hits in six repos, 108 tests (2026-12-07).
 - Inflated words and phrases for "is" in the hard-word lists: 2 on the site, 109 tests (2026-12-07).
+- Title case in a heading: a hint, names from the run left out, 0 in six repos, 114 tests (2026-12-07).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
-  lnd left out.
 - 2026-11-20 · A list in running text is a hint from five items, not four as the spec had it:
   four flagged 208 sentences, mostly short lists that read fine.
 - 2026-11-20 · SARIF waits for publishing (code scanning is 403 on a private repo). Two spellings:
@@ -69,6 +67,8 @@ _Nothing; SARIF waits for publishing._
   per block; Markdown marks not in `.md`/`.mdx`. From Wikipedia's "Signs of AI writing".
 - 2026-12-07 · Inflated words ("seamless", "naadloos") and phrases for "is" ("serves as",
   "fungeert als") join the hard-word lists; not "crucial" or "underscore". 2 on the site.
+- 2026-12-07 · Title case in a heading is a hint: every Dutch one, English only against mostly
+  sentence case. A word the run capitalises mid-sentence is a name (8 of 10 on the site were).
 
 _None yet._
 

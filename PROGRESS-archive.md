@@ -6,6 +6,19 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-12-07 · Title case in a heading: a hint, Dutch always, English against sentence case.**
+  - The last style sign from Wikipedia's "Signs of AI writing" that fits leesbaar. Dutch never
+    writes headings in title case, so each one is a hint; English can have it as a house style
+    (AP, Chicago), so only where the run's other English headings are mostly in sentence case.
+  - A hint, not a finding: names are capitalised too. Measured on the site's build first, without
+    names: 10 of about 520 counted headings in title case, 8 of them "E-Bike Battery Passport" and
+    2 "UI/UX & Product Design". So a word the run capitalises in the middle of an ordinary
+    sentence counts as a name and is left out; with that, none on the site.
+  - A heading is h1 to h6 in a page or Markdown file, or a string whose key ends in title,
+    heading, header or headline (subtitle included). Two counted words at least: small words,
+    abbreviations and numbers do not count. None in personal-crm, Battery Passport, unhook,
+    amplify and Fino; their output is unchanged. `"titleCase": false` turns it off.
+
 - **2026-12-07 · Inflated words and phrases for "is" join the hard-word starter lists.**
   - The next candidates from Wikipedia's "Signs of AI writing" after the leftovers: "pivotal",
     "seamless", "showcase", "leverage", "delve", "tapestry", "testament to", "meticulous",
@@ -578,3 +591,4 @@ Finished work rolled off the board, oldest first.
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
 - A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
+- Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).

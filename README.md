@@ -133,6 +133,14 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   in strings files and pages; Markdown marks are not looked for in `.md` and `.mdx` sources, where
   they are the syntax. "To do" and "Sure!" pass. On SilentPixel's repositories: none.
   `"leftovers": false` turns it off.
+- **Title case in a heading**, a hint: "How To Save Your Work", "Over Ons Team". A heading is a
+  page's or Markdown file's h1 to h6, or a string whose key ends in `title`, `heading`, `header`
+  or `headline`. Small words, abbreviations and numbers do not count, and neither do names: a word
+  the run capitalises in the middle of a sentence ("we built the E-Bike Battery Passport"). Every
+  Dutch heading in title case is a hint, since Dutch capitalises only the first word; an English
+  one only where the run's other English headings are mostly in sentence case, so a title-case
+  house style is left alone. On SilentPixel's repositories: none. `"titleCase": false` turns it
+  off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
   how often it is used and in which files, at the first place of the least used one. Words apart
@@ -323,6 +331,7 @@ turns a check off.
 - `contrast`: `false` turns off the hint for "not just X".
 - `leftovers`: `false` turns off the finding for placeholder, chat-assistant and unrendered
   Markdown text.
+- `titleCase`: `false` turns off the hint for a heading in title case.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).
