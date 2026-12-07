@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-07. Leftovers, inflated words, title case and wider contrast built on `dev`, not released. v0.4.0 (label echo a finding, "not just X" a hint) released and in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
+_Last updated: 2026-12-07. v0.5.0 (leftovers, inflated words, title case, wider contrast) released; sibling repositories still pin v0.4.0 (the site gets 2 findings and Battery Passport a baseline entry on upgrade). SARIF waits for publishing; not published._
 
 ---
 
