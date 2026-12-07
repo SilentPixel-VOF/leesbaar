@@ -6,6 +6,29 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-12-07 · Leftovers: placeholder text, chatbot text and unrendered Markdown.**
+  - From Wikipedia's "Signs of AI writing" (read 2026-12-07), compared with what leesbaar already
+    checks: label echo and contrast framing were built from it in all but name. Of the rest, these
+    are text that should never ship, so the owners chose them first.
+  - A finding, not a hint: no reader is helped by "[Describe the feature]", "TODO", "Lorem ipsum",
+    "2025-XX-XX", "I hope this helps" or "As an AI language model", nor by `**bold**`, `## ` or
+    `[text](url)` shown as typed. Read per block (a string, a paragraph), not per sentence, so a
+    heading mark at the start of a block is seen.
+  - Markdown marks are not looked for in Markdown and MDX sources, where they are the syntax.
+    "TODO" counts only in capitals ("To do" is a label in Fino). "Sure!" alone is a button; only
+    "Certainly! Here is" and the like count. Dutch "als AI" is ordinary ("als AI je helpt"), so
+    only "als taalmodel" and "als AI-model" or "AI-assistent" count.
+  - Before it was built: none in the strings files of personal-crm, Battery Passport, unhook,
+    amplify and Fino (a grep, 2026-12-07), nor after it in a run on those and the site's build.
+    `"leftovers": false` turns it off.
+  - Found on the way: the JSON reader turned every `#` into `2`, ICU's count, so `## Welcome`
+    read as "22 Welcome". Now only inside a plural's branch. One string changed in six repos:
+    Battery Passport's `refusedByDatabase` ("`. _ / # -`"), whose baseline entry holds the `2`
+    reading, so that repo refreshes its baseline when it takes this version.
+  - Not taken from the page: the rule of three (common in good copy), curly quotes (right in
+    Dutch), title case and inflated words (later candidates), detection of AI as such (the page
+    itself says it is unreliable, and the output must not claim more than it shows).
+
 - **2026-11-24 · A description that repeats its label, and contrast framing.**
   - Both from the same post as the question lists: Cider's "Select audio output device" over
     "Select the audio output device for playback.", and the "not just X" habit of model text.
@@ -540,3 +563,4 @@ Finished work rolled off the board, oldest first.
 - Vague link text (WCAG 2.4.4): a hint from the link's accessible name, 71 tests (2026-11-20).
 - Long text without a subheading: a hint over 300 words, 5 of 48 site pages, 74 tests (2026-11-20).
 - Dutch double negatives: a hint, 5 on the site's pages and terms, all right, 75 tests (2026-11-20).
+- A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).

@@ -698,6 +698,48 @@ export const CONTRAST = {
 };
 
 /**
+ * Leftovers (leftovers.js): text from a template, a draft or a chat assistant that should never
+ * ship. `placeholder` and `chat` are looked for in every block; `markdown` only where the source is
+ * not Markdown. "TODO" counts in capitals only ("To do" is a label); "Sure!" alone is a button, so
+ * only "Certainly! Here is" and the like count; Dutch "als AI" is ordinary ("als AI je helpt").
+ * @type {{ placeholder: RegExp[], chat: Record<string, RegExp[]>, markdown: RegExp[] }}
+ */
+export const LEFTOVERS = {
+  placeholder: [
+    /\b(?:TODO|FIXME|TBD)\b/,
+    /\blorem ipsum\b/i,
+    /\[(?:describe|insert|add|enter|write|your|beschrijf|voeg|vul|schrijf|uw|je|jouw)\b[^\]]*\]/i,
+    /\b[A-Z]+(?:_[A-Z]+)*_HERE\b/,
+    /\bINSERT_[A-Z_]+\b/,
+    /\b\d{4}-XX-XX\b|\bXX-XX-\d{4}\b/i,
+    /\bcontentReference\[oaicite/,
+    /\butm_source=(?:chatgpt|openai|copilot)/i,
+  ],
+  chat: {
+    en: [
+      /\bI hope this (?:helps|(?:message|email) finds you well)\b/i,
+      /^(?:Certainly|Sure|Absolutely|Of course)[!,.] (?:here(?:'s|’s| is| are)|I(?:'d|’d| would) be happy)\b/i,
+      /\bas an AI\b/i,
+      /\bas a (?:large )?language model\b/i,
+      /\bwould you like me to\b/i,
+      /\bmy (?:knowledge cutoff|last (?:knowledge )?update)\b/i,
+    ],
+    nl: [
+      /\bik hoop dat dit (?:helpt|bericht je goed bereikt)\b/i,
+      /^(?:Natuurlijk|Zeker|Absoluut|Uiteraard)[!,.] (?:hier is|hier zijn|ik help je)\b/i,
+      /\bals (?:een )?(?:taalmodel|AI-model|AI-assistent)\b/i,
+      /\bmijn kennisafsluitdatum\b/i,
+    ],
+  },
+  markdown: [
+    /\*\*[^*\s](?:[^*]*[^*\s])?\*\*/,
+    /^#{1,6} \S.*/,
+    /\[[^\]]+\]\((?:https?:|mailto:|\/|#)[^)\s]*\)/,
+    /```/,
+  ],
+};
+
+/**
  * Words for a list of questions where a statement belongs (rules.js, `questionListIssue`): the
  * question words that open the sentence, the ones that open a later clause after a comma or a
  * joiner, and the joiners. "which" and "welk(e)" are left out of the later ones, where they mostly

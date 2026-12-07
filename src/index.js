@@ -12,6 +12,7 @@ import { pattern } from './config.js';
 
 import { readAndroid, readArb, readPo, readXcstrings } from './apps.js';
 import { echoIssues } from './echo.js';
+import { leftoverIssues } from './leftovers.js';
 import { readHtml } from './html.js';
 import { readMarkdown } from './markdown.js';
 import { lintScores } from './lint.js';
@@ -378,6 +379,11 @@ export async function check(paths, options = {}) {
     /** @type {Map<string, { line: number, key: string | null, text: string }>} */
     const first = new Map();
     const judgeWords = rareWords && (lang === 'nl' || lang === 'en');
+    // Markdown marks are the syntax of a Markdown source, not leftovers in it.
+    const leftovers =
+      config.leftovers === false
+        ? null
+        : { markdown: !['.md', '.mdx'].includes(extname(file).toLowerCase()) };
     for (const unit of doc.units) {
       const key = unit.key;
       if (key && ignoreKey.some((re) => re.test(key))) continue;
@@ -419,6 +425,21 @@ export async function check(paths, options = {}) {
         const issue = errorIssue(unit.text, rule);
         if (issue) issues.push({ ...issue, ...at, text: unit.text });
       }
+      if (leftovers)
+        for (const issue of leftoverIssues(unit.text, lang, leftovers)) {
+          // "TODO" is a leftover, not an abbreviation to explain: one finding, not two.
+          const word = issue.message.match(/^"([A-Z]+)"/)?.[1];
+          if (word)
+            for (let i = issues.length - 1; i >= 0; i--)
+              if (
+                issues[i].rule === 'abbreviation' &&
+                issues[i].line === at.line &&
+                issues[i].key === at.key &&
+                issues[i].message.startsWith(`"${word}"`)
+              )
+                issues.splice(i, 1);
+          issues.push({ ...issue, ...at, text: unit.text });
+        }
     }
     if (doc.kind === 'strings' && config.labelEcho !== false)
       issues.push(

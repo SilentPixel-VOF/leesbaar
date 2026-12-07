@@ -168,6 +168,10 @@ Rules for Dutch text:
   just X"), a hint (decision log 2026-11-24). **Done when:** the Cider pair ("Select audio output
   device" / "Select the audio output device for playback.") is flagged and a description with a
   fact of its own is not; "is simply" and "niet alleen" without "maar" are no contrast.
+* ✅ Leftovers: placeholder text, a chat assistant's own words and Markdown shown as typed, a
+  finding (decision log 2026-12-07, from Wikipedia's "Signs of AI writing"). **Done when:**
+  "TODO", "[Describe ...]", "I hope this helps" and `## ` at the start of a string are flagged;
+  "To do", "Sure!", "als AI je helpt" and `**bold**` in a Markdown source are not.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ✅ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already

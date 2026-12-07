@@ -11,6 +11,8 @@ const dir = mkdtempSync(join(tmpdir(), 'leesbaar-strings-'));
 test('placeholders keep their name and plurals read as their "other" branch', () => {
   assert.equal(plainIcu('{app} onthoudt wie je kent.'), '{app} onthoudt wie je kent.');
   assert.equal(plainIcu('Op {when, date, short} gezien.'), 'Op {when} gezien.');
+  // A # outside a plural is a # as typed, not the count.
+  assert.equal(plainIcu('## Welkom op #2'), '## Welkom op #2');
   assert.equal(
     plainIcu('Je hebt {count, plural, one {# contact} other {# contacten}}.'),
     'Je hebt 2 contacten.',

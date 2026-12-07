@@ -33,7 +33,7 @@ function closing(text, open) {
   return -1;
 }
 
-const CHOICE = /\{\s*[\w.]+\s*,\s*(?:plural|select|selectordinal)\s*,/;
+const CHOICE = /\{\s*[\w.]+\s*,\s*(plural|select|selectordinal)\s*,/;
 
 /** Replaces ICU syntax with what a reader would see, as near as text alone can say. */
 export function plainIcu(message) {
@@ -61,12 +61,12 @@ export function plainIcu(message) {
         break;
       }
     }
+    // A # in a plural's branch is the count; elsewhere it is a # ("## Welcome" stays as typed).
+    if (match[1] !== 'select') chosen = chosen.replace(/#/g, '2');
     text = text.slice(0, match.index) + chosen + text.slice(end + 1);
   }
   // {app} stays {app}, {when, date, short} becomes {when}: one word each, still readable.
-  return text
-    .replace(/\{([^{},]*)(?:,[^{}]*)?\}/g, (_, name) => `{${name.trim()}}`)
-    .replace(/#/g, '2');
+  return text.replace(/\{([^{},]*)(?:,[^{}]*)?\}/g, (_, name) => `{${name.trim()}}`);
 }
 
 /**

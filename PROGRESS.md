@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-11-24. v0.4.0 (label echo a finding, "not just X" a hint) released and in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
+_Last updated: 2026-12-07. Leftovers built on `dev`, not released. v0.4.0 (label echo a finding, "not just X" a hint) released and in CI on silentpixel-site, Nearwell, unhook, amplify and Battery Passport. SARIF waits for publishing; not published._
 
 ---
 
@@ -22,7 +22,7 @@ _Last updated: 2026-11-24. v0.4.0 (label echo a finding, "not just X" a hint) re
 
 ## 🔨 In Progress
 
-_Nothing; every step 6 candidate but SARIF (after publishing) is built._
+_Nothing; SARIF waits for publishing._
 
 ## 📌 Standing facts
 
@@ -30,7 +30,6 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 
 ## ✅ Done
 
-- A list in running text: a hint from five items, 60 on the site's build, 76 tests (2026-11-20).
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
@@ -42,11 +41,10 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
 - A list of questions where a statement belongs: a finding, 48 in four repos, 99 tests (2026-11-24).
 - A description that repeats its label (finding) and "not just X" (hint): 0 and 2 hits, 103 tests (2026-11-24).
+- Leftovers (placeholder, chat-assistant, unrendered Markdown text): a finding, 0 hits in six repos, 108 tests (2026-12-07).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-20 · Owners chose vague link text next; a hint, as WCAG 2.4.4 lets a link's sentence
-  carry its purpose.
 - 2026-11-20 · Then subheadings, double negatives, lists as bullets and SARIF. Subheadings: the
   longest run between headings over 300 words, a hint (5 of 48 site pages).
 - 2026-11-20 · Double negatives: a hint on by default for Dutch; "niet zonder meer" is an idiom
@@ -69,6 +67,8 @@ _Nothing; every step 6 candidate but SARIF (after publishing) is built._
   as machine-written; rewritten by hand in three repos that day. The baseline keeps legal lists.
 - 2026-11-24 · Label echo is a finding (it never helps), contrast framing a hint (it can be the
   point). Echo pairs by key, so strings files only; a table `caption` is not a description.
+- 2026-12-07 · Leftovers (placeholder, chatbot and unrendered Markdown text) are a finding, read
+  per block; Markdown marks not in `.md`/`.mdx`. From Wikipedia's "Signs of AI writing".
 
 _None yet._
 

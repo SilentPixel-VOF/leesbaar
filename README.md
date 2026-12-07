@@ -123,6 +123,14 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   habit of text a language model wrote, but "Write down why, not just what" can be the point, so
   it is a hint. "Niet alleen" with no "maar" ("je staat er niet alleen voor") passes. On
   SilentPixel's site: 2, both headings that mean it. `"contrast": false` turns it off.
+- **Leftovers**, a finding: text that should never have shipped. Placeholder text ("TODO",
+  "FIXME", "[Describe the feature]", "Lorem ipsum", "2025-XX-XX", "INSERT_SOURCE_URL"), a chat
+  assistant talking to its user ("I hope this helps", "Certainly! Here is", "As an AI language
+  model"; in Dutch "Ik hoop dat dit helpt", "als taalmodel"), and Markdown shown as typed
+  (`**bold**`, `## ` at the start of a string, `[text](https://...)`). Each block is read whole,
+  in strings files and pages; Markdown marks are not looked for in `.md` and `.mdx` sources, where
+  they are the syntax. "To do" and "Sure!" pass. On SilentPixel's repositories: none.
+  `"leftovers": false` turns it off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
   how often it is used and in which files, at the first place of the least used one. Words apart
@@ -311,6 +319,8 @@ turns a check off.
   belongs.
 - `labelEcho`: `false` turns off the finding for a description that repeats its label.
 - `contrast`: `false` turns off the hint for "not just X".
+- `leftovers`: `false` turns off the finding for placeholder, chat-assistant and unrendered
+  Markdown text.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).
