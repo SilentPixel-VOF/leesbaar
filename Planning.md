@@ -52,8 +52,8 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   **Done when:** on `../silentpixel-site/dictionaries/nl.ts` each finding names its key and line.
 * ✅ Sentence length against a limit (18 by default, `--max-words`). **Done when:** a sentence over
   it is listed with its word count and place, and one at the limit is not.
-* ✅ Reading ease per document: Flesch-Douma for Dutch, Flesch otherwise. **Done when:** the
-  formulas' values are reproduced in `test/text.test.js`.
+* ✅ Reading ease per document: Flesch-Douma for Dutch, Flesch-Amstad for German, Flesch
+  otherwise. **Done when:** the formulas' values are reproduced in `test/text.test.js`.
 * ✅ Output for people and for scripts (`--json`), warn by default, `--strict` exits 1, a bad option
   exits 2. **Done when:** `test/cli.test.js` passes.
 

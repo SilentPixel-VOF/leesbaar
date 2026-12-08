@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { langCode, readingEase, sentences, syllables, words } from '../src/text.js';
+import { formulaName, langCode, readingEase, sentences, syllables, words } from '../src/text.js';
 
 test('splits sentences at a full stop before a capital, not inside a name or a number', () => {
   assert.deepEqual(sentences('Wij bouwen apps. Ze werken goed! Echt?'), [
@@ -80,4 +80,41 @@ test('language codes from attributes and file names', () => {
   assert.equal(langCode('nl-NL'), 'nl');
   assert.equal(langCode('en_GB'), 'en');
   assert.equal(langCode(''), '');
+});
+
+test('German: an umlaut is a vowel and a final e is spoken', () => {
+  assert.equal(syllables('Seite', 'de'), 2);
+  assert.equal(syllables('Reise', 'de'), 2);
+  assert.equal(syllables('Geräte', 'de'), 3);
+  assert.equal(syllables('Mautgebühren', 'de'), 4);
+  // The English rule would drop the final e.
+  assert.equal(syllables('Seite', 'en'), 1);
+});
+
+test('Flesch-Amstad for German, from the formula', () => {
+  // 1 sentence, 4 words, 6 syllables (ich, se-he, die, kat-ze): 180 - 4 - 58.5 * 1.5 = 88.25.
+  assert.equal(readingEase(['Ich sehe die Katze.'], 'de'), 88);
+  // 10 words and 15 syllables: 180 - 10 - 58.5 * 1.5 = 82.25.
+  const de = ['Die Reise beginnt morgen früh in Utrecht mit dem Auto.'];
+  assert.equal(words(de[0]).length, 10);
+  assert.equal(
+    words(de[0]).reduce((n, w) => n + syllables(w, 'de'), 0),
+    15,
+  );
+  assert.equal(readingEase(de, 'de'), 82);
+  assert.equal(formulaName('de'), 'Flesch-Amstad');
+});
+
+test('German: no sentence end after an abbreviation or an ordinal', () => {
+  assert.deepEqual(sentences('Wir fahren z. B. nach Paris. Dann weiter.', 'de'), [
+    'Wir fahren z. B. nach Paris.',
+    'Dann weiter.',
+  ]);
+  assert.deepEqual(sentences('Abfahrt am 1. Januar. Ankunft ca. Mittag.', 'de'), [
+    'Abfahrt am 1. Januar.',
+    'Ankunft ca. Mittag.',
+  ]);
+  assert.deepEqual(sentences('Siehe Nr. 5. Fertig.', 'de'), ['Siehe Nr. 5. Fertig.']);
+  // Other languages split as before.
+  assert.deepEqual(sentences('Day 1. Paris.', 'en'), ['Day 1.', 'Paris.']);
 });

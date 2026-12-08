@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-07. v0.5.0 (leftovers, inflated words, title case, wider contrast) released; sibling repositories still pin v0.4.0 (the site gets 2 findings and Battery Passport a baseline entry on upgrade). SARIF waits for publishing; not published._
+_Last updated: 2026-12-08. German core checks on `dev`, not released. v0.5.0 (leftovers, inflated words, title case, wider contrast) released; sibling repositories still pin v0.4.0 (the site gets 2 findings and Battery Passport a baseline entry on upgrade). SARIF waits for publishing; not published._
 
 ---
 
@@ -30,7 +30,6 @@ _Nothing; SARIF waits for publishing._
 
 ## ✅ Done
 
-- Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
 - Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
@@ -42,11 +41,10 @@ _Nothing; SARIF waits for publishing._
 - Inflated words and phrases for "is" in the hard-word lists: 2 on the site, 109 tests (2026-12-07).
 - Title case in a heading: a hint, names from the run left out, 0 in six repos, 114 tests (2026-12-07).
 - Contrast hint widened to "It's not X, it's Y" and kin: 1 new on the site, 115 tests (2026-12-07).
+- German: Flesch-Amstad, German syllables and sentence ends, no title-case hint, 119 tests (2026-12-08).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-20 · SARIF waits for publishing (code scanning is 403 on a private repo). Two spellings:
-  a hyphen, and a space in Dutch only; prefixes left out (different words on the site).
 - 2026-11-20 · Language files that match, by the owners: a missing key and different placeholders
   are errors, the same string (3+ words) and over 1.5 times as long are hints.
 - 2026-11-20 · Rare words only under `--lint`, from the helper: wordfreq's data is CC BY-SA 4.0,
@@ -69,6 +67,8 @@ _Nothing; SARIF waits for publishing._
   sentence case. A word the run capitalises mid-sentence is a name (8 of 10 on the site were).
 - 2026-12-07 · Contrast hint widened ("It's not X, it's Y", "No X, no Y, just Z"); "rather than"
   and "in plaats van" dropped after 54 hits that were nearly all plain instructions.
+- 2026-12-08 · German gets the core checks and Flesch-Amstad, for the roadtrip idea; no title-case
+  hint (nouns are capitalised); word and style checks stay Dutch and English.
 
 _None yet._
 

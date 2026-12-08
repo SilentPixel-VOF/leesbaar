@@ -6,6 +6,22 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2026-12-08 · German: the core checks and Flesch-Amstad, not the word and style checks.**
+  - Why now: the roadtrip planner idea in the handbook launches in English, Dutch and German, and
+    its spec says German must be checked before its first German string ships. Until now a German
+    file was read as English.
+  - Three things were wrong for German. The score used English Flesch with the English
+    silent-e rule, so "Seite" counted one syllable; German now counts every vowel group, umlauts
+    included, and is scored with Flesch-Amstad (180 - words per sentence - 58.5 * syllables per
+    word, Amstad 1978), the usual German adaptation. The splitter ended a sentence after "z. B.",
+    "ca." or the ordinal in "am 1. Januar", hiding long sentences; for German it now joins after
+    a single letter, a common abbreviation or a number with a full stop. "usw." and "etc." still
+    end one. And the title-case hint read German headings by the English rule: "Planen Sie Ihre
+    Reise" is correct German, every noun and "Sie" capitalised, so German headings are not checked.
+  - Left Dutch and English only: hard words, the style hints, rare words and the Python helper.
+    A German sentence that ends in a number ("Es kostet 5. Danach ...") is joined to the next;
+    rare in interface text, accepted.
+
 - **2026-12-07 · Contrast framing widened, without "rather than".**
   - The negative parallelisms on Wikipedia's "Signs of AI writing" beyond "not just X": "It's not
     X, it's Y" (and "isn't X, it's Y"), "not a X but a Y", "No X, no Y, just Z"; in Dutch "Het is
@@ -604,3 +620,4 @@ Finished work rolled off the board, oldest first.
 - One word spelled two ways in a run: a hint, 6 on the site, 1 in Nearwell, 80 tests (2026-11-20).
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
+- Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).

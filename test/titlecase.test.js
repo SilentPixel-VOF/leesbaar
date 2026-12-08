@@ -110,3 +110,23 @@ test('a strings file: a title key in title case is a heading, a label is not', a
     ['settings.title'],
   );
 });
+
+test('German is not checked: every noun has a capital', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'leesbaar-titlecase-'));
+  const file = join(dir, 'de.json');
+  writeFileSync(
+    file,
+    JSON.stringify({
+      plan: { title: 'Planen Sie Ihre Reise' },
+      costs: { title: 'Maut, Vignetten und Umweltzonen' },
+      tips: { title: 'Tipps für die Fahrt' },
+      intro: { body: 'Die Reise beginnt in Utrecht. Wir zeigen die Kosten pro Tag.' },
+    }),
+  );
+  const [result] = await check([file], { cwd: dir });
+  assert.equal(result.formula, 'Flesch-Amstad');
+  assert.deepEqual(
+    result.issues.filter((/** @type {any} */ i) => i.rule === 'title-case'),
+    [],
+  );
+});

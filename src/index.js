@@ -195,12 +195,13 @@ function isAndroidValues(/** @type {string} */ file) {
  * A hint: a long paragraph can be the clearest way to make one point. Only paragraphs count: a
  * list item, a heading, a table cell or a string is never one.
  * @param {string} text @param {{ words?: number, sentences?: number }} limit
+ * @param {string} [lang]
  */
-export function paragraphIssue(text, limit) {
+export function paragraphIssue(text, limit, lang) {
   const counts = [];
   const n = words(text).length;
   if (limit.words && n > limit.words) counts.push(`${n} words (limit ${limit.words})`);
-  const s = sentences(text).length;
+  const s = sentences(text, lang).length;
   if (limit.sentences && s > limit.sentences)
     counts.push(`${s} sentences (limit ${limit.sentences})`);
   if (counts.length === 0) return null;
@@ -396,10 +397,12 @@ export async function check(paths, options = {}) {
       if (key && ignoreKey.some((re) => re.test(key))) continue;
       const at = { line: unit.line, key: unit.key };
       const isHeading = !!unit.heading || (doc.kind === 'strings' && isHeadingKey(unit.key));
-      if (titleCase && isHeading) headings.push({ lang, text: unit.text, ...at, issues });
-      if (titleCase && !names.has(lang)) names.set(lang, new Set());
-      for (const sentence of sentences(unit.text)) {
-        if (titleCase && !isHeading)
+      // German capitalises every noun, so a heading of nouns looks like title case: no check.
+      const caseCheck = titleCase && (lang === 'nl' || lang === 'en');
+      if (caseCheck && isHeading) headings.push({ lang, text: unit.text, ...at, issues });
+      if (caseCheck && !names.has(lang)) names.set(lang, new Set());
+      for (const sentence of sentences(unit.text, lang)) {
+        if (caseCheck && !isHeading)
           for (const name of nameWords(sentence)) names.get(lang)?.add(name);
         // A sentence shown twice (a step in a list and again in its detail) counts once.
         if (seen.has(sentence)) continue;
@@ -430,8 +433,9 @@ export async function check(paths, options = {}) {
             if (!first.has(word)) first.set(word, { ...at, text: sentence });
       }
       if (unit.paragraph && paragraph) {
-        const issue = paragraphIssue(unit.text, paragraph);
-        if (issue) issues.push({ ...issue, ...at, text: sentences(unit.text)[0] ?? unit.text });
+        const issue = paragraphIssue(unit.text, paragraph, lang);
+        if (issue)
+          issues.push({ ...issue, ...at, text: sentences(unit.text, lang)[0] ?? unit.text });
       }
       if (isErrorKey(unit.key)) {
         const issue = errorIssue(unit.text, rule);

@@ -19,7 +19,9 @@ leesbaar: 1 document(s), 1 sentence(s) over 18 words, 3 other finding(s).
 ```
 
 Dutch is scored with Flesch-Douma, the Dutch adaptation of Flesch, never with the English
-formula. English gets Flesch reading ease.
+formula. English gets Flesch reading ease. German gets the core checks (long sentences, long
+paragraphs, matching language files) and Flesch-Amstad, the German adaptation; the word and style
+checks are Dutch and English only.
 
 ## Why
 
@@ -65,7 +67,8 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
 - **Long text without a subheading** on a page, a hint (HAN's checklist item 9): the longest run
   between two headings, over 300 words by default (`"subheadings"`), reported once per page where
   the run starts. On SilentPixel's site: 5 of 48 pages, the longest the terms at 529 words.
-- **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch for English.
+- **A reading ease score** per page or file: Flesch-Douma for Dutch, Flesch-Amstad for German,
+  Flesch for English.
 - **Hard words** with a plainer one ("middels": "met", "via"), from a starter list you can extend
   or turn off. It holds the inflated words and the phrases for "is" that model text reaches for
   ("pivotal", "seamless", "serves as"; "naadloos", "fungeert als"), but not "crucial" or
