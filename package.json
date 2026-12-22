@@ -22,7 +22,7 @@
     "typecheck": "tsc -p jsconfig.json"
   },
   "dependencies": {
-    "parse5": "8.1.0"
+    "parse5": "8.1.1"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
