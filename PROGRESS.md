@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-08. German core checks on `dev`, not released. v0.5.0 (leftovers, inflated words, title case, wider contrast) released; sibling repositories still pin v0.4.0 (the site gets 2 findings and Battery Passport a baseline entry on upgrade). SARIF waits for publishing; not published._
+_Last updated: 2026-12-23. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza; the other sibling repositories pin v0.5.0, the template v0.4.0. SARIF waits for publishing; not published._
 
 ---
 
