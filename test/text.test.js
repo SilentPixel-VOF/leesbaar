@@ -53,6 +53,7 @@ test('a Dutch trema starts a syllable; an English silent e does not count', () =
   assert.equal(syllables('geïnteresseerd', 'nl'), 5);
   assert.equal(syllables('medicijnen', 'nl'), 4);
   assert.equal(syllables('make', 'en'), 1);
+  assert.equal(syllables('file', 'en'), 1);
   assert.equal(syllables('table', 'en'), 2);
 });
 
