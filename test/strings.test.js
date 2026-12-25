@@ -47,6 +47,10 @@ test('the language comes from the file name', () => {
   assert.equal(langFromPath('locales/nl/common.json'), 'nl');
   assert.equal(langFromPath('locales/nl/common.en.json'), 'en');
   assert.equal(langFromPath('locales/js/common.json'), '');
+  // Hyphenated filenames whose prefix is not a real language code fall back to the folder.
+  assert.equal(langFromName('in-app.md'), '');
+  assert.equal(langFromName('ui-copy.ts'), '');
+  assert.equal(langFromPath('content/nl/in-app.md'), 'nl');
 });
 
 test('a JSON messages file gives every string with its key and line', () => {

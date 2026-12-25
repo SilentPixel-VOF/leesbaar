@@ -5,7 +5,7 @@
 // the word limit, with where it came from (file, line, and for strings the key). The rule checks
 // of rules.js (hard words, glossary, address, error messages) add their findings as `issues`.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 
 import { pattern } from './config.js';
@@ -126,21 +126,50 @@ const MODULES = new Set(['.ts', '.mts', '.js', '.mjs']);
  */
 export function collect(paths) {
   const out = [];
+  const seenFiles = new Set();
+  const addFile = (/** @type {string} */ file) => {
+    const key = resolve(file);
+    if (seenFiles.has(key)) return;
+    seenFiles.add(key);
+    out.push(file);
+  };
+  const safeStat = (/** @type {string} */ p) => {
+    try {
+      return statSync(p);
+    } catch {
+      return null;
+    }
+  };
+  const safeReal = (/** @type {string} */ p) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return resolve(p);
+    }
+  };
+  const visitedDirs = new Set();
   /** The files a glob matches, under the folder before its first "*". */
   const expand = (/** @type {string} */ glob) => {
     const full = resolve(glob).split(sep).join('/');
     const re = pattern(full, '/');
-    const base = full.slice(0, full.lastIndexOf('/', full.indexOf('*')));
+    let base = full.slice(0, full.lastIndexOf('/', full.indexOf('*')));
+    if (/^[A-Za-z]:$/.test(base)) base += '/';
     /** @type {string[]} */
     const found = [];
+    const seenDirs = new Set();
     const each = (/** @type {string} */ dir) => {
       if (!existsSync(dir)) return;
+      const real = safeReal(dir);
+      if (seenDirs.has(real)) return;
+      seenDirs.add(real);
       for (const name of readdirSync(dir).sort()) {
         const file = join(dir, name);
-        if (statSync(file).isDirectory()) {
+        const st = safeStat(file);
+        if (!st) continue;
+        if (st.isDirectory()) {
           if (name !== 'node_modules' && !name.startsWith('.')) each(file);
         } else if (
-          [...WALKED, ...MODULES, '.xml'].includes(extname(name)) &&
+          [...WALKED, ...MODULES, '.xml'].includes(extname(name).toLowerCase()) &&
           re.test(file.split(sep).join('/'))
         )
           found.push(file);
@@ -151,30 +180,40 @@ export function collect(paths) {
     return found;
   };
   const walk = (dir) => {
+    const real = safeReal(dir);
+    if (visitedDirs.has(real)) return;
+    visitedDirs.add(real);
     for (const name of readdirSync(dir).sort()) {
       const file = join(dir, name);
-      if (statSync(file).isDirectory()) {
+      const st = safeStat(file);
+      if (!st) continue;
+      if (st.isDirectory()) {
         if (name === 'node_modules' || name.startsWith('.') || name.startsWith('_')) continue;
         walk(file);
       } else if (
-        WALKED.has(extname(name)) &&
+        WALKED.has(extname(name).toLowerCase()) &&
         name !== '404.html' &&
         !name.startsWith('_') &&
         !REPO_FILES.test(name)
       ) {
         // A framework's own pages (Next's _not-found.html) are skipped as its folders are.
-        out.push(file);
-      } else if (isAndroidValues(file)) out.push(file);
+        addFile(file);
+      } else if (isAndroidValues(file)) addFile(file);
     }
   };
   for (const path of paths) {
-    if (path.includes('*')) out.push(...expand(path));
-    else if (statSync(path).isDirectory()) walk(path);
-    else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path))) out.push(path);
-    else
-      throw new Error(
-        `leesbaar: cannot read ${path} (expected .html, .md, .mdx, .json, .arb, .xcstrings, .po, Android .xml, .ts or .js)`,
-      );
+    if (path.includes('*')) {
+      for (const f of expand(path)) addFile(f);
+    } else {
+      const st = safeStat(path);
+      if (!st) throw new Error(`leesbaar: cannot read ${path} (no such file or folder)`);
+      if (st.isDirectory()) walk(path);
+      else if ([...WALKED, ...MODULES, '.xml'].includes(extname(path).toLowerCase())) addFile(path);
+      else
+        throw new Error(
+          `leesbaar: cannot read ${path} (expected .html, .md, .mdx, .json, .arb, .xcstrings, .po, Android .xml, .ts or .js)`,
+        );
+    }
   }
   return out;
 }
@@ -183,7 +222,7 @@ export function collect(paths) {
 function isAndroidValues(/** @type {string} */ file) {
   const parts = resolve(file).split(sep);
   return (
-    extname(file) === '.xml' &&
+    extname(file).toLowerCase() === '.xml' &&
     /^values(-|$)/.test(parts.at(-2) ?? '') &&
     parts.at(-3) === 'res' &&
     !parts.includes('build')
@@ -365,13 +404,13 @@ export async function check(paths, options = {}) {
   }
   for (const { file, doc } of docs) {
     // An Android values file of colours or themes has no text: not a document to report.
-    if (extname(file) === '.xml' && doc.units.length === 0) continue;
+    if (extname(file).toLowerCase() === '.xml' && doc.units.length === 0) continue;
     // The file's own language, else the config's for the path it is under, else --lang.
     const under = named.find(
       (n) => n.lang && (resolve(file) === n.path || resolve(file).startsWith(n.path + sep)),
     );
     const lang = langCode(doc.lang) || langCode(under?.lang) || langCode(options.lang) || 'en';
-    if (options.only && lang !== options.only) continue;
+    if (options.only && lang !== langCode(options.only)) continue;
     if (!rules.has(lang)) rules.set(lang, rulesFor(lang, config));
     const rule = /** @type {ReturnType<typeof rulesFor>} */ (rules.get(lang));
 

@@ -60,6 +60,7 @@ test('Android text: escapes, entities, markup, CDATA and quotes as the app shows
   );
   assert.equal(plainAndroid('<![CDATA[Read <i>this</i> & that]]>'), 'Read this & that');
   assert.equal(plainAndroid('"  Kept as is, it\'s fine  "'), "  Kept as is, it's fine  ");
+  assert.equal(plainAndroid('Bad &#9999999; entity'), 'Bad &#9999999; entity');
 });
 
 test('strings.xml gives strings, the "other" plural and array items, with key and line', () => {
@@ -81,20 +82,22 @@ test('strings.xml gives strings, the "other" plural and array items, with key an
       '        <item>Kies een telefoon.</item>',
       '    </string-array>',
       '    <string name="sep">%1$s: %2$s</string>',
+      '    <string name="empty" />',
       '    <string name="long">',
       '        Op de volgende regel.</string>',
       '</resources>',
     ].join('\n'),
   );
-  const { lang, strings } = readAndroid(file);
+  const { lang, strings, keys } = readAndroid(file);
   assert.equal(lang, 'nl');
   assert.deepEqual(strings, [
     { key: 'intro', text: 'Vind de apps van Google op deze telefoon.', line: 6 },
     { key: 'checked', text: '{x} apps gecontroleerd', line: 9 },
     { key: 'steps.0', text: 'Open de app.', line: 12 },
     { key: 'steps.1', text: 'Kies een telefoon.', line: 13 },
-    { key: 'long', text: 'Op de volgende regel.', line: 17 },
+    { key: 'long', text: 'Op de volgende regel.', line: 18 },
   ]);
+  assert.ok(keys?.includes('sep'));
 });
 
 test('the language comes from the values folder', () => {

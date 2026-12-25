@@ -139,9 +139,10 @@ export function langFromPath(/** @type {string} */ file) {
 
 /** The language a file is in by its name: nl.json, messages.nl.json, nl-NL.ts. Else "". */
 export function langFromName(file) {
-  const parts = basename(file).toLowerCase().split('.').slice(0, -1);
-  const code = langCode(parts.at(-1));
-  return /^[a-z]{2}$/.test(code) ? code : '';
+  const stem = basename(file).toLowerCase().split('.').slice(0, -1).at(-1) ?? '';
+  if (!/^[a-z]{2}(?:[-_][a-z0-9]+)?$/i.test(stem)) return '';
+  const code = langCode(stem);
+  return FOLDER_LANGS.has(code) ? code : '';
 }
 
 /** A string as a reader sees it, or null when it is only placeholders ("%s", "{count}"). */

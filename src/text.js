@@ -24,7 +24,7 @@ const GERMAN_NO_END =
  */
 export function sentences(block, lang) {
   const parts = block
-    .split(/(?<=[.!?…][”’"']*)\s+(?=[\p{Lu}\d‘“„"'({])/u)
+    .split(/(?<=[.!?…][”’"'\)\]]*)\s+(?=[\p{Lu}\d‘“„"'({])/u)
     .map((s) => s.trim())
     .filter(Boolean);
   if (lang !== 'de') return parts;
@@ -56,7 +56,7 @@ export function syllables(word, lang) {
   if (lang === 'nl') w = w.replace(/([aeiouyáéíóúàèâêîôû])([ëïöü])/g, '$1-$2');
   else if (lang === 'de') {
     // Spoken as written: no silent letters to drop.
-  } else if (w.length > 2 && /[^aeiouy]e$/.test(w) && !/le$/.test(w)) w = w.slice(0, -1);
+  } else if (w.length > 2 && /[^aeiouy]e$/.test(w) && !/[^aeiouy]le$/.test(w)) w = w.slice(0, -1);
   const groups = w.match(new RegExp(`[${VOWELS}]+`, 'g'));
   return Math.max(1, groups ? groups.length : 0);
 }

@@ -193,14 +193,25 @@ export function findConfig(/** @type {string} */ cwd) {
  */
 export function pattern(/** @type {string} */ glob, /** @type {string} */ sep) {
   const esc = (/** @type {string} */ s) => s.replace(/[.+?^${}()|[\]\\/]/g, '\\$&');
-  const body = glob
-    .split('**')
-    .map((part) =>
-      part
-        .split('*')
-        .map(esc)
-        .join(`[^${esc(sep)}]*`),
-    )
-    .join('.*');
-  return new RegExp(`^${body}(${esc(sep)}.*)?$`);
+  const sepEsc = esc(sep);
+  const normalized = glob.replace(/\*{2,}/g, '**');
+  const one = (/** @type {string} */ s) => s.split('*').map(esc).join(`[^${sepEsc}]*`);
+  // Handle "**<sep>" as zero or more segments so "apps/**/*.ts" matches "apps/a.ts".
+  let body = '';
+  let i = 0;
+  while (i < normalized.length) {
+    if (normalized.startsWith(`**${sep}`, i)) {
+      body += `(?:.*${sepEsc})?`;
+      i += 2 + sep.length;
+    } else if (normalized.startsWith('**', i)) {
+      body += '.*';
+      i += 2;
+    } else {
+      const next = normalized.indexOf('**', i);
+      const end = next === -1 ? normalized.length : next;
+      body += one(normalized.slice(i, end));
+      i = end;
+    }
+  }
+  return new RegExp(`^${body}(${sepEsc}.*)?$`);
 }

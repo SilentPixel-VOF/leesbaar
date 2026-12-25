@@ -37,7 +37,7 @@ const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 function entity(/** @type {string} */ all, /** @type {string} */ name) {
   if (name[0] !== '#') return ENTITIES[name] ?? all;
   const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-  return Number.isFinite(code) ? String.fromCodePoint(code) : all;
+  return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
 }
 
 /** Android's escapes: \' \" \@ \? and \\ are the character, \n and \t a space, \uXXXX the letter. */
@@ -83,11 +83,14 @@ export function readAndroid(/** @type {string} */ file) {
   const lineAt = (/** @type {number} */ at) => source.slice(0, at).split('\n').length;
   /** @type {Strings['strings']} */
   const strings = [];
+  /** @type {Set<string>} */
+  const keys = new Set();
   const add = (/** @type {string} */ key, /** @type {string} */ raw, /** @type {number} */ at) => {
+    keys.add(key);
     const text = readable(plainAndroid(raw));
     if (text !== null) strings.push({ key, text, line: lineAt(at) });
   };
-  const element = /<(string|plurals|string-array)(\s[^>]*)?>([\s\S]*?)<\/\1\s*>/g;
+  const element = /<(string|plurals|string-array)(\s[^>]*)?(?<!\/)>([\s\S]*?)<\/\1\s*>/g;
   for (const m of source.matchAll(element)) {
     const [whole, kind, attrs = '', body] = m;
     const name = attr(attrs, 'name');
@@ -98,14 +101,14 @@ export function readAndroid(/** @type {string} */ file) {
       add(name, body, bodyAt + (body.length - body.trimStart().length));
       continue;
     }
-    [...body.matchAll(/<item(\s[^>]*)?>([\s\S]*?)<\/item\s*>/g)].forEach((item, i) => {
+    [...body.matchAll(/<item(\s[^>]*)?(?<!\/)>([\s\S]*?)<\/item\s*>/g)].forEach((item, i) => {
       const at = bodyAt + /** @type {number} */ (item.index);
       if (kind === 'string-array') add(`${name}.${i}`, item[2], at);
       else if (attr(item[1] ?? '', 'quantity') === 'other') add(name, item[2], at);
     });
   }
   const folder = /^values-(?:b\+)?([a-z]{2,3})(?:$|[-+])/i.exec(basename(dirname(file)))?.[1];
-  return { lang: langCode(folder), strings };
+  return { lang: langCode(folder), strings, keys: [...keys] };
 }
 
 /**
