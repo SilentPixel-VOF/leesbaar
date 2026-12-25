@@ -128,7 +128,7 @@ export function collect(paths) {
   const out = [];
   const seenFiles = new Set();
   const addFile = (/** @type {string} */ file) => {
-    const key = resolve(file);
+    const key = safeReal(file);
     if (seenFiles.has(key)) return;
     seenFiles.add(key);
     out.push(file);
@@ -264,7 +264,7 @@ export function paragraphIssue(text, limit, lang) {
  * @returns {Promise<Doc[]>}
  */
 async function read(/** @type {string} */ file) {
-  const ext = extname(file);
+  const ext = extname(file).toLowerCase();
   if (ext === '.md' || ext === '.mdx') {
     const { lang, blocks, links } = readMarkdown(file);
     return [{ kind: 'page', lang, units: blocks.map((b) => ({ ...b, key: null })), links }];
