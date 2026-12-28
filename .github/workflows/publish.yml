@@ -2,11 +2,11 @@ name: Publish to npm
 
 # Publishes leesbaar to npm with SLSA provenance using npm OIDC trusted publishing (no npm token).
 # Configure the trusted publisher once on npmjs.com for SilentPixel-VOF/leesbaar (workflow: publish.yml).
+# Triggered only by a v* release tag whose version matches package.json.
 on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +25,13 @@ jobs:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
+      - name: Verify release tag matches package.json version
+        run: |
+          pkg_ver=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${pkg_ver}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${pkg_ver}" >&2
+            exit 1
+          fi
       - run: node scripts/check-no-em-dash.mjs
       - run: node scripts/check-no-secrets.mjs
       - run: node scripts/check-board.mjs

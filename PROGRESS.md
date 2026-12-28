@@ -18,7 +18,7 @@ _Last updated: 2026-12-28. v0.6.0 (German: core checks and Flesch-Amstad; parse5
 
 ## 🔨 In Progress
 
-_Nothing; SARIF waits for publishing._
+_Nothing; ready for npm trusted publishing._
 
 ## 📌 Standing facts
 

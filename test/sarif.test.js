@@ -4,10 +4,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { toSarif } from '../src/sarif.js';
 
-const BIN = new URL('../bin/leesbaar.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const BIN = fileURLToPath(new URL('../bin/leesbaar.js', import.meta.url));
 
 test('toSarif emits valid SARIF 2.1.0 with rules, levels and locations', () => {
   const sample = [
@@ -51,6 +52,10 @@ test('toSarif emits valid SARIF 2.1.0 with rules, levels and locations', () => {
   assert.deepEqual(
     run.tool.driver.rules.map((r) => r.id),
     ['long-sentence', 'hard-word', 'pronoun-ze'],
+  );
+  assert.equal(
+    run.tool.driver.rules[1].shortDescription.text,
+    'Word or phrase with a plainer alternative',
   );
   assert.equal(run.results.length, 3);
   assert.equal(run.results[0].level, 'error');

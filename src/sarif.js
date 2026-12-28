@@ -2,17 +2,56 @@
 // Schema: https://json.schemastore.org/sarif-2.1.0.json
 
 import { readFileSync } from 'node:fs';
-import { relative, sep } from 'node:path';
+import { isAbsolute, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const SCHEMA = 'https://json.schemastore.org/sarif-2.1.0.json';
 const INFO_URI = 'https://github.com/SilentPixel-VOF/leesbaar';
 
-/** Normalize a file path to a forward-slash URI relative to cwd. */
+/** Static descriptions per rule id so one finding's text never becomes the global rule description. */
+const RULE_DESCRIPTIONS = {
+  'long-sentence': 'Sentence exceeds the configured word limit',
+  'hard-word': 'Word or phrase with a plainer alternative',
+  'form-of-address': 'Inconsistent form of address (u vs je)',
+  glossary: 'Term differs from the project glossary',
+  'error-action': 'Error message does not tell the reader what to do next',
+  'pronoun-ze': 'Uses "ze" or "haar" to refer to a thing',
+  passive: 'Passive voice construction',
+  abbreviation: 'Unexplained abbreviation at first use',
+  naamwoordstijl: 'Nominalised phrasing where a verb reads easier',
+  'double-negative': 'Double negative phrasing',
+  'long-list': 'Long inline list that may read easier as bullets',
+  'question-list': 'List of questions where a statement belongs',
+  contrast: 'Unnecessary contrast framing',
+  'label-echo': 'Description repeats its label',
+  leftover: 'Placeholder, chatbot or unrendered Markdown text',
+  'vague-link': 'Link text does not describe its destination',
+  'rare-word': 'Rare word that may be unfamiliar to readers',
+  'split-verb': 'Long split verb group (tangconstructie)',
+  'long-paragraph': 'Paragraph exceeds the word limit',
+  subheadings: 'Long run of words without a subheading',
+  'title-case': 'Heading written in title case',
+  'missing-key': 'Translation key missing in one language',
+  placeholders: 'Placeholder mismatch between languages',
+  'same-text': 'Text identical to the source language',
+  'longer-translation': 'Translation significantly longer than the source',
+  spelling: 'Inconsistent spelling across files',
+};
+
+/** Normalize a file path to a valid RFC 3986 URI reference relative to cwd when possible. */
 function artifactUri(/** @type {string} */ file, /** @type {string} */ cwd) {
-  const rel = relative(cwd, file).split(sep).join('/');
-  return rel.startsWith('..') ? file.split(sep).join('/') : rel;
+  let target = file;
+  if (isAbsolute(file)) {
+    const rel = relative(cwd, file);
+    if (!rel.startsWith('..') && !isAbsolute(rel)) target = rel;
+    else return pathToFileURL(file).href;
+  }
+  return target
+    .split(/[/\\]/)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
 }
 
 /**
@@ -53,12 +92,13 @@ export function toSarif(results, { maxWords, failing = false, cwd = process.cwd(
     }
     for (const f of r.issues) {
       const ruleId = String(f.rule || 'readability');
-      ensureRule(ruleId, f.message || ruleId);
+      ensureRule(ruleId, RULE_DESCRIPTIONS[ruleId] ?? `Readability rule: ${ruleId}`);
       const key = f.key ? `${f.key}: ` : '';
+      const snippet = f.text ? `: ${f.text}` : '';
       sarifResults.push({
         ruleId,
         level: f.hint === true ? 'note' : defaultLevel,
-        message: { text: `${key}${f.message}: ${f.text}` },
+        message: { text: `${key}${f.message}${snippet}` },
         locations: [
           {
             physicalLocation: {
