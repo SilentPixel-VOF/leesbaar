@@ -8,17 +8,14 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-23. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza; the other sibling repositories pin v0.5.0, the template v0.4.0. SARIF waits for publishing; not published._
+_Last updated: 2026-12-28. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza; the other sibling repositories pin v0.5.0, the template v0.4.0. Repository is now public and `private` dropped on `dev`; ready for npm trusted publishing and SARIF._
 
 ---
 
 ## 📋 Backlog
 
-- **After publishing**: `--sarif` for GitHub code scanning. Code scanning needs Advanced Security
-  on a private repository (403 on leesbaar, 2026-11-20); it is free on public ones.
-- **Before publishing**: drop `private` and publish with `npm publish --provenance` from CI.
-  Provenance needs a public `repository` (npm docs, 2026-11-20), so the repository goes public
-  first; trusted publishing (OIDC) needs no token. `leesbaar` still free on npm on 2026-11-20.
+- **After publishing**: `--sarif` for GitHub code scanning (repo is public since 2026-12-28, so code scanning is now available).
+- **Publish to npm**: `SilentPixel-VOF/leesbaar` is public and `private` is dropped on `dev` (2026-12-28); left: configure npm OIDC trusted publishing and publish with `npm publish --provenance` from CI. `leesbaar` still free on npm on 2026-11-20.
 
 ## 🔨 In Progress
 

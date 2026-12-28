@@ -11,8 +11,8 @@ like ours: small studios shipping web and app products in both languages.
 
 Stack (`Planning.md`): Node 22 or later, plain ES modules, `parse5` for HTML, `node:test`,
 Prettier. Step 1 of the sketch is built: readers for HTML, JSON messages and dictionary modules,
-sentence length, Flesch-Douma and Flesch. **Not published**: the package is `private` until the
-board says otherwise.
+sentence length, Flesch-Douma and Flesch. **Public on GitHub** (`SilentPixel-VOF/leesbaar`, since
+2026-12-28, `private` dropped on `dev`); not yet published on npm.
 
 **It reads files and writes to the terminal, nothing else.** No network, no telemetry, no service.
 That is why it needs no privacy statement, and a change that would add any of these is a decision
