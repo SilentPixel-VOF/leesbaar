@@ -10,6 +10,7 @@
 //   leesbaar out/ --max-words 20           a different sentence limit (default 18)
 //   leesbaar out/ --lang nl                the language for files that do not say (default en)
 //   leesbaar out/ --json                   the results as JSON, for scripts
+//   leesbaar out/ --sarif                  SARIF 2.1.0 output for GitHub code scanning
 //   leesbaar out/ --strict                 exit 1 on any finding but a hint
 //   leesbaar out/ --lint                   also a LiNT score for Dutch (the Python helper)
 //   leesbaar out/ --write-baseline         write today's findings to leesbaar.baseline.json
@@ -35,16 +36,24 @@ import {
   writeBaseline,
 } from '../src/baseline.js';
 import { check, findConfig, loadConfig, MAX_WORDS } from '../src/index.js';
+import { toSarif } from '../src/sarif.js';
 import { summary } from '../src/summary.js';
 
 const USAGE = `usage: leesbaar [file or folder]... [--only nl|en] [--lang nl|en] [--max-words n]
-                [--config file] [--lint] [--json | --github] [--strict]
+                [--config file] [--lint] [--json | --sarif | --github] [--strict]
                 [--baseline file] [--write-baseline]`;
 
 /** @param {string[]} argv */
 function parseArgs(argv) {
-  /** @type {{ paths: string[], maxWords?: number, json: boolean, github: boolean, strict: boolean, lint?: boolean, only?: string, lang?: string, config?: string, baseline?: string, writeBaseline: boolean }} */
-  const options = { paths: [], json: false, github: false, strict: false, writeBaseline: false };
+  /** @type {{ paths: string[], maxWords?: number, json: boolean, sarif: boolean, github: boolean, strict: boolean, lint?: boolean, only?: string, lang?: string, config?: string, baseline?: string, writeBaseline: boolean }} */
+  const options = {
+    paths: [],
+    json: false,
+    sarif: false,
+    github: false,
+    strict: false,
+    writeBaseline: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -53,6 +62,7 @@ function parseArgs(argv) {
       return v;
     };
     if (arg === '--json') options.json = true;
+    else if (arg === '--sarif') options.sarif = true;
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--github') options.github = true;
     else if (arg === '--write-baseline') options.writeBaseline = true;
@@ -71,7 +81,8 @@ function parseArgs(argv) {
     } else if (arg.startsWith('-')) throw new Error(`unknown option ${arg}`);
     else options.paths.push(arg);
   }
-  if (options.json && options.github) throw new Error('--json and --github do not go together');
+  if ([options.json, options.sarif, options.github].filter(Boolean).length > 1)
+    throw new Error('--json, --sarif and --github do not go together');
   return options;
 }
 
@@ -148,6 +159,8 @@ const issueCount = results.reduce((n, r) => n + r.issues.length, 0) - hintCount;
 const failing = Boolean(options.strict || loaded?.config.fail);
 if (options.json) {
   console.log(JSON.stringify({ maxWords, baseline, results }, null, 2));
+} else if (options.sarif) {
+  console.log(JSON.stringify(toSarif(results, { maxWords, failing }), null, 2));
 } else {
   for (const r of results) {
     const counts = [];

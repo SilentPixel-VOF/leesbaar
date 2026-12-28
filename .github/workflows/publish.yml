@@ -1,0 +1,33 @@
+name: Publish to npm
+
+# Publishes leesbaar to npm with SLSA provenance using npm OIDC trusted publishing (no npm token).
+# Configure the trusted publisher once on npmjs.com for SilentPixel-VOF/leesbaar (workflow: publish.yml).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Check and publish with provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+      - run: node scripts/check-no-em-dash.mjs
+      - run: node scripts/check-no-secrets.mjs
+      - run: node scripts/check-board.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: npm publish --provenance --access public

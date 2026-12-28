@@ -8,14 +8,13 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-28. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza; the other sibling repositories pin v0.5.0, the template v0.4.0. Repository is now public and `private` dropped on `dev`; ready for npm trusted publishing and SARIF._
+_Last updated: 2026-12-28. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza. Repository is now public on GitHub; `private` dropped, `--sarif` output and `publish.yml` (OIDC provenance) built on `dev`._
 
 ---
 
 ## 📋 Backlog
 
-- **After publishing**: `--sarif` for GitHub code scanning (repo is public since 2026-12-28, so code scanning is now available).
-- **Publish to npm**: `SilentPixel-VOF/leesbaar` is public and `private` is dropped on `dev` (2026-12-28); left: configure npm OIDC trusted publishing and publish with `npm publish --provenance` from CI. `leesbaar` still free on npm on 2026-11-20.
+- **Publish to npm**: configure npm OIDC trusted publishing on npmjs.com for `publish.yml` and tag a release to publish `leesbaar` with `--provenance`.
 
 ## 🔨 In Progress
 
@@ -27,7 +26,7 @@ _Nothing; SARIF waits for publishing._
 
 ## ✅ Done
 
-- Tangconstructies under `--lint`: a hint over 7 words, 25 on the site, 90 tests (2026-11-20).
+- `--sarif` (SARIF 2.1.0 for GitHub code scanning) and `publish.yml` (npm OIDC provenance) on `dev` (2026-12-28).
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
