@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-28. v0.6.0 (German: core checks and Flesch-Amstad; parse5 8.1.1) released, pinned in Daganza. Repository is now public on GitHub; `private` dropped, `--sarif` output and `publish.yml` (OIDC provenance) built on `dev`._
+_Last updated: 2026-12-28. v0.7.0 (`--sarif` output, `private` dropped, `publish.yml` OIDC provenance) tagged on `main`; public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
 
 ---
 
