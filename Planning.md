@@ -217,9 +217,9 @@ Translation files:
 
 Output:
 
-* ⬜ SARIF, so findings show in GitHub code scanning. **Done when:** `--sarif` output passes the
-  SARIF 2.1.0 schema and uploads in a workflow. After publishing: code scanning on a private
-  repository needs Advanced Security (403 on leesbaar, 2026-11-20).
+* ✅ SARIF, so findings show in GitHub code scanning. **Done when:** `--sarif` output passes the
+  SARIF 2.1.0 schema and uploads in a workflow. Built in v0.7.0 (2026-12-28) and wired to
+  `github/codeql-action/upload-sarif@v3` in `.github/workflows/ci.yml` once public (2026-12-29).
 * ✅ A summary table on the run page (`$GITHUB_STEP_SUMMARY`) next to the annotations. Built
   (2026-11-20): under `--github` leesbaar appends the counts per rule and per file there, so the
   action does too.

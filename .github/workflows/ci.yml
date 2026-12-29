@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,3 +42,11 @@ jobs:
       - run: node scripts/check-board.mjs
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Generate and validate SARIF output
+        run: |
+          node bin/leesbaar.js --sarif README.md > leesbaar.sarif || [ $? -eq 1 ]
+          node -e "const s = JSON.parse(require('fs').readFileSync('leesbaar.sarif','utf8')); if (s.version !== '2.1.0' || !Array.isArray(s.runs)) process.exit(1);"
+      - name: Upload SARIF to GitHub code scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: leesbaar.sarif
