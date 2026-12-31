@@ -17,25 +17,35 @@ const GERMAN_NO_END =
   /(?:^|[\s(])(?:[\p{L}]|bzw|ca|Nr|vgl|ggf|inkl|evtl|sog|Str|Tel|Dr|Hr|Fr|Mio|Mrd|Std|Min|Abs|Bd)\.$|\d\.$/u;
 
 /**
- * Splits a block into sentences: at . ! ? … (and any closing quotes after it, as in „Klaar?”)
- * followed by a space and a capital, digit, opening quote (the Dutch „ too) or a placeholder
- * ("{app} remembers"). German: not after an abbreviation or ordinal (GERMAN_NO_END).
+ * Splits a block into sentences: first on line breaks (so `<br>` or multi-line blocks without
+ * ending punctuation do not merge into one sentence), then at . ! ? … (and any closing quotes
+ * after it, as in „Klaar?”) followed by a space and a capital, digit, opening quote (the Dutch „
+ * too) or a placeholder ("{app} remembers"). German: not after an abbreviation or ordinal
+ * (GERMAN_NO_END).
  * @param {string} block @param {string} [lang]
  */
 export function sentences(block, lang) {
-  const parts = block
-    .split(/(?<=[.!?…][”’"'\)\]]*)\s+(?=[\p{Lu}\d‘“„"'({])/u)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (lang !== 'de') return parts;
   /** @type {string[]} */
-  const joined = [];
-  for (const part of parts) {
-    const last = joined.length - 1;
-    if (last >= 0 && GERMAN_NO_END.test(joined[last])) joined[last] += ` ${part}`;
-    else joined.push(part);
+  const out = [];
+  for (const line of String(block ?? '').split(/\r?\n+/)) {
+    const parts = line
+      .split(/(?<=[.!?…][”’"'\)\]]*)\s+(?=[\p{Lu}\d‘“„"'({])/u)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (lang !== 'de') {
+      out.push(...parts);
+      continue;
+    }
+    /** @type {string[]} */
+    const joined = [];
+    for (const part of parts) {
+      const last = joined.length - 1;
+      if (last >= 0 && GERMAN_NO_END.test(joined[last])) joined[last] += ` ${part}`;
+      else joined.push(part);
+    }
+    out.push(...joined);
   }
-  return joined;
+  return out;
 }
 
 /** The words of a sentence: whitespace-separated tokens with at least one letter or digit. */
@@ -63,28 +73,36 @@ export function syllables(word, lang) {
 
 /**
  * The formula used for a language: Flesch-Douma for Dutch, Flesch-Amstad for German, Flesch for
- * everything else.
+ * English, or null for any other language so unsupported languages are never mis-scored as English.
  * @param {string} lang
+ * @returns {'Flesch-Douma' | 'Flesch-Amstad' | 'Flesch' | null}
  */
 export function formulaName(lang) {
-  return lang === 'nl' ? 'Flesch-Douma' : lang === 'de' ? 'Flesch-Amstad' : 'Flesch';
+  const code = langCode(lang);
+  if (code === 'nl') return 'Flesch-Douma';
+  if (code === 'de') return 'Flesch-Amstad';
+  if (code === 'en') return 'Flesch';
+  return null;
 }
 
 /**
- * Reading ease of a list of sentences, clamped to 0..100, or null when there are no words.
- *   Flesch:       206.835 - 1.015 * words per sentence - 84.6 * syllables per word
- *   Flesch-Douma: 206.835 - 0.93  * words per sentence - 77   * syllables per word
- *   Flesch-Amstad: 180    - 1     * words per sentence - 58.5 * syllables per word
+ * Reading ease of a list of sentences, clamped to 0..100, or null when there are no words or when
+ * the language has no formula here (only nl, en and de are scored).
+ *   Flesch:        206.835 - 1.015 * words per sentence - 84.6 * syllables per word
+ *   Flesch-Douma:  206.835 - 0.93  * words per sentence - 77   * syllables per word
+ *   Flesch-Amstad: 180     - 1     * words per sentence - 58.5 * syllables per word
  */
 export function readingEase(allSentences, lang) {
+  const code = langCode(lang);
+  if (code !== 'nl' && code !== 'de' && code !== 'en') return null;
   const allWords = allSentences.flatMap(words);
   if (allWords.length === 0) return null;
   const perSentence = allWords.length / allSentences.length;
-  const perWord = allWords.reduce((n, w) => n + syllables(w, lang), 0) / allWords.length;
+  const perWord = allWords.reduce((n, w) => n + syllables(w, code), 0) / allWords.length;
   const score =
-    lang === 'nl'
+    code === 'nl'
       ? 206.835 - 0.93 * perSentence - 77 * perWord
-      : lang === 'de'
+      : code === 'de'
         ? 180 - perSentence - 58.5 * perWord
         : 206.835 - 1.015 * perSentence - 84.6 * perWord;
   return Math.max(0, Math.min(100, Math.round(score)));

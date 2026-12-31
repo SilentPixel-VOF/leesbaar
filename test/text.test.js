@@ -119,3 +119,30 @@ test('German: no sentence end after an abbreviation or an ordinal', () => {
   // Other languages split as before.
   assert.deepEqual(sentences('Day 1. Paris.', 'en'), ['Day 1.', 'Paris.']);
 });
+
+test('splits on line breaks before sentence punctuation so lines without periods stay apart', () => {
+  assert.deepEqual(sentences('First line without period\nSecond line without period'), [
+    'First line without period',
+    'Second line without period',
+  ]);
+  assert.deepEqual(sentences('Line one\r\n\r\nLine two. Line three.'), [
+    'Line one',
+    'Line two.',
+    'Line three.',
+  ]);
+  assert.deepEqual(sentences('Am 1. Januar nach Berlin\nAbfahrt ca. Mittag', 'de'), [
+    'Am 1. Januar nach Berlin',
+    'Abfahrt ca. Mittag',
+  ]);
+});
+
+test('unsupported languages return null for formula and score instead of falling back to English', () => {
+  assert.equal(formulaName('nl'), 'Flesch-Douma');
+  assert.equal(formulaName('en-GB'), 'Flesch');
+  assert.equal(formulaName('de-DE'), 'Flesch-Amstad');
+  assert.equal(formulaName('fr'), null);
+  assert.equal(formulaName('es-ES'), null);
+  assert.equal(formulaName(''), null);
+  assert.equal(readingEase(['Bonjour tout le monde. Voici une phrase simple.'], 'fr'), null);
+  assert.equal(readingEase(['Hola mundo.'], 'es'), null);
+});

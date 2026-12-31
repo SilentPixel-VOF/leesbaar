@@ -7,6 +7,7 @@ import { join } from 'node:path';
 
 import { readHtml } from '../src/html.js';
 import { check } from '../src/index.js';
+import { sentences } from '../src/text.js';
 
 const page = (main, lang = 'nl') => `<!doctype html>
 <html lang="${lang}">
@@ -45,12 +46,28 @@ test('leaves out aria-hidden, hidden, scripts, svg and alt text', () => {
   assert.deepEqual(texts(html), ['Zichtbaar.', 'Met plaatje']);
 });
 
-test('a line break is a space between words, as a browser shows it', () => {
+test('a line break separates lines so words and sentences do not merge', () => {
   // silentpixel-site's fietsenmaker concept, 2026-11-20: read as "gebrachtis" before.
   const html = page(
     '<p class="mono">Vóór 9:30 gebracht<br />is dezelfde dag klaar<br>ook op zaterdag</p>',
   );
-  assert.deepEqual(texts(html), ['Vóór 9:30 gebracht is dezelfde dag klaar ook op zaterdag']);
+  assert.deepEqual(texts(html), ['Vóór 9:30 gebracht\nis dezelfde dag klaar\nook op zaterdag']);
+  assert.deepEqual(sentences(texts(html)[0], 'nl'), [
+    'Vóór 9:30 gebracht',
+    'is dezelfde dag klaar',
+    'ook op zaterdag',
+  ]);
+  // Ordinary source newlines inside HTML text still collapse to a single space.
+  const wrapped = page('<p>Een gewone zin\nover twee regels in de broncode.</p>');
+  assert.deepEqual(texts(wrapped), ['Een gewone zin over twee regels in de broncode.']);
+});
+
+test('a hidden block inside a block does not hide the outer block text', () => {
+  const html = page(
+    '<li>Zichtbare tekst<div hidden><p>Verborgen blok.</p></div></li>' +
+      '<li>Nog zichtbaar<div aria-hidden="true"><p>Ook verborgen.</p></div></li>',
+  );
+  assert.deepEqual(texts(html), ['Zichtbare tekst', 'Nog zichtbaar']);
 });
 
 test('a block holding blocks is read through them, so nothing counts twice', () => {

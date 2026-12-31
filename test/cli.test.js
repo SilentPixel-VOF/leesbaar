@@ -146,3 +146,30 @@ test('--github writes counts per rule and per file to the step summary', () => {
   spawnSync(process.execPath, [BIN, site], { env: { ...ENV, GITHUB_STEP_SUMMARY: file } });
   assert.equal(readFileSync(file, 'utf8'), '');
 });
+
+test('an unsupported language skips scoring cleanly across CLI, --json and --sarif', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'leesbaar-lang-'));
+  const file = join(dir, 'fr.html');
+  const longFr =
+    'Ceci est une phrase volontairement longue avec beaucoup trop de mots pour tester la limite de dix-huit mots sans erreur.';
+  writeFileSync(file, `<html lang="fr"><main><p>${longFr}</p></main></html>`);
+
+  const plain = run(file);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.match(plain.stdout, /fr\.html \(fr\): n\/a, 1 long sentence\(s\)/);
+  assert.doesNotMatch(plain.stdout, /Flesch|null/);
+
+  const jsonOut = run(file, '--json');
+  assert.equal(jsonOut.status, 0, jsonOut.stderr);
+  const [res] = JSON.parse(jsonOut.stdout).results;
+  assert.equal(res.lang, 'fr');
+  assert.equal(res.formula, null);
+  assert.equal(res.score, null);
+  assert.equal(res.long.length, 1);
+
+  const sarifOut = run(file, '--sarif');
+  assert.equal(sarifOut.status, 0, sarifOut.stderr);
+  const sarif = JSON.parse(sarifOut.stdout);
+  assert.equal(sarif.version, '2.1.0');
+  assert.equal(sarif.runs[0].results.length, 1);
+});

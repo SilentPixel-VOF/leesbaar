@@ -68,3 +68,12 @@ test('a clean run says so with no tables, and a long run lists the first files',
   const many = Array.from({ length: MAX_FILES + 3 }, (_, k) => result(`p${k}.html`, [], 1));
   assert.match(summary(many, { maxWords: 18 }), /3 more file\(s\) in the log\./);
 });
+
+test('an unsupported language renders n/a in the summary table instead of null', () => {
+  const md = summary(
+    [{ file: 'fr.html', lang: 'fr', formula: null, score: null, long: [{}], issues: [] }],
+    { maxWords: 18 },
+  );
+  assert.match(md, /\| fr\.html \| fr \| n\/a \| 1 \| 0 \| 0 \|/);
+  assert.doesNotMatch(md, /null/);
+});

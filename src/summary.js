@@ -62,8 +62,9 @@ export function summary(results, { maxWords, failing = false, baseline }) {
     );
     for (const r of withFindings.slice(0, MAX_FILES)) {
       const h = r.issues.filter(isHint).length;
+      const ease = r.formula ? `${r.formula} ${r.score ?? 'n/a'}` : 'n/a';
       out.push(
-        `| ${cell(r.file)} | ${r.lang} | ${r.formula} ${r.score ?? 'n/a'} | ${r.long.length} | ` +
+        `| ${cell(r.file)} | ${r.lang} | ${ease} | ${r.long.length} | ` +
           `${r.issues.length - h} | ${h} |`,
       );
     }

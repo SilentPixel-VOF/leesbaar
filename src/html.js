@@ -59,15 +59,18 @@ function find(node, tag) {
 }
 
 function textOf(node) {
-  if (node.nodeName === '#text') return node.value;
-  // A line break shows as one: "gebracht<br>is" is two words (silentpixel-site, 2026-11-20).
-  if (node.tagName === 'br') return ' ';
+  if (node.nodeName === '#text') return node.value.replace(/\s+/g, ' ');
+  // A line break separates lines so sentences() does not merge lines without punctuation, while
+  // still separating words ("gebracht<br>is", silentpixel-site, 2026-11-20).
+  if (node.tagName === 'br') return '\n';
   if (node.tagName && isHidden(node)) return '';
   return (node.childNodes ?? []).map(textOf).join('');
 }
 
 function hasBlockInside(node) {
-  return elements(node).some((child) => BLOCK.has(child.tagName) || hasBlockInside(child));
+  return elements(node).some(
+    (child) => !isHidden(child) && (BLOCK.has(child.tagName) || hasBlockInside(child)),
+  );
 }
 
 function split(node) {
@@ -120,7 +123,11 @@ export function readHtml(source) {
 
   const blocks = found
     .map(({ node, heading, paragraph, lang: l }) => ({
-      text: textOf(node).replace(/\s+/g, ' ').trim(),
+      text: textOf(node)
+        .split('\n')
+        .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n'),
       line: node.sourceCodeLocation?.startLine ?? 0,
       ...(paragraph ? { paragraph } : {}),
       ...(heading ? { heading } : {}),

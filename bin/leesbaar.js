@@ -169,7 +169,8 @@ if (options.json) {
     if (r.issues.length > hints) counts.push(`${r.issues.length - hints} other finding(s)`);
     if (hints) counts.push(`${hints} hint(s)`);
     const lint = r.lint ? `, LiNT ${r.lint.score ?? 'n/a'} (level ${r.lint.level ?? 'n/a'})` : '';
-    const head = `${r.file} (${r.lang}): ${r.formula} ${r.score ?? 'n/a'}${lint}`;
+    const ease = r.formula ? `${r.formula} ${r.score ?? 'n/a'}` : 'n/a';
+    const head = `${r.file} (${r.lang}): ${ease}${lint}`;
     console.log(counts.length ? `${head}, ${counts.join(', ')}` : head);
     // In a workflow, an annotation in place of each line: GitHub shows it in the log as well.
     const level = failing ? 'error' : 'warning';
