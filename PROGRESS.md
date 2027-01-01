@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2026-12-28. v0.7.0 (`--sarif` output, `private` dropped, `publish.yml` OIDC provenance) tagged on `main`; public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
+_Last updated: 2027-01-01. v0.7.1 (`SECURITY.md`, no score for an unsupported language, a `<br>` ends a line) tagged on `main`; public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "leesbaar",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Readability checks for websites and apps, in Dutch and English, with core checks for German, on your own machine or in CI.",
   "type": "module",
   "bin": {
