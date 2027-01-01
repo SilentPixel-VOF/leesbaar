@@ -27,7 +27,6 @@ _Nothing; ready for npm trusted publishing._
 ## ✅ Done
 
 - `--sarif` (SARIF 2.1.0 for GitHub code scanning) and `publish.yml` (npm OIDC provenance) on `dev` (2026-12-28).
-- v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
 - Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
@@ -38,6 +37,7 @@ _Nothing; ready for npm trusted publishing._
 - Title case in a heading: a hint, names from the run left out, 0 in six repos, 114 tests (2026-12-07).
 - Contrast hint widened to "It's not X, it's Y" and kin: 1 new on the site, 115 tests (2026-12-07).
 - German: Flesch-Amstad, German syllables and sentence ends, no title-case hint, 119 tests (2026-12-08).
+- `SECURITY.md`: the vulnerability policy the CRA asks of a steward, on `dev` (2027-01-01).
 
 ## 📝 Notes & Decisions
 

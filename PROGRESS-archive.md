@@ -621,3 +621,4 @@ Finished work rolled off the board, oldest first.
 - Language files that match: keys, placeholders, untranslated, too long; 83 tests (2026-11-20).
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
 - Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
+- v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).

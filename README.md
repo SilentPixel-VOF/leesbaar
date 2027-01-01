@@ -446,6 +446,12 @@ leesbaar reads the files you name and writes to the terminal. It makes no networ
 telemetry and keeps nothing between runs except the baseline file you ask it to write. The only
 network use is installing it (and, in the action, its one dependency).
 
+## Security
+
+Report a vulnerability to `security@silentpixel.net`, not in a public issue:
+[`SECURITY.md`](SECURITY.md) has the policy. Note that a `.ts` or `.js` dictionary is imported, so
+its code runs: check only projects you trust with those.
+
 ## Contributing
 
 Issues and pull requests are welcome. Before sending a change:
