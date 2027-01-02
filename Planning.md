@@ -44,7 +44,8 @@ cases that matter. That line is what gets checked before the marker turns ✅.
   footer, alt text, scripts or anything aria-hidden or hidden; a caption of title over line read
   as two blocks; a list item's text beside its sublist and text straight in a `<div>` read too
   (2027-01-02). **Done when:** on `../silentpixel-site/out` it finds the same long sentences as
-  that site's `pnpm check:reading`, and the tests in `test/html.test.js` pass.
+  that site's `pnpm check:reading` (removed there 2026-11-17, when leesbaar replaced it), and the
+  tests in `test/html.test.js` pass.
 * ✅ JSON messages files (next-intl, i18next): every string with its key path and line; ICU
   placeholders as one word, plurals and selects through their `other` branch; printf placeholders
   as one word; a string of only placeholders skipped. **Done when:** on

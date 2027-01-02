@@ -75,12 +75,12 @@ done:
 For this project:
 
 - `pnpm check` (Prettier, `tsc` over the JavaScript, and `node --test`), and the three template checks above.
-- Run the real thing on real text: `node bin/leesbaar.js ../silentpixel-site/out` after that site's
-  `pnpm build`, and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. A change to the Dutch
+- Run the real thing on real text: `node ../leesbaar/bin/leesbaar.js out --strict` from
+  `../silentpixel-site`, after its `pnpm build` with `VERCEL_ENV=production` (without it, drafts are
+  built too and fail), and `node bin/leesbaar.js ../personal-crm/messages/nl.json`. A change to the Dutch
   helper also runs with `--lint` (the `.venv` set up as the README says), and in the image when the
-  `Dockerfile` or `python/requirements.txt` changed. On the site's build it
-  must agree with `pnpm check:reading` there (the same long sentences; scores can differ by a point
-  where that script, in a browser, counts aria-hidden separators).
+  `Dockerfile` or `python/requirements.txt` changed. On the site's build
+  compare the findings before and after the change: each new or lost one must be meant.
 - A reading change is checked against the text it was made for, and the case goes into a test.
 
 ## Dependencies
