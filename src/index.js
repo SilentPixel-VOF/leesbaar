@@ -448,6 +448,7 @@ export async function check(paths, options = {}) {
           text: unit.text,
           doubleSpace: unit.doubleSpace,
           markdown,
+          page: doc.kind === 'page',
           place: at,
           issues,
         });

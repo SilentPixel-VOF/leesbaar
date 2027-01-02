@@ -9,7 +9,7 @@
 
 /** @typedef {import('./rules.js').Issue} Issue */
 /**
- * @typedef {{ lang: string, text: string, doubleSpace?: boolean, markdown?: boolean,
+ * @typedef {{ lang: string, text: string, doubleSpace?: boolean, markdown?: boolean, page?: boolean,
  *   place: { line: number, key: string | null }, issues: object[] }} Typeset
  */
 
@@ -42,6 +42,8 @@ const ALWAYS = [
     // Not a mark that is named itself: "letters, digits and . _ -" (Battery Passport).
     re: /(?<!\S)(?!(?:and|or|en|of|und|oder) )\S*\p{L} [.,;:!?](?=\s*$|\s+[\p{L}\d])/u,
     say: 'has a space before the punctuation: remove it',
+    // In a page or Markdown an icon or a tag left out of the text leaves such a space ("in <b>,").
+    strings: true,
   },
 ];
 
@@ -49,12 +51,13 @@ const hint = (/** @type {string} */ message) => ({ rule: 'typography', message, 
 
 /**
  * The slips in one text that need no other text to judge.
- * @param {string} text @param {string} lang @returns {Issue[]}
+ * @param {string} text @param {string} lang @param {boolean} [page] from a page or Markdown
+ * @returns {Issue[]}
  */
-export function typographyIssues(text, lang) {
+export function typographyIssues(text, lang, page = false) {
   if (!LANGS.has(lang)) return [];
-  return ALWAYS.flatMap(({ re, say }) => {
-    const hit = text.match(re);
+  return ALWAYS.flatMap(({ re, say, strings }) => {
+    const hit = strings && page ? null : text.match(re);
     return hit ? [hint(`"${hit[0]}" ${say}`)] : [];
   });
 }
@@ -76,8 +79,8 @@ export function addTypographyIssues(texts) {
       own.filter((t) => !t.markdown),
     );
     const colons = most(COLON_TIME, DOT_TIME);
-    for (const { text, doubleSpace, markdown, place, issues } of own) {
-      const found = typographyIssues(text, lang);
+    for (const { text, doubleSpace, markdown, page, place, issues } of own) {
+      const found = typographyIssues(text, lang, page);
       if (doubleSpace) found.push(hint('two spaces in a row: keep one'));
       const straight = curly && !markdown && text.match(STRAIGHT_WORD);
       if (straight)

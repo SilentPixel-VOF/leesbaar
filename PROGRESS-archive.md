@@ -24,7 +24,8 @@ on the board has no write-up here.
   - Typography, a hint. Daganza's test of its messages (2026-12-27) looks for straight quotes, two
     spaces, a space before punctuation, two full stops and "13.00" times. The quote and the time
     can be a house style, so they count only against the run's majority, as title case does. The
-    first version flagged "At 2.50 m wide" and "letters, digits and . _ -"; both are in the tests.
+    first version flagged "At 2.50 m wide" and "letters, digits and . _ -"; both are in the tests. A space before
+    punctuation is read in strings files only: a tag or icon left out of a page's text leaves one.
     Measured on seven projects: 10 in Battery Passport and 1 in Nearwell, all straight quotes.
   - Left out: Dutch and English abbreviations that split a sentence ("art. 5", "dr. Jansen"): 2
     in Nearwell, Daganza and the site, and no long sentence hidden by either.
@@ -612,7 +613,6 @@ on the board has no write-up here.
 
 ## ✅ Done history
 
-- Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 Finished work rolled off the board, oldest first.
 
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).
@@ -646,3 +646,4 @@ Finished work rolled off the board, oldest first.
 - A part of a page with its own `lang` is read as that language; `<br>` is a space (2026-11-20).
 - Rare words under `--lint`, from the helper's wordfreq: 67 on the site and Nearwell, 88 tests (2026-11-20).
 - v0.1.0 released (tag on `main`); in CI on the site, Nearwell, unhook and amplify (2026-11-20).
+- Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).

@@ -148,8 +148,8 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   one only where the run's other English headings are mostly in sentence case, so a title-case
   house style is left alone. On SilentPixel's repositories: none. `"titleCase": false` turns it
   off.
-- **Typography slips**, a hint: two full stops ("6 Std.."), a space before the punctuation, and two
-  spaces in a row in a strings file. Also a straight quote ("the battery's") where most of the
+- **Typography slips**, a hint: two full stops ("6 Std.."), and in a strings file a
+  space before the punctuation or two spaces in a row. Also a straight quote ("the battery's") where most of the
   run's texts in that language have curly ones, and a time with a full stop ("13.00 uur") where
   most have a colon; a project that writes them so throughout is left alone. Quotes in `.md` and
   `.mdx` are not judged, since a renderer often makes them curly. Dutch, English and German. On

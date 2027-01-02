@@ -37,6 +37,8 @@ test('two full stops and a space before the punctuation are always a hint', () =
     ['Prêt ? Oui.', 'fr'],
   ])
     assert.deepEqual(typographyIssues(text, lang), [], text);
+  // leesbaar's README, "the text in `<main>`, block by block": the tag is left out of the text.
+  assert.deepEqual(typographyIssues('The text in , block by block.', 'en', true), []);
 });
 
 test('two spaces in a row are a hint, indentation after a line break is not', async () => {
