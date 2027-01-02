@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2027-01-02. v0.7.1 is the release on `main`; on `dev` and not released: placeholders in plurals, list and `<div>` text in HTML, a typography hint. Public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
+_Last updated: 2027-01-02. v0.8.0 (placeholders in plurals, list and `<div>` text in HTML, a typography hint) tagged on `main`; public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
 
 ---
 
@@ -37,7 +37,7 @@ _Nothing; ready for npm trusted publishing._
 - Contrast hint widened to "It's not X, it's Y" and kin: 1 new on the site, 115 tests (2026-12-07).
 - German: Flesch-Amstad, German syllables and sentence ends, no title-case hint, 119 tests (2026-12-08).
 - `SECURITY.md`: the vulnerability policy the CRA asks of a steward, on `dev` (2027-01-01).
-- Placeholders inside plurals, list and `<div>` text in HTML, and a typography hint, on `dev`; 134 tests (2027-01-02).
+- Placeholders inside plurals, list and `<div>` text in HTML, and a typography hint, v0.8.0; 134 tests (2027-01-02).
 
 ## 📝 Notes & Decisions
 
