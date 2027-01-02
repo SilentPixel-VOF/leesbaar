@@ -33,6 +33,7 @@ const RULE_DESCRIPTIONS = {
   'long-paragraph': 'Paragraph exceeds the word limit',
   subheadings: 'Long run of words without a subheading',
   'title-case': 'Heading written in title case',
+  typography: 'Typography slip, such as a straight quote among curly ones',
   'missing-key': 'Translation key missing in one language',
   placeholders: 'Placeholder mismatch between languages',
   'same-text': 'Text identical to the source language',

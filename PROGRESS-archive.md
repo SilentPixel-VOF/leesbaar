@@ -6,6 +6,29 @@ on the board has no write-up here.
 
 ## 📝 Decisions
 
+- **2027-01-02 · Three things the siblings' recent fixes showed: plurals, unread text, typography.**
+  - Asked for by the owner after a look through the other repositories' commits since 2026-12-18.
+  - Placeholders in a plural or select. `plainIcu()` drops the argument a choice is made on, so
+    English `{count, plural, one {# day} other {# days}}` beside Dutch "Nog {count} dagen" was an
+    error, and Dutch that lost the count passed. Nearwell's `check-messages.mjs` compares names and
+    had it right. `choiceArgs()` now reads every branch: a name the source shows (`{name}`, or `#`)
+    must be shown, a name the source does not have is an error, and one that only chooses a branch
+    may be left out, since Dutch may need no gender where English does. Strings without a choice
+    are compared as before, each use counted.
+  - Text that was never read in HTML. A list item holding a sublist was read through the sublist
+    only, and text straight in a `<div>` not at all. a11y-scan's fix against double counting
+    (2026-12-30) pointed at it. Each run of a node's own text is now a block, in order; buttons,
+    form labels and a lone `<span>` stay out, being interface more than text. On the site's build:
+    three new hints, all in the SaaS terms, whose numbered clauses open with text before a list. The
+    long sentences and every score stayed the same.
+  - Typography, a hint. Daganza's test of its messages (2026-12-27) looks for straight quotes, two
+    spaces, a space before punctuation, two full stops and "13.00" times. The quote and the time
+    can be a house style, so they count only against the run's majority, as title case does. The
+    first version flagged "At 2.50 m wide" and "letters, digits and . _ -"; both are in the tests.
+    Measured on seven projects: 10 in Battery Passport and 1 in Nearwell, all straight quotes.
+  - Left out: Dutch and English abbreviations that split a sentence ("art. 5", "dr. Jansen"): 2
+    in Nearwell, Daganza and the site, and no long sentence hidden by either.
+
 - **2026-12-08 · German: the core checks and Flesch-Amstad, not the word and style checks.**
   - Why now: the roadtrip planner idea in the handbook launches in English, Dutch and German, and
     its spec says German must be checked before its first German string ships. Until now a German
@@ -589,6 +612,7 @@ on the board has no write-up here.
 
 ## ✅ Done history
 
+- Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 Finished work rolled off the board, oldest first.
 
 - Step 1: HTML, JSON and module readers, sentence length, Flesch-Douma and Flesch, 22 tests (2026-11-16).

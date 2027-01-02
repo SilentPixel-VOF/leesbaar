@@ -3,7 +3,8 @@
 // Only the page's own text counts: paragraphs, headings, list items, captions, quotes and table
 // cells inside <main> (or <body> when a page has no <main>), not the header, the footer, alt texts,
 // scripts, or anything aria-hidden or hidden. A block that holds another block is read through that
-// one instead, so nothing is counted twice. Each block keeps the line it starts on in the file.
+// one instead, so nothing is counted twice, and its own text around them (a list item before its
+// sublist) is a block too, as is text straight in a <div>. Each block keeps the line it starts on in the file.
 //
 // No stylesheet is applied, so a caption laid out as a title over a line (two spans in a flex
 // column) would read as one run-on word: a block whose text is all in two or more child elements
@@ -27,6 +28,15 @@ const BLOCK = new Set([
   'td',
   'th',
 ]);
+/** Elements whose own text, outside any block, is the page's text too: not a button or a label. */
+const CONTAINER = new Set(['main', 'body', 'div', 'section', 'article', 'aside']);
+/** Elements that run on with the text around them. Any other one ends it. */
+const INLINE = new Set(
+  (
+    'a abbr b bdi bdo br cite code data del dfn em font i img ins kbd mark q s samp small span ' +
+    'strong sub sup time u var wbr'
+  ).split(' '),
+);
 const SKIP = new Set(['script', 'style', 'svg', 'template', 'noscript', 'head']);
 
 const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
@@ -71,6 +81,38 @@ function hasBlockInside(node) {
   return elements(node).some(
     (child) => !isHidden(child) && (BLOCK.has(child.tagName) || hasBlockInside(child)),
   );
+}
+
+/**
+ * The runs of text a node holds beside its blocks: text and inline elements in a row, with some
+ * text of the node's own. "<li>Fruit <ul>...</ul></li>" gives "Fruit"; <div><span>12</span></div>
+ * gives none, since all its text is an inline element's.
+ * @returns {Map<any, any>} the first node of each run to the run, as a node textOf() reads
+ */
+function ownRuns(/** @type {any} */ node) {
+  const runs = new Map();
+  /** @type {any[]} */
+  let run = [];
+  const end = () => {
+    const first = run.find((n) => textOf(n).trim());
+    if (first && run.some((n) => n.nodeName === '#text' && /\p{L}/u.test(n.value))) {
+      const at = first.sourceCodeLocation?.startLine ?? 0;
+      // A text node starts at the line break before its words.
+      const skipped = first.nodeName === '#text' ? /^\s*/.exec(first.value)?.[0] : '';
+      const startLine = at && at + (skipped?.split('\n').length ?? 1) - 1;
+      runs.set(run[0], { childNodes: run, sourceCodeLocation: { startLine } });
+    }
+    run = [];
+  };
+  for (const child of node.childNodes ?? []) {
+    const runsOn = child.tagName
+      ? isHidden(child) || (INLINE.has(child.tagName) && !hasBlockInside(child))
+      : child.nodeName === '#text';
+    if (runsOn) run.push(child);
+    else if (child.tagName) end();
+  }
+  end();
+  return runs;
 }
 
 function split(node) {
@@ -118,7 +160,13 @@ export function readHtml(source) {
       );
       return;
     }
-    for (const child of elements(node)) walk(child, here);
+    const reads = BLOCK.has(node.tagName) || CONTAINER.has(node.tagName);
+    const runs = reads ? ownRuns(node) : new Map();
+    for (const child of node.childNodes ?? []) {
+      const run = runs.get(child);
+      if (run) found.push({ node: run, heading: 0, paragraph: false, lang: here });
+      if (child.tagName) walk(child, here);
+    }
   })(root, start.lang);
 
   const blocks = found

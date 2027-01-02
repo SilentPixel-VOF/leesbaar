@@ -42,7 +42,8 @@ cases that matter. That line is what gets checked before the marker turns ✅.
 
 * ✅ Built HTML pages: the text in `<main>` (or `<body>`), block by block, without navigation,
   footer, alt text, scripts or anything aria-hidden or hidden; a caption of title over line read
-  as two blocks. **Done when:** on `../silentpixel-site/out` it finds the same long sentences as
+  as two blocks; a list item's text beside its sublist and text straight in a `<div>` read too
+  (2027-01-02). **Done when:** on `../silentpixel-site/out` it finds the same long sentences as
   that site's `pnpm check:reading`, and the tests in `test/html.test.js` pass.
 * ✅ JSON messages files (next-intl, i18next): every string with its key path and line; ICU
   placeholders as one word, plurals and selects through their `other` branch; printf placeholders
@@ -180,6 +181,11 @@ Rules for Dutch text:
   sentence case (decision log 2026-12-07). **Done when:** "Over Ons Team" and "How To Save Your
   Work" among sentence-case headings are flagged; "E-Bike Battery Passport", a name the site's
   text uses mid-sentence, and an English project mostly in title case are not.
+* ✅ Typography slips, a hint: two full stops, a space before the punctuation, two spaces, and a
+  straight quote or a "13.00" time where most of the run does it the other way (decision log
+  2027-01-02, from `../roadtrip`'s own test). **Done when:** "6 Std.." and "the battery's" among
+  curly quotes are flagged; "2.50 m", "../src", "digits and . _" and a project that uses straight
+  quotes throughout are not.
 * ✅ Double negatives ("niet onmogelijk", "geen ongewone"), in Klinkende Taal's extra package.
   **Done when:** they are flagged, and "niet" with a plain word is not.
 * ✅ Rare words from a word-frequency list, beside the hand-made hard words. alletaal-lint already
@@ -213,7 +219,8 @@ Translation files:
   the owners decide it belongs in a readability tool, and on Nearwell's `messages/` each kind is
   shown or none is found. Built (2026-11-20), chosen by the owners: keys and placeholders are
   errors, the same string (3+ words) and over 1.5 times as long are hints. Nearwell: 5 long
-  strings, none of the rest; each kind shown on a copy with one of each broken.
+  strings, none of the rest; each kind shown on a copy with one of each broken. Since 2027-01-02
+  placeholders inside a plural or select are compared too, by name.
 
 Output:
 

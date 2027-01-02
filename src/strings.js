@@ -70,6 +70,47 @@ export function plainIcu(message) {
 }
 
 /**
+ * The arguments of a message with a plural or select, which plainIcu() drops or reads through one
+ * branch: `shown` are those a reader sees in some branch ("{name}", or "#" for a plural's count),
+ * `all` also those that only choose a branch. Null for a message without a choice.
+ * @returns {{ shown: string[], all: string[] } | null}
+ */
+export function choiceArgs(/** @type {string} */ message) {
+  if (!CHOICE.test(message)) return null;
+  const shown = new Set();
+  const all = new Set();
+  const see = (/** @type {string} */ name) => {
+    shown.add(name);
+    all.add(name);
+  };
+  /** Reads text; `count` is the plural argument a "#" in it stands for. */
+  const walk = (/** @type {string} */ text, /** @type {string | null} */ count) => {
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '#' && count) see(count);
+      if (text[i] !== '{') continue;
+      const end = closing(text, i);
+      if (end < 0) return;
+      const inner = text.slice(i + 1, end);
+      const choice = CHOICE.exec(text.slice(i, end + 1));
+      if (choice?.index === 0) {
+        const name = inner.slice(0, inner.indexOf(',')).trim();
+        all.add(name);
+        const body = text.slice(i + choice[0].length, end);
+        for (let at = body.indexOf('{'); at >= 0;) {
+          const close = closing(body, at);
+          if (close < 0) break;
+          walk(body.slice(at + 1, close), choice[1] === 'select' ? count : name);
+          at = body.indexOf('{', close);
+        }
+      } else see(inner.split(',')[0].trim());
+      i = end;
+    }
+  };
+  walk(message, null);
+  return { shown: [...shown].sort(), all: [...all].sort() };
+}
+
+/**
  * printf-style placeholders, as Android, iOS and gettext strings use them: %s, %d, %1$s, %@, with
  * a length (%lld, %lu); an iOS substitution (%#@items@); Python's named %(name)s.
  */
@@ -162,7 +203,18 @@ export function toStrings(/** @type {string} */ source, /** @type {unknown} */ d
     const probe = s.made
       ? s.value.split('{x}').reduce((a, b) => (b.trim().length > a.trim().length ? b : a), '')
       : s.value;
-    return text === null ? [] : [{ key: s.key, text, line: lineOf(source, probe) }];
+    if (text === null) return [];
+    const args = choiceArgs(s.value);
+    return [
+      {
+        key: s.key,
+        text,
+        line: lineOf(source, probe),
+        // Collapsed in `text`, so noted here. Indentation after a line break is not one.
+        ...(/\S {2,}\S/.test(s.value) ? { doubleSpace: true } : {}),
+        ...(args ? { args } : {}),
+      },
+    ];
   });
 }
 

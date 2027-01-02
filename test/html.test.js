@@ -139,3 +139,38 @@ test('a part in another language keeps it, and a page splits into one document p
   const nl = results[1].issues.map((/** @type {any} */ i) => i.rule);
   assert.ok(nl.includes('hard-word') && nl.includes('link-text'), nl.join());
 });
+
+test('a list item’s own text around its sublist is read, in order and on its line', () => {
+  const html = page(
+    '<ul>\n<li>\n  Fruit <b>en</b> groente\n  <ul><li>Appels</li></ul>\n  Daarna meer.</li></ul>',
+  );
+  const { blocks } = readHtml(html);
+  assert.deepEqual(
+    blocks.map((b) => b.text),
+    ['Fruit en groente', 'Appels', 'Daarna meer.'],
+  );
+  assert.deepEqual(
+    blocks.map((b) => b.line - blocks[0].line),
+    [0, 1, 2],
+  );
+});
+
+test('text straight in a div is read; a button, a label and a lone span are not', () => {
+  const html = page(
+    `<div>Tekst in een <em>div</em>.<p>Alinea.</p>Nog wat.</div>
+    <div><button>Opslaan</button><label>Naam <input></label><span>12</span></div>
+    <div hidden>Verborgen.</div><div>Zichtbaar<span aria-hidden="true"> x</span></div>
+    <div> · </div><div lang="en">English text.</div>`,
+  );
+  const { blocks } = readHtml(html);
+  assert.deepEqual(
+    blocks.map((b) => [b.text, b.lang ?? '']),
+    [
+      ['Tekst in een div.', ''],
+      ['Alinea.', ''],
+      ['Nog wat.', ''],
+      ['Zichtbaar', ''],
+      ['English text.', 'en'],
+    ],
+  );
+});

@@ -26,6 +26,7 @@ import {
 } from './rules.js';
 import { addPairIssues } from './pairs.js';
 import { addSpellingIssues, spellingForms } from './spellings.js';
+import { addTypographyIssues } from './typography.js';
 import { addTitleCaseIssues, isHeadingKey, nameWords } from './titlecase.js';
 import { readJson, readModule } from './strings.js';
 import { formulaName, langCode, readingEase, sentences, words } from './text.js';
@@ -254,7 +255,7 @@ export function paragraphIssue(text, limit, lang) {
 /**
  * @typedef {{ kind: 'page' | 'strings', lang: string,
  *   units: { text: string, line: number, key: string | null, paragraph?: boolean,
- *     heading?: number }[],
+ *     heading?: number, doubleSpace?: boolean }[],
  *   links?: { text: string, line: number }[], keys?: string[] }} Doc
  */
 
@@ -393,6 +394,9 @@ export async function check(paths, options = {}) {
   const titleCase = config.titleCase !== false;
   /** @type {import('./titlecase.js').Heading[]} */
   const headings = [];
+  /** Every text, for the typography hints: some compare it with the rest of the run. */
+  /** @type {import('./typography.js').Typeset[]} */
+  const typeset = [];
   /** @type {Map<string, Set<string>>} */
   const names = new Map();
   /** @type {{ file: string, doc: Doc }[]} */
@@ -427,10 +431,8 @@ export async function check(paths, options = {}) {
     const first = new Map();
     const judgeWords = rareWords && (lang === 'nl' || lang === 'en');
     // Markdown marks are the syntax of a Markdown source, not leftovers in it.
-    const leftovers =
-      config.leftovers === false
-        ? null
-        : { markdown: !['.md', '.mdx'].includes(extname(file).toLowerCase()) };
+    const markdown = ['.md', '.mdx'].includes(extname(file).toLowerCase());
+    const leftovers = config.leftovers === false ? null : { markdown: !markdown };
     for (const unit of doc.units) {
       const key = unit.key;
       if (key && ignoreKey.some((re) => re.test(key))) continue;
@@ -440,6 +442,15 @@ export async function check(paths, options = {}) {
       const caseCheck = titleCase && (lang === 'nl' || lang === 'en');
       if (caseCheck && isHeading) headings.push({ lang, text: unit.text, ...at, issues });
       if (caseCheck && !names.has(lang)) names.set(lang, new Set());
+      if (config.typography !== false)
+        typeset.push({
+          lang,
+          text: unit.text,
+          doubleSpace: unit.doubleSpace,
+          markdown,
+          place: at,
+          issues,
+        });
       for (const sentence of sentences(unit.text, lang)) {
         if (caseCheck && !isHeading)
           for (const name of nameWords(sentence)) names.get(lang)?.add(name);
@@ -538,6 +549,7 @@ export async function check(paths, options = {}) {
   }
   addSpellingIssues(spellings);
   if (titleCase) addTitleCaseIssues(headings, names);
+  addTypographyIssues(typeset);
   if (config.languageFiles !== false) addPairIssues(stringsDocs);
 
   if (options.lint && (dutch.size > 0 || wordDocs.length > 0)) {

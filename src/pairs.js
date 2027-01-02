@@ -50,6 +50,31 @@ export function setId(file, lang) {
 /** The placeholders in a string as leesbaar reads it ({name}, and {x} for %s), sorted. */
 const holes = (/** @type {string} */ text) => (text.match(/\{[^{}]*\}/g) ?? []).sort();
 
+/** @typedef {{ text: string, args?: { shown: string[], all: string[] } }} Message */
+
+/**
+ * The placeholders of a translation and its source when they differ, else null. Without a plural
+ * or select every use counts. With one in either, names are compared: a language may need a plural
+ * where another does not ("{count} over"), and may leave out an argument that only chooses a
+ * branch (a gender). It may not leave out one the source shows, nor use one the source lacks.
+ * @param {Message} source @param {Message} unit @returns {[string[], string[]] | null}
+ */
+function differ(source, unit) {
+  const [a, b] = [holes(source.text), holes(unit.text)];
+  if (!source.args && !unit.args) return a.join(' ') === b.join(' ') ? null : [a, b];
+  const names = (/** @type {Message} */ m) => {
+    const own = [...new Set(holes(m.text).map((h) => h.slice(1, -1)))];
+    return m.args ?? { shown: own, all: own };
+  };
+  const [from, to] = [names(source), names(unit)];
+  if (from.shown.every((n) => to.shown.includes(n)) && to.all.every((n) => from.all.includes(n)))
+    return null;
+  // What differs is named from the side that decides: shown, or for an unknown one, used.
+  const braces = (/** @type {string[]} */ list) => list.map((n) => `{${n}}`);
+  const extra = to.all.filter((n) => !from.all.includes(n));
+  return [braces(from.shown), braces([...new Set([...to.shown, ...extra])].sort())];
+}
+
 /** Words with a letter, placeholders aside. */
 const wordCount = (/** @type {string} */ text) =>
   text
@@ -59,7 +84,8 @@ const wordCount = (/** @type {string} */ text) =>
 
 /**
  * @typedef {{ file: string, lang: string,
- *   units: { text: string, line: number, key: string | null }[], keys?: string[],
+ *   units: { text: string, line: number, key: string | null,
+ *     args?: { shown: string[], all: string[] } }[], keys?: string[],
  *   issues: object[] }} StringsDoc
  */
 
@@ -114,13 +140,15 @@ export function addPairIssues(docs) {
         const original = from.get(key);
         if (!original) continue; // missing, reported above, or there with no text to compare
         const at = { line: unit.line, key, text: unit.text };
-        const [a, b] = [holes(original.text), holes(unit.text)];
-        if (a.join(' ') !== b.join(' '))
+        const holesDiffer = differ(original, unit);
+        if (holesDiffer) {
+          const [a, b] = holesDiffer;
           doc.issues.push({
             rule: 'placeholders',
             message: `placeholders ${b.join(' ') || 'none'} where ${source.lang} has ${a.join(' ') || 'none'}`,
             ...at,
           });
+        }
         if (unit.text === original.text && wordCount(unit.text) >= SAME_WORDS)
           doc.issues.push({
             rule: 'untranslated',

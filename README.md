@@ -148,6 +148,12 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   one only where the run's other English headings are mostly in sentence case, so a title-case
   house style is left alone. On SilentPixel's repositories: none. `"titleCase": false` turns it
   off.
+- **Typography slips**, a hint: two full stops ("6 Std.."), a space before the punctuation, and two
+  spaces in a row in a strings file. Also a straight quote ("the battery's") where most of the
+  run's texts in that language have curly ones, and a time with a full stop ("13.00 uur") where
+  most have a colon; a project that writes them so throughout is left alone. Quotes in `.md` and
+  `.mdx` are not judged, since a renderer often makes them curly. Dutch, English and German. On
+  SilentPixel's repositories: 11, all straight quotes. `"typography": false` turns it off.
 - **One word spelled two ways** in a run, a hint: "e-mail" on one page and "email" on another,
   "back-up" and "backup", and in Dutch "native-app" and "native app". It names each spelling,
   how often it is used and in which files, at the first place of the least used one. Words apart
@@ -158,7 +164,9 @@ a [baseline](#only-new-findings-the-baseline) to fail only on what is new.
   (`messages/en.json` and `messages/nl.json`, `locales/nl/`, `res/values-nl/`, one `.xcstrings`)
   are compared with English, or with the first language when there is none. A key in one and not
   the other, and placeholders that differ (`{name}` in one, not the other), are errors: the app
-  would show a key or a broken string. A key whose value has no words (`""`, `"{count}"`) or is
+  would show a key or a broken string. Inside a plural or select they are compared by name, so
+  "{count} over" matches a plural on `count`, and an argument that only chooses a branch (a gender)
+  may be left out. A key whose value has no words (`""`, `"{count}"`) or is
   `null` is still there. A string the same in both (three words or more, so
   "Feedback" passes) and a translation over 1.5 times as long are hints. On Nearwell: none of
   the errors, 5 long Dutch strings. `"languageFiles": false` turns it off.
@@ -243,7 +251,8 @@ matches, modules too: `'apps/**/*-copy.ts'` (quoted, so the shell leaves it alon
 within a folder, `**` crosses folders). A glob that matches nothing is an error.
 
 - **Built pages (HTML):** the text in `<main>`, block by block (paragraphs, headings, list items,
-  captions, quotes, table cells), without navigation, footer, alt text, scripts, or anything
+  captions, quotes, table cells), with the text a list item has beside its sublist and text
+  straight in a `<div>`, without buttons, form labels, navigation, footer, alt text, scripts, or anything
   `aria-hidden` or `hidden`. Check the build, not the source: that is the text readers get.
 - **Markdown and MDX:** block by block, like a page. Code, front matter, comments, images, link
   targets, and MDX's `import` and `export` statements are left out; a component's text is read,
@@ -339,6 +348,7 @@ turns a check off.
 - `leftovers`: `false` turns off the finding for placeholder, chat-assistant and unrendered
   Markdown text.
 - `titleCase`: `false` turns off the hint for a heading in title case.
+- `typography`: `false` turns off the hints for straight quotes, double full stops and the like.
 - `spellings`: `false` turns off the hint for one word spelled two ways.
 - `languageFiles`: `false` turns off the comparison of strings files across languages.
 - `rareWords`: `false` keeps `lint`'s score but drops its [rare-word hints](#a-lint-score-for-dutch-optional).

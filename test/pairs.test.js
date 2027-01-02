@@ -119,3 +119,36 @@ test('a key with no words to read in one language is still there: not a missing 
     [['count', 'missing-key']],
   );
 });
+
+test('placeholders are compared inside a plural or select, by name', async () => {
+  const en = write('f/en.json', {
+    plainNl: '{count, plural, one {# day} other {# days}} left',
+    dropped: '{count, plural, one {# day} other {# days}} left',
+    branch: '{n, plural, =0 {None for {name}} other {# for {name}}}',
+    branchGone: '{n, plural, =0 {None for {name}} other {# for {name}}}',
+    gender: '{who, select, male {He} other {They}} left {app}',
+    plainEn: '{count} over',
+    typo: '{count, plural, one {# day} other {# days}}',
+    twice: '{app} and {app}',
+  });
+  const nl = write('f/nl.json', {
+    plainNl: 'Nog {count} dagen',
+    dropped: 'Nog enkele dagen',
+    branch: '{n, plural, =0 {Geen voor {name}} one {Eén voor {name}} other {# voor {name}}}',
+    branchGone: '{n, plural, =0 {Geen} other {# stuks}}',
+    gender: 'Weg uit {app}',
+    plainEn: '{count, plural, one {# over} other {# over}}',
+    typo: '{cuont, plural, one {# dag} other {# dagen}}',
+    twice: '{app} nog eens',
+  });
+  const hits = (await found([en, nl])).filter((f) => f[2] === 'placeholders');
+  assert.deepEqual(
+    hits.map((f) => [f[1], f[3]]),
+    [
+      ['dropped', 'placeholders none where en has {count}'],
+      ['branchGone', 'placeholders {n} where en has {n} {name}'],
+      ['typo', 'placeholders {cuont} where en has {count}'],
+      ['twice', 'placeholders {app} where en has {app} {app}'],
+    ],
+  );
+});

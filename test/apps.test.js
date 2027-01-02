@@ -34,7 +34,7 @@ test('an .arb file gives its messages with key and line, not the "@" metadata', 
   assert.equal(lang, 'nl');
   assert.deepEqual(strings, [
     { key: 'title', text: 'Mijn foto’s', line: 3 },
-    { key: 'count', text: '{n} foto’s', line: 7 },
+    { key: 'count', text: '{n} foto’s', line: 7, args: { shown: ['n'], all: ['n'] } },
   ]);
 });
 

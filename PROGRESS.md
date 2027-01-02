@@ -8,7 +8,7 @@
 > in [`PROGRESS-archive.md`](PROGRESS-archive.md). `node scripts/check-board.mjs` enforces the
 > shape (hook and CI). See "How to update this board" at the bottom.
 
-_Last updated: 2027-01-01. v0.7.1 (`SECURITY.md`, no score for an unsupported language, a `<br>` ends a line) tagged on `main`; public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
+_Last updated: 2027-01-02. v0.7.1 is the release on `main`; on `dev` and not released: placeholders in plurals, list and `<div>` text in HTML, a typography hint. Public on GitHub (`SilentPixel-VOF/leesbaar`), ready for npm trusted publishing._
 
 ---
 
@@ -27,7 +27,6 @@ _Nothing; ready for npm trusted publishing._
 ## ✅ Done
 
 - `--sarif` (SARIF 2.1.0 for GitHub code scanning) and `publish.yml` (npm OIDC provenance) on `dev` (2026-12-28).
-- Copy modules with several languages and glob paths: Battery Passport's 74 files, 95 tests (2026-11-20).
 - A key with no words to read, or `null`, is not a missing key: Battery Passport's 8 gone, 96 tests (2026-11-20).
 - A sentence opens with „ and ends after a closing quote (`?”`): Dutch quotes split, 98 tests (2026-11-21).
 - A list of questions where a statement belongs: a finding, 48 in four repos, 99 tests (2026-11-24).
@@ -38,11 +37,10 @@ _Nothing; ready for npm trusted publishing._
 - Contrast hint widened to "It's not X, it's Y" and kin: 1 new on the site, 115 tests (2026-12-07).
 - German: Flesch-Amstad, German syllables and sentence ends, no title-case hint, 119 tests (2026-12-08).
 - `SECURITY.md`: the vulnerability policy the CRA asks of a steward, on `dev` (2027-01-01).
+- Placeholders inside plurals, list and `<div>` text in HTML, and a typography hint, on `dev`; 134 tests (2027-01-02).
 
 ## 📝 Notes & Decisions
 
-- 2026-11-20 · Language files that match, by the owners: a missing key and different placeholders
-  are errors, the same string (3+ words) and over 1.5 times as long are hints.
 - 2026-11-20 · Rare words only under `--lint`, from the helper: wordfreq's data is CC BY-SA 4.0,
   so none of it goes in the MIT package. A part of a page with its own `lang` is its own document.
 - 2026-11-20 · Tangconstructies: a hint under `--lint` when a verb group is split by more than 7
@@ -65,6 +63,9 @@ _Nothing; ready for npm trusted publishing._
   and "in plaats van" dropped after 54 hits that were nearly all plain instructions.
 - 2026-12-08 · German gets the core checks and Flesch-Amstad, for the roadtrip idea; no title-case
   hint (nouns are capitalised); word and style checks stay Dutch and English.
+- 2027-01-02 · Placeholders in a plural are compared by name; an argument that only chooses a branch
+  may be left out. A node's own text beside its blocks is read, buttons and labels not.
+  Typography is a hint; quotes and times count only against the run's majority.
 
 _None yet._
 
